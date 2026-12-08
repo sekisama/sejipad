@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="ja"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDU4NTkxNTI1MzQyMDc2ODYxMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzg2MTEyYWQ5MGMxMGI5ZTZfaW5kZXguaHRtbC01OTkifSwiZXhwIjoxNzk2NzE2NDI5LCJpYXQiOjE3OTY3MTI4MjksImFsZyI6IlJTMjU2In0.Uu2OFK3pYKsRr1cuoCmUjoQFF8cRv9-YgJihWuK6KDhCxxMw7nIxhAk0-NL2wsJuuP2Y7l3nnM29B5z1IlwIlM37j2OZ2BH_w5xiLglnsVrQ-msC78yrbpN1-mxvBM71lQXQrK7BXcP_NzMzN59HqkW3DsmUbi3dWtVTFOJn8kI58fVV3lfGB31IgK2Jn2dBT6qv-KgEL_TMUoK-TOWWinS8tyR028StLZCg0QZGbUHOMLtv6iYZCn_YfeEruxA0IMgT0Rg-E5EC-It-LokocTiiXM5F0SZZ9LxgqnEJOSwgkpubv4jBraU3I7DS2mOcg4GvBRDCtaTUHQGlYQwYhg","c_86112ad90c10b9e6_index.html-599")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My WordPad">
+  <title>My WordPad - Step 4 (クラウド＆ローカル対応)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts（日本語・英数字ともに等幅フォント） -->
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&amp;family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
+  <!-- Word (.docx) 読み書き＆PDF保存用ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/docx@7.8.2/build/index.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+  <!-- Google Identity Services (Googleドライブ連携用) -->
+  <script src="https://accounts.google.com/gsi/client" async="" defer=""></script>
+  <!-- MSAL.js (OneDrive連携用) -->
+  <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+  <style>
+    /* すべてのUI・本文を等幅フォントで統一 */
+    *, body, button, input, select, textarea, kbd {
+      font-family: 'JetBrains Mono', 'BIZ UDGothic', monospace !important;
+    }
+
+    /* エディタ内の見出し・リスト装飾 */
+    .editor-content h1, .preview-content h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #1e293b;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 0.3rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+      position: relative;
+    }
+    .editor-content h2, .preview-content h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #334155;
+      border-left: 4px solid #3b82f6;
+      padding-left: 0.6rem;
+      margin-top: 1.25rem;
+      margin-bottom: 0.6rem;
+      line-height: 1.4;
+      position: relative;
+    }
+    .editor-content h3, .preview-content h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
+      position: relative;
+    }
+    .editor-content p, .editor-content div, .preview-content p, .preview-content div {
+      margin-bottom: 0.5rem;
+      line-height: 1.8;
+    }
+    .editor-content ul, .preview-content ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .editor-content ol, .preview-content ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .editor-content:focus {
+      outline: none;
+    }
+
+    /* 見出しの折りたたみアイコン（編集画面のみ表示） */
+    .editor-content h1::before,
+    .editor-content h2::before,
+    .editor-content h3::before {
+      content: "▼";
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-right: 0.5rem;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: transform 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+    .editor-content h1:hover::before,
+    .editor-content h2:hover::before,
+    .editor-content h3:hover::before {
+      color: #2563eb;
+    }
+    .editor-content h1.collapsed::before,
+    .editor-content h2.collapsed::before,
+    .editor-content h3.collapsed::before {
+      content: "▶";
+      color: #2563eb;
+    }
+
+    /* 折りたたみ状態のバッジ表示 */
+    .editor-content h1.collapsed::after,
+    .editor-content h2.collapsed::after,
+    .editor-content h3.collapsed::after {
+      content: " [折りたたみ中]";
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #2563eb;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+      margin-left: 0.6rem;
+      vertical-align: middle;
+    }
+
+    /* 折りたたまれた配下要素を非表示 */
+    .folded-hidden {
+      display: none !important;
+    }
+
+    /* Markdown非対応書式の強調表示 */
+    .md-warn-active .md-unsupported {
+      outline: 2px dashed #f97316;
+      outline-offset: 2px;
+      background-color: rgba(255, 237, 213, 0.45);
+      border-radius: 4px;
+    }
+
+    /* 録音中のアニメーション */
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse {
+      animation: pulse-red 1.5s infinite;
+    }
+
+    /* 印刷用スタイル */
+    @media print {
+      body {
+        background: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      header, aside, #toolbar, #md-warning-bar, #confirm-bar, footer, .no-print {
+        display: none !important;
+      }
+      main, #editor-scroll-area {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      #paper-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: auto !important;
+      }
+      .editor-content h1::before,
+      .editor-content h2::before,
+      .editor-content h3::before,
+      .editor-content h1::after,
+      .editor-content h2::after,
+      .editor-content h3::after {
+        display: none !important;
+      }
+      .folded-hidden {
+        display: block !important;
+      }
+      .md-unsupported {
+        outline: none !important;
+        background-color: transparent !important;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.bottom-8{bottom:2rem}.left-0{left:0px}.right-0{right:0px}.right-5{right:1.25rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.-mb-px{margin-bottom:-1px}.mb-6{margin-bottom:1.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.flex{display:flex}.hidden{display:none}.h-screen{height:100vh}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-\[90vh\]{height:90vh}.max-h-\[300px\]{max-height:300px}.max-h-\[75vh\]{max-height:75vh}.max-h-\[88vh\]{max-height:88vh}.min-h-\[180px\]{min-height:180px}.min-h-\[70vh\]{min-height:70vh}.min-h-\[85vh\]{min-height:85vh}.min-h-full{min-height:100%}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-72{width:18rem}.w-8{width:2rem}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-full{--tw-translate-x:-100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-lg{border-top-left-radius:0.5rem;border-top-right-radius:0.5rem}.border{border-width:1px}.border-0{border-width:0px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116 / var(--tw-border-opacity, 1))}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/80{background-color:rgb(238 242 255 / 0.8)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-200{--tw-bg-opacity:1;background-color:rgb(254 240 138 / var(--tw-bg-opacity, 1))}.p-0{padding:0px}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-1{padding-bottom:0.25rem}.pb-2{padding-bottom:0.5rem}.pl-5{padding-left:1.25rem}.pt-2{padding-top:0.5rem}.pl-9{padding-left:2.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-wider{letter-spacing:0.05em}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-200:hover{--tw-bg-opacity:1;background-color:rgb(254 215 170 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-blue-700:hover{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:border-sky-500:focus{--tw-border-opacity:1;border-color:rgb(14 165 233 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:flex-row{flex-direction:row}.sm\:gap-1\.5{gap:0.375rem}.sm\:p-10{padding:2.5rem}.sm\:p-12{padding:3rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:static{position:static}.md\:hidden{display:none}.md\:translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.md\:p-12{padding:3rem}.md\:p-8{padding:2rem}}@media (min-width: 1024px){.lg\:inline{display:inline}}</style><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style></head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- トップヘッダー -->
+  <header class="bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <!-- モバイル用目次ボタン -->
+      <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600" title="目次を開く">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+      </button>
+
+      <!-- アプリアイコン -->
+      <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+        W
+      </div>
+
+      <!-- 文書タイトル入力 -->
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5">
+          <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent hover:bg-slate-100 focus:bg-white focus:ring-2 focus:ring-blue-500 rounded px-1.5 py-0.5 truncate outline-none transition-colors" placeholder="文書タイトルを入力...">
+          <!-- 現在の保存先バッジ -->
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル</span>
+        </div>
+        <span id="save-status-text" class="text-[11px] text-slate-400 px-1.5 truncate">ブラウザ自動保存: 待機中</span>
+      </div>
+    </div>
+
+    <!-- 右側アクションボタン群 -->
+    <div class="flex items-center gap-1 sm:gap-1.5 text-xs shrink-0">
+      <!-- クラウド連携ボタン -->
+      <button id="cloud-hub-btn" type="button" class="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1.5 rounded-lg font-bold transition-colors border border-indigo-200" title="Googleドライブ / OneDrive 連携">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="hidden sm:inline">クラウド</span>
+      </button>
+
+      <!-- 新規作成 -->
+      <button id="new-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80" title="新規作成 (Ctrl+N)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span class="hidden sm:inline">新規</span>
+      </button>
+
+      <!-- ファイルを開く（ローカル） -->
+      <button id="open-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80" title="ローカルファイルを開く (.html / .md / .docx / .txt) (Ctrl+O)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path></svg>
+        <span class="hidden sm:inline">開く</span>
+      </button>
+      <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
+
+      <!-- 保存ドロップダウン -->
+      <div class="relative">
+        <button id="save-menu-btn" type="button" class="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-medium shadow-sm transition-colors" title="ファイルを保存 (Ctrl+S)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+          <span>保存</span>
+          <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+
+        <!-- 保存メニュー -->
+        <div id="save-dropdown" class="hidden absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs">
+          <!-- 上書き保存（クラウド接続中 or ローカルハンドル保持時） -->
+          <button id="quick-overwrite-btn" type="button" class="hidden w-full text-left px-3.5 py-2 bg-emerald-50/70 hover:bg-emerald-100 flex flex-col gap-0.5 border-b border-emerald-200 transition-colors">
+            <span id="quick-overwrite-title" class="font-bold text-emerald-800">現在のファイルに上書き保存</span>
+            <span id="quick-overwrite-sub" class="text-[11px] text-emerald-600">接続中の保存先へ直接反映します</span>
+          </button>
+
+          <!-- クラウド直接保存 -->
+          <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">クラウドへ保存</div>
+          <button id="save-gdrive-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 flex items-center justify-between transition-colors">
+            <div class="flex flex-col">
+              <span class="font-bold text-indigo-700">Googleドライブに保存 (.html)</span>
+              <span class="text-[11px] text-slate-500">マイドライブへ直接アップロード</span>
+            </div>
+            <span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-bold">Drive</span>
+          </button>
+          <button id="save-onedrive-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 flex items-center justify-between border-t border-slate-100 transition-colors">
+            <div class="flex flex-col">
+              <span class="font-bold text-sky-700">OneDriveに保存 (.html)</span>
+              <span class="text-[11px] text-slate-500">OneDriveルートへ直接保存</span>
+            </div>
+            <span class="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded font-bold">OneDrive</span>
+          </button>
+
+          <!-- ローカル端末へ保存 -->
+          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-200">ローカル端末に保存</div>
+          <button id="save-local-direct-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 transition-colors">
+            <span class="font-bold text-blue-700">場所を指定して保存 / 上書き (.html)</span>
+            <span class="text-[11px] text-slate-500">PCフォルダへ直接保存（対応ブラウザ）</span>
+          </button>
+          <button id="save-html-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+            <span class="font-bold text-slate-800">HTMLダウンロード (.html)</span>
+            <span class="text-[11px] text-slate-500">装飾・見出しを完全保持</span>
+          </button>
+          <button id="save-docx-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+            <span class="font-bold text-slate-800">Word形式で保存 (.docx)</span>
+            <span class="text-[11px] text-slate-500">Microsoft Word互換ファイル</span>
+          </button>
+          <button id="save-pdf-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+            <span class="font-bold text-rose-700">PDF形式で保存 (.pdf)</span>
+            <span class="text-[11px] text-slate-500">配布・閲覧用の固定レイアウト</span>
+          </button>
+          <button id="save-md-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+            <span class="font-bold text-slate-800">Markdown形式で保存 (.md)</span>
+            <span class="text-[11px] text-slate-500">プレーンな構造化テキスト形式</span>
+          </button>
+          <button id="save-txt-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+            <span class="font-bold text-slate-800">テキスト形式で保存 (.txt)</span>
+            <span class="text-[11px] text-slate-500">装飾なしの純粋な文字データ</span>
+          </button>
+
+          <!-- アプリ本体のソースコード出力 -->
+          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-200">アプリ設置・バックアップ</div>
+          <button id="download-app-source-menu-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 flex flex-col gap-0.5 transition-colors">
+            <span class="font-bold text-emerald-700">このアプリ本体をダウンロード (index.html)</span>
+            <span class="text-[11px] text-slate-500">設置・公開用のソースファイルを出力</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- プレビューボタン -->
+      <button id="preview-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80" title="仕上がりプレビュー (Ctrl+Shift+P)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+        <span class="hidden lg:inline">プレビュー</span>
+      </button>
+
+      <!-- プリンタ印刷ボタン -->
+      <button id="print-direct-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80" title="プリンタで印刷 (Ctrl+P)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+        <span class="hidden lg:inline">印刷</span>
+      </button>
+
+      <!-- アプリ化（PWAインストール）ボタン -->
+      <button id="pwa-install-btn" type="button" class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-emerald-200" title="Windows / Android にアプリとしてインストール">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+        <span class="hidden sm:inline">アプリ化</span>
+      </button>
+
+      <!-- ショートカット一覧ヘルプボタン -->
+      <button id="shortcut-help-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold border border-slate-200/80" title="ショートカットキー一覧">
+        ？
+      </button>
+    </div>
+  </header>
+
+  <!-- 新規作成時の確認バー（alert/confirmの代替） -->
+  <div id="confirm-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-xs text-amber-900 shrink-0">
+    <span>現在の文書内容をすべて消去して、新しい文書を作成しますか？</span>
+    <div class="flex items-center gap-2">
+      <button id="confirm-new-yes" type="button" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded font-bold">消去して新規作成</button>
+      <button id="confirm-new-no" type="button" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded">キャンセル</button>
+    </div>
+  </div>
+
+  <!-- Markdown非対応書式の警告バー -->
+  <div id="md-warning-bar" class="hidden bg-orange-50 border-b border-orange-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-orange-900 shrink-0">
+    <div class="flex items-center gap-1.5">
+      <span class="font-bold text-orange-600">⚠ MD互換注意:</span>
+      <span>Markdown(.md)では保存できない書式（文字色・マーカー・下線・配置など）が <b id="md-unsupported-count">0</b> 箇所あります。</span>
+    </div>
+    <button id="toggle-md-highlight-btn" type="button" class="bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded font-medium transition-colors">
+      該当箇所を強調表示: ON
+    </button>
+  </div>
+
+  <!-- 書式設定ツールバー -->
+  <div id="toolbar" class="bg-slate-50 border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 text-xs">
+    <!-- 見出し・段落スタイル選択 -->
+    <select id="block-format" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-700 font-medium focus:outline-none focus:border-blue-500 cursor-pointer" title="段落スタイル">
+      <option value="P">標準テキスト</option>
+      <option value="H1">大見出し (H1)</option>
+      <option value="H2">中見出し (H2)</option>
+      <option value="H3">小見出し (H3)</option>
+    </select>
+
+    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+    <!-- 太字・斜体・下線・取り消し線 -->
+    <button type="button" data-cmd="bold" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 font-bold text-slate-700" title="太字 (Ctrl+B)">B</button>
+    <button type="button" data-cmd="italic" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 italic text-slate-700" title="斜体 (Ctrl+I)">I</button>
+    <button type="button" data-cmd="underline" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 underline text-slate-700" title="下線 (Ctrl+U)">U</button>
+    <button type="button" data-cmd="strikeThrough" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 line-through text-slate-700" title="取り消し線">S</button>
+
+    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+    <!-- 文字色・蛍光マーカー -->
+    <label class="flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 cursor-pointer text-slate-700" title="文字色">
+      <span class="font-bold border-b-2 border-red-500 leading-none">A</span>
+      <input id="fore-color-picker" type="color" value="#ef4444" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+    </label>
+    <label class="flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 cursor-pointer text-slate-700" title="背景マーカー">
+      <span class="bg-yellow-200 px-1 rounded text-[11px] font-bold">黄</span>
+      <input id="hilite-color-picker" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+    </label>
+
+    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+    <!-- 箇条書き・番号付きリスト -->
+    <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="箇条書きリスト (Ctrl+Shift+8)">・リスト</button>
+    <button type="button" data-cmd="insertOrderedList" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="番号付きリスト (Ctrl+Shift+7)">1.リスト</button>
+
+    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+    <!-- 文字配置（左寄せ・中央寄せ・右寄せ） -->
+    <button type="button" data-cmd="justifyLeft" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="左寄せ">左寄</button>
+    <button type="button" data-cmd="justifyCenter" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="中央寄せ">中央</button>
+    <button type="button" data-cmd="justifyRight" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="右寄せ">右寄</button>
+
+    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+    <!-- 書式クリア -->
+    <button type="button" data-cmd="removeFormat" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-600" title="書式をクリア (Ctrl+\)">書式解除</button>
+
+    <!-- 右寄せユーティリティ（全展開・全折畳・音声入力） -->
+    <div class="ml-auto flex items-center gap-1.5 shrink-0">
+      <button id="expand-all-btn" type="button" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-slate-600" title="すべての見出しを展開">全展開</button>
+      <button id="collapse-all-btn" type="button" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-slate-600" title="すべての見出しを折りたたみ">全折畳</button>
+
+      <!-- 音声入力ボタン -->
+      <button id="voice-input-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium transition-colors" title="マイクから音声入力 (Ctrl+Shift+S)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+        <span id="voice-btn-label">音声入力</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- メインエリア（左：アウトライン目次 / 右：エディタ用紙） -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- モバイル用オーバーレイ -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden md:hidden"></div>
+
+    <!-- 左サイドバー：アウトライン（目次） -->
+    <aside id="outline-sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <span class="text-xs font-bold text-slate-600 tracking-wider">アウトライン（目次）</span>
+        <button id="close-sidebar-btn" type="button" class="md:hidden text-slate-400 hover:text-slate-700 p-1">✕</button>
+      </div>
+      <div id="outline-list" class="flex-1 overflow-y-auto p-2.5 space-y-1 text-xs"></div>
+    </aside>
+
+    <!-- 中央〜右側：執筆スペース -->
+    <div id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center md-warn-active">
+      <div id="paper-sheet" class="bg-white w-full max-w-4xl min-h-[85vh] rounded-xl shadow-sm border border-slate-200/90 p-5 sm:p-10 md:p-12">
+        <div id="editor" class="editor-content text-sm sm:text-base text-slate-800 min-h-[70vh]" contenteditable="true" spellcheck="false">
+          <h1>1. はじめに</h1>
+          <p>このエディタは、WindowsとAndroidの両方で快適に使える<b>自分専用の構造化ワープロ</b>です。</p>
+          <p>ツールバーやショートカットキーを使って、見出し（H1〜H3）や装飾を自由に設定できます。</p>
+          <h2>1.1 文書の構造化と折りたたみ</h2>
+          <p>見出しの左側にある <b>▼</b> をクリックすると、その見出し配下の文章や小見出しを折りたたむことができます。</p>
+          <h3>操作のヒント</h3>
+          <ul>
+            <li>左側の「アウトライン」をクリックすると、該当の見出しへ瞬時にジャンプします。</li>
+            <li>右上の「保存」ボタンから、HTML / Word(.docx) / PDF / Markdown / テキスト形式で保存できます。</li>
+          </ul>
+          <h1>2. メモ・議事録エリア</h1>
+          <p>ここに見出しを追加して、自由に文章を書き始めてください。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ステータスバー（フッター） -->
+  <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+    <div id="cursor-format-info">現在の段落: 標準テキスト</div>
+    <div class="flex items-center gap-3">
+      <span id="char-count">文字数: 314</span>
+    </div>
+  </footer>
+
+  <!-- プレビューモーダル -->
+  <div id="preview-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-800 text-sm">仕上がりプレビュー</span>
+          <span class="text-xs text-slate-500 hidden sm:inline">（編集用アイコンを非表示にした状態）</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="modal-print-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">印刷 / PDF保存</button>
+          <button id="close-preview-btn" type="button" class="text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-200 text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-6 sm:p-10 bg-slate-100 flex justify-center">
+        <div class="bg-white w-full max-w-3xl min-h-full p-8 sm:p-12 rounded-xl shadow-sm border border-slate-200">
+          <h1 id="preview-doc-title" class="text-2xl font-bold text-slate-900 border-b-2 border-slate-800 pb-2 mb-6"></h1>
+          <div id="preview-body" class="preview-content text-sm sm:text-base text-slate-800"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ショートカットキー一覧モーダル -->
+  <div id="shortcut-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="font-bold text-slate-800 text-sm">キーボードショートカット一覧</h3>
+        <button id="close-shortcut-btn" type="button" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="p-5 text-xs space-y-2.5 text-slate-700">
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>大見出し (H1)</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Alt + 1</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>中見出し (H2)</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Alt + 2</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>小見出し (H3)</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Alt + 3</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>標準テキスト</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Alt + 0</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>太字 / 斜体 / 下線</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + B / I / U</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>箇条書き / 番号リスト</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Shift + 8 / 7</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>書式クリア</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + \</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>音声入力の開始・停止</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Shift + S</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>保存メニュー / 開く / 新規</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + S / O / N</kbd></div>
+        <div class="flex justify-between py-1 border-b border-slate-100"><span>プリンタで印刷</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + P</kbd></div>
+        <div class="flex justify-between py-1"><span>プレビュー表示</span><kbd class="bg-slate-100 px-2 py-0.5 rounded border border-slate-300">Ctrl + Shift + P</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- アプリ化（PWAインストール）案内モーダル -->
+  <div id="pwa-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-emerald-50">
+        <h3 class="font-bold text-emerald-900 text-sm flex items-center gap-1.5">
+          <span>📱💻 Windows / Android アプリ化ガイド</span>
+        </h3>
+        <button id="close-pwa-btn" type="button" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="p-5 text-xs sm:text-sm space-y-4 text-slate-600 max-h-[75vh] overflow-y-auto">
+        <!-- アプリ本体（index.html）の直接ダウンロードボックス -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-left">
+            <p class="text-xs font-bold text-blue-900">STEP 0: まずアプリ本体（index.html）をPCに保存</p>
+            <p class="text-[11px] text-blue-700 mt-0.5">コピペ不要で設置用の完全なHTMLファイルを直接ダウンロードできます。</p>
+          </div>
+          <button id="download-app-source-modal-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors text-xs shrink-0">
+            index.html を保存
+          </button>
+        </div>
+
+        <!-- ワンクリックインストールボタン -->
+        <div id="pwa-direct-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center space-y-2">
+          <p class="text-xs font-bold text-emerald-800">この端末に直接アプリをインストールできます！</p>
+          <button id="trigger-native-install-btn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg shadow-sm transition-colors text-xs">
+            今すぐアプリをインストール
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-1">1. アプリをネット上に配置する（無料・1分で完了）</h4>
+          <p class="text-xs leading-relaxed">
+            PCのローカルファイル（<code class="bg-slate-100 px-1 rounded">C:\...</code>）のままだとAndroidと共有できないため、この <code class="bg-slate-100 px-1 rounded">index.html</code> を無料のWeb公開サービスに置きます。
+          </p>
+          <ul class="list-disc pl-5 text-xs space-y-1 text-slate-600">
+            <li><b>Netlify Drop</b> または <b>GitHub Pages</b> にこのファイル1つをドラッグ＆ドロップするだけで、自分専用のHTTPS URLが発行されます。</li>
+          </ul>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-1">2. Windows にアプリとして入れる方法</h4>
+          <p class="text-xs leading-relaxed">
+            Chrome または Edge でそのURLを開き、アドレスバー右端の<b>「インストール（パソコンと下矢印のアイコン）」</b>をクリックすると、WordPadのように独立したウィンドウのアプリになります。
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-1">3. Android にアプリとして入れる方法</h4>
+          <p class="text-xs leading-relaxed">
+            Chrome で同じURLを開き、右上の<b>「︙（メニュー）」→「ホーム画面に追加」→「インストール」</b>をタップすると、ホーム画面にアイコンが追加されアプリとして起動します。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画面下部通知トースト -->
+  <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <!-- クラウド連携（Googleドライブ / OneDrive）モーダル -->
+  <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+      <!-- モーダルヘッダー -->
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-indigo-50/80">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-indigo-950 text-sm">☁ クラウド＆ローカル ファイル管理</span>
+        </div>
+        <button id="close-cloud-btn" type="button" class="text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-lg hover:bg-slate-200 font-bold">✕</button>
+      </div>
+
+      <!-- タブ切り替え（Googleドライブ / OneDrive / API設定） -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-2 text-xs">
+        <button id="tab-gdrive" type="button" class="cloud-tab px-3.5 py-2 font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-indigo-700 -mb-px">Googleドライブ</button>
+        <button id="tab-onedrive" type="button" class="cloud-tab px-3.5 py-2 font-medium rounded-t-lg text-slate-600 hover:text-slate-900">OneDrive</button>
+        <button id="tab-cloud-settings" type="button" class="cloud-tab px-3.5 py-2 font-medium rounded-t-lg text-slate-600 hover:text-slate-900 ml-auto">⚙ APIキー設定</button>
+      </div>
+
+      <!-- モーダル本体 -->
+      <div class="flex-1 overflow-y-auto p-5 text-xs space-y-4">
+        <!-- パネル1: Googleドライブ -->
+        <div id="panel-gdrive" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div>
+              <p class="font-bold text-slate-800">Googleドライブ 接続状態: <span id="gdrive-status" class="text-slate-500">未接続</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">ドライブ内のHTML/Markdown/テキストファイルを直接開閉・上書きできます</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="gdrive-login-btn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg font-bold shadow-sm">Googleでログイン</button>
+              <button id="gdrive-refresh-btn" type="button" class="hidden bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg">再読込</button>
+            </div>
+          </div>
+          <div id="gdrive-file-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[180px] max-h-[300px] overflow-y-auto bg-white">
+            <p class="p-6 text-center text-slate-400">「Googleでログイン」を押すとファイル一覧が表示されます。<br>（※初回は右上の「⚙ APIキー設定」でClient IDを登録してください）</p>
+          </div>
+        </div>
+
+        <!-- パネル2: OneDrive -->
+        <div id="panel-onedrive" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div>
+              <p class="font-bold text-slate-800">OneDrive 接続状態: <span id="onedrive-status" class="text-slate-500">未接続</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">OneDrive内の文書ファイルを直接開閉・上書き保存できます</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="onedrive-login-btn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg font-bold shadow-sm">Microsoftでログイン</button>
+              <button id="onedrive-refresh-btn" type="button" class="hidden bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg">再読込</button>
+            </div>
+          </div>
+          <div id="onedrive-file-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[180px] max-h-[300px] overflow-y-auto bg-white">
+            <p class="p-6 text-center text-slate-400">「Microsoftでログイン」を押すとOneDriveのファイル一覧が表示されます。<br>（※初回は右上の「⚙ APIキー設定」でClient IDを登録してください）</p>
+          </div>
+        </div>
+
+        <!-- パネル3: APIキー設定 -->
+        <div id="panel-cloud-settings" class="hidden space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 space-y-1">
+            <p class="font-bold">自分専用のAPIキー（クライアントID）について</p>
+            <p class="text-[11px] leading-relaxed">
+              セキュリティ上、ご自身のGoogle / Microsoft開発者コンソール（無料）で発行した「クライアントID」をブラウザに保存して利用します。入力したIDはあなたの端末内（localStorage）にのみ保存されます。
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-700">Google OAuth クライアント ID (Google Cloud Console)</label>
+            <input id="input-google-client-id" type="text" placeholder="例: 1234567890-xxxxx.apps.googleusercontent.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-indigo-500">
+            <p class="text-[11px] text-slate-500">※Google Drive APIを有効化し、承認済みJavaScript生成元にこのアプリのURLを登録してください。</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block font-bold text-slate-700">Microsoft アプリケーション (クライアント) ID (Azure Portal)</label>
+            <input id="input-ms-client-id" type="text" placeholder="例: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-sky-500">
+            <p class="text-[11px] text-slate-500">※認証プラットフォーム「シングルページアプリケーション (SPA)」でリダイレクトURIにこのアプリのURLを登録してください。</p>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button id="save-cloud-keys-btn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg shadow-sm">設定を保存する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DOM要素の取得
+    // ==========================================
+    const docTitleInput = document.getElementById('doc-title');
+    const saveStatusText = document.getElementById('save-status-text');
+    const editor = document.getElementById('editor');
+    const editorScrollArea = document.getElementById('editor-scroll-area');
+    const paperSheet = document.getElementById('paper-sheet');
+    const outlineList = document.getElementById('outline-list');
+    const blockFormatSelect = document.getElementById('block-format');
+    const foreColorPicker = document.getElementById('fore-color-picker');
+    const hiliteColorPicker = document.getElementById('hilite-color-picker');
+    const charCountEl = document.getElementById('char-count');
+    const cursorFormatInfo = document.getElementById('cursor-format-info');
+    const toastEl = document.getElementById('toast');
+
+    // モバイル目次メニュー関連
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const outlineSidebar = document.getElementById('outline-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    // ファイル入出力関連
+    const newDocBtn = document.getElementById('new-doc-btn');
+    const confirmBar = document.getElementById('confirm-bar');
+    const confirmNewYes = document.getElementById('confirm-new-yes');
+    const confirmNewNo = document.getElementById('confirm-new-no');
+    const openDocBtn = document.getElementById('open-doc-btn');
+    const fileInput = document.getElementById('file-input');
+    const saveMenuBtn = document.getElementById('save-menu-btn');
+    const saveDropdown = document.getElementById('save-dropdown');
+    const saveHtmlBtn = document.getElementById('save-html-btn');
+    const saveDocxBtn = document.getElementById('save-docx-btn');
+    const savePdfBtn = document.getElementById('save-pdf-btn');
+    const saveMdBtn = document.getElementById('save-md-btn');
+    const saveTxtBtn = document.getElementById('save-txt-btn');
+    const saveLocalDirectBtn = document.getElementById('save-local-direct-btn');
+    const saveGdriveBtn = document.getElementById('save-gdrive-btn');
+    const saveOnedriveBtn = document.getElementById('save-onedrive-btn');
+    const downloadAppSourceMenuBtn = document.getElementById('download-app-source-menu-btn');
+    const downloadAppSourceModalBtn = document.getElementById('download-app-source-modal-btn');
+    const quickOverwriteBtn = document.getElementById('quick-overwrite-btn');
+    const quickOverwriteTitle = document.getElementById('quick-overwrite-title');
+    const quickOverwriteSub = document.getElementById('quick-overwrite-sub');
+    const storageTargetBadge = document.getElementById('storage-target-badge');
+
+    // クラウド連携モーダル関連
+    const cloudHubBtn = document.getElementById('cloud-hub-btn');
+    const cloudModal = document.getElementById('cloud-modal');
+    const closeCloudBtn = document.getElementById('close-cloud-btn');
+    const tabGdrive = document.getElementById('tab-gdrive');
+    const tabOnedrive = document.getElementById('tab-onedrive');
+    const tabCloudSettings = document.getElementById('tab-cloud-settings');
+    const panelGdrive = document.getElementById('panel-gdrive');
+    const panelOnedrive = document.getElementById('panel-onedrive');
+    const panelCloudSettings = document.getElementById('panel-cloud-settings');
+    const inputGoogleClientId = document.getElementById('input-google-client-id');
+    const inputMsClientId = document.getElementById('input-ms-client-id');
+    const saveCloudKeysBtn = document.getElementById('save-cloud-keys-btn');
+
+    const gdriveLoginBtn = document.getElementById('gdrive-login-btn');
+    const gdriveRefreshBtn = document.getElementById('gdrive-refresh-btn');
+    const gdriveStatus = document.getElementById('gdrive-status');
+    const gdriveFileList = document.getElementById('gdrive-file-list');
+
+    const onedriveLoginBtn = document.getElementById('onedrive-login-btn');
+    const onedriveRefreshBtn = document.getElementById('onedrive-refresh-btn');
+    const onedriveStatus = document.getElementById('onedrive-status');
+    const onedriveFileList = document.getElementById('onedrive-file-list');
+
+    // 現在開いているファイルの管理状態（ローカル / Googleドライブ / OneDrive）
+    let activeFileContext = {
+      source: 'local', // 'local' | 'gdrive' | 'onedrive'
+      fileId: null,
+      fileName: null,
+      localHandle: null // File System Access API 用ハンドル
+    };
+
+    // Markdown警告関連
+    const mdWarningBar = document.getElementById('md-warning-bar');
+    const mdUnsupportedCount = document.getElementById('md-unsupported-count');
+    const toggleMdHighlightBtn = document.getElementById('toggle-md-highlight-btn');
+    let isMdHighlightOn = true;
+
+    // プレビュー・印刷・ショートカットモーダル関連
+    const previewBtn = document.getElementById('preview-btn');
+    const previewModal = document.getElementById('preview-modal');
+    const closePreviewBtn = document.getElementById('close-preview-btn');
+    const modalPrintBtn = document.getElementById('modal-print-btn');
+    const printDirectBtn = document.getElementById('print-direct-btn');
+    const previewDocTitle = document.getElementById('preview-doc-title');
+    const previewBody = document.getElementById('preview-body');
+
+    const shortcutHelpBtn = document.getElementById('shortcut-help-btn');
+    const shortcutModal = document.getElementById('shortcut-modal');
+    const closeShortcutBtn = document.getElementById('close-shortcut-btn');
+
+    // PWA（アプリ化）関連要素
+    const pwaInstallBtn = document.getElementById('pwa-install-btn');
+    const pwaModal = document.getElementById('pwa-modal');
+    const closePwaBtn = document.getElementById('close-pwa-btn');
+    const pwaDirectBox = document.getElementById('pwa-direct-box');
+    const triggerNativeInstallBtn = document.getElementById('trigger-native-install-btn');
+    let deferredInstallPrompt = null;
+
+    const expandAllBtn = document.getElementById('expand-all-btn');
+    const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const voiceInputBtn = document.getElementById('voice-input-btn');
+    const voiceBtnLabel = document.getElementById('voice-btn-label');
+
+    // ==========================================
+    // 2. ユーティリティ関数
+    // ==========================================
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function sanitizeFilename(name) {
+      return (name || '無題のドキュメント').replace(/[\\/:*?"<>|]/g, '_').trim();
+    }
+
+    // ==========================================
+    // 3. 書式設定コマンド＆ツールバー操作
+    // ==========================================
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd');
+        document.execCommand(cmd, false, null);
+        editor.focus();
+        onEditorChange();
+      });
+    });
+
+    blockFormatSelect.addEventListener('change', () => {
+      const tag = blockFormatSelect.value;
+      document.execCommand('formatBlock', false, `<${tag}>`);
+      editor.focus();
+      onEditorChange();
+    });
+
+    foreColorPicker.addEventListener('input', (e) => {
+      document.execCommand('foreColor', false, e.target.value);
+      editor.focus();
+      onEditorChange();
+    });
+
+    hiliteColorPicker.addEventListener('input', (e) => {
+      document.execCommand('hiliteColor', false, e.target.value);
+      editor.focus();
+      onEditorChange();
+    });
+
+    // ==========================================
+    // 4. アウトライン（目次）生成＆見出し折りたたみ機能
+    // ==========================================
+    function getHeadingLevel(el) {
+      if (!el || !el.tagName) return 0;
+      const tag = el.tagName.toUpperCase();
+      if (tag === 'H1') return 1;
+      if (tag === 'H2') return 2;
+      if (tag === 'H3') return 3;
+      return 0;
+    }
+
+    function applyFoldingState() {
+      const children = Array.from(editor.children);
+      let collapsedLevel = 0;
+
+      children.forEach(el => {
+        const level = getHeadingLevel(el);
+        if (level > 0) {
+          if (collapsedLevel > 0 && level > collapsedLevel) {
+            el.classList.add('folded-hidden');
+          } else {
+            el.classList.remove('folded-hidden');
+            collapsedLevel = el.classList.contains('collapsed') ? level : 0;
+          }
+        } else {
+          if (collapsedLevel > 0) {
+            el.classList.add('folded-hidden');
+          } else {
+            el.classList.remove('folded-hidden');
+          }
+        }
+      });
+    }
+
+    // 見出しの左端（▼/▶アイコン付近）クリックで折りたたみ切替
+    editor.addEventListener('click', (e) => {
+      const heading = e.target.closest('h1, h2, h3');
+      if (heading && editor.contains(heading)) {
+        const rect = heading.getBoundingClientRect();
+        if (e.clientX - rect.left <= 32) {
+          e.preventDefault();
+          heading.classList.toggle('collapsed');
+          applyFoldingState();
+          updateOutline();
+        }
+      }
+    });
+
+    expandAllBtn.addEventListener('click', () => {
+      editor.querySelectorAll('h1, h2, h3').forEach(h => h.classList.remove('collapsed'));
+      applyFoldingState();
+      updateOutline();
+      showToast('すべての見出しを展開しました');
+    });
+
+    collapseAllBtn.addEventListener('click', () => {
+      editor.querySelectorAll('h1, h2, h3').forEach(h => h.classList.add('collapsed'));
+      applyFoldingState();
+      updateOutline();
+      showToast('すべての見出しを折りたたみました');
+    });
+
+    function updateOutline() {
+      const headings = editor.querySelectorAll('h1, h2, h3');
+      outlineList.innerHTML = '';
+
+      if (headings.length === 0) {
+        outlineList.innerHTML = '<p class="text-slate-400 p-2">見出し（H1〜H3）を設定するとここに目次が自動作成されます。</p>';
+        return;
+      }
+
+      headings.forEach((h, index) => {
+        const level = getHeadingLevel(h);
+        const isCollapsed = h.classList.contains('collapsed');
+        const text = h.textContent.trim() || '(無題の見出し)';
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center gap-1.5 truncate text-slate-700';
+
+        if (level === 1) item.classList.add('font-bold');
+        if (level === 2) item.classList.add('pl-5');
+        if (level === 3) item.classList.add('pl-9', 'text-slate-500');
+
+        const badge = document.createElement('span');
+        badge.className = 'text-[10px] text-slate-400 shrink-0';
+        badge.textContent = isCollapsed ? '▶' : '•';
+
+        const label = document.createElement('span');
+        label.className = 'truncate';
+        label.textContent = text;
+
+        item.appendChild(badge);
+        item.appendChild(label);
+
+        item.addEventListener('click', () => {
+          // 折りたたまれている親見出しがあれば展開する
+          if (h.classList.contains('folded-hidden')) {
+            editor.querySelectorAll('h1, h2, h3').forEach(el => el.classList.remove('collapsed'));
+            applyFoldingState();
+            updateOutline();
+          }
+          h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          closeMobileSidebar();
+        });
+
+        outlineList.appendChild(item);
+      });
+    }
+
+    // モバイル目次ドロワー制御
+    function openMobileSidebar() {
+      outlineSidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      outlineSidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', openMobileSidebar);
+    closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // ==========================================
+    // 5. Markdown互換チェック＆非対応書式の強調表示
+    // ==========================================
+    function checkMarkdownCompatibility() {
+      // 既存のマーカーをリセット
+      editor.querySelectorAll('.md-unsupported').forEach(el => {
+        el.classList.remove('md-unsupported');
+      });
+
+      let count = 0;
+      const allElements = editor.querySelectorAll('*');
+      allElements.forEach(el => {
+        let unsupported = false;
+        const tag = el.tagName.toUpperCase();
+
+        // 下線タグ
+        if (tag === 'U') unsupported = true;
+
+        // 文字色・背景色・配置などのインラインスタイル
+        if (el.style) {
+          if (el.style.color || el.style.backgroundColor || el.style.textAlign || el.style.fontSize) {
+            unsupported = true;
+          }
+          if (el.style.textDecoration && el.style.textDecoration.includes('underline')) {
+            unsupported = true;
+          }
+        }
+
+        // align属性やfontタグのcolor属性
+        if (el.getAttribute('align') || (tag === 'FONT' && el.getAttribute('color'))) {
+          unsupported = true;
+        }
+
+        if (unsupported) {
+          el.classList.add('md-unsupported');
+          count++;
+        }
+      });
+
+      if (count > 0) {
+        mdUnsupportedCount.textContent = count;
+        mdWarningBar.classList.remove('hidden');
+      } else {
+        mdWarningBar.classList.add('hidden');
+      }
+    }
+
+    toggleMdHighlightBtn.addEventListener('click', () => {
+      isMdHighlightOn = !isMdHighlightOn;
+      if (isMdHighlightOn) {
+        editorScrollArea.classList.add('md-warn-active');
+        toggleMdHighlightBtn.textContent = '該当箇所を強調表示: ON';
+      } else {
+        editorScrollArea.classList.remove('md-warn-active');
+        toggleMdHighlightBtn.textContent = '該当箇所を強調表示: OFF';
+      }
+    });
+
+    // ==========================================
+    // 6. 音声入力（Web Speech API）
+    // ==========================================
+    let recognition = null;
+    let isRecording = false;
+
+    function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('お使いのブラウザは音声入力に対応していません');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ja-JP';
+      recognition.interimResults = false;
+      recognition.continuous = true;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceInputBtn.classList.add('bg-rose-600', 'text-white', 'recording-pulse');
+        voiceInputBtn.classList.remove('bg-rose-50', 'text-rose-700');
+        voiceBtnLabel.textContent = '録音中...';
+        showToast('音声入力を開始しました（話しかけてください）');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        if (transcript) {
+          editor.focus();
+          document.execCommand('insertText', false, transcript);
+          onEditorChange();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        showToast('音声認識エラー: ' + event.error);
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        voiceInputBtn.classList.remove('bg-rose-600', 'text-white', 'recording-pulse');
+        voiceInputBtn.classList.add('bg-rose-50', 'text-rose-700');
+        voiceBtnLabel.textContent = '音声入力';
+      };
+
+      recognition.start();
+    }
+
+    voiceInputBtn.addEventListener('click', toggleVoiceInput);
+
+    // ==========================================
+    // 7. ブラウザ自動保存（localStorage）＆新規作成
+    // ==========================================
+    const STORAGE_KEY_TITLE = 'my_wordpad_title_v1';
+    const STORAGE_KEY_BODY = 'my_wordpad_body_v1';
+
+    function saveToAutoSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TITLE, docTitleInput.value);
+        localStorage.setItem(STORAGE_KEY_BODY, editor.innerHTML);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        saveStatusText.textContent = `ブラウザ自動保存済 (${hh}:${mm}:${ss})`;
+      } catch (e) {
+        console.warn('自動保存スキップ:', e);
+      }
+    }
+
+    function loadFromAutoSave() {
+      try {
+        const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
+        const savedBody = localStorage.getItem(STORAGE_KEY_BODY);
+        if (savedTitle !== null) docTitleInput.value = savedTitle;
+        if (savedBody !== null && savedBody.trim() !== '') {
+          editor.innerHTML = savedBody;
+          saveStatusText.textContent = '前回の作業内容を復元しました';
+        }
+      } catch (e) {
+        console.warn('自動復元スキップ:', e);
+      }
+    }
+
+    newDocBtn.addEventListener('click', () => {
+      confirmBar.classList.remove('hidden');
+    });
+    confirmNewNo.addEventListener('click', () => {
+      confirmBar.classList.add('hidden');
+    });
+    confirmNewYes.addEventListener('click', () => {
+      docTitleInput.value = '無題のドキュメント';
+      editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
+      activeFileContext = { source: 'local', fileId: null, fileName: null, localHandle: null };
+      updateStorageTargetUI();
+      confirmBar.classList.add('hidden');
+      onEditorChange();
+      showToast('新しい文書を作成しました');
+    });
+
+    // 保存先バッジ＆上書きボタンのUI更新
+    function updateStorageTargetUI() {
+      if (activeFileContext.source === 'gdrive' && activeFileContext.fileId) {
+        storageTargetBadge.textContent = 'Googleドライブ';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 border border-indigo-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `Googleドライブに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.fileName || '接続中のファイル';
+      } else if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
+        storageTargetBadge.textContent = 'OneDrive';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 border border-sky-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `OneDriveに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.fileName || '接続中のファイル';
+      } else if (activeFileContext.localHandle) {
+        storageTargetBadge.textContent = 'ローカル直結';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `ローカルファイルに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.localHandle.name;
+      } else {
+        storageTargetBadge.textContent = 'ローカル';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // 8. ファイルの保存（HTML / DOCX / PDF / MD / TXT / ローカル直結）＆読み込み
+    // ==========================================
+    // 8. ファイルの保存（HTML / DOCX / PDF / MD / TXT）＆読み込み
+    // ==========================================
+    saveMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      saveDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      saveDropdown.classList.add('hidden');
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // クリーンなHTML複製を取得（編集用クラスを除去）
+    function getCleanEditorClone() {
+      const clone = editor.cloneNode(true);
+      clone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
+      clone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
+      clone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+      return clone;
+    }
+
+    function buildFullHtmlDocument() {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const cleanBody = getCleanEditorClone().innerHTML;
+      return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  body { font-family: 'BIZ UDGothic', monospace; line-height: 1.8; max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; }
+  h1 { border-bottom: 2px solid #cbd5e1; padding-bottom: 0.3rem; }
+  h2 { border-left: 4px solid #3b82f6; padding-left: 0.6rem; }
+</style>
+</head>
+<body>
+${cleanBody}
+</body>
+</html>`;
+    }
+
+    // (1) HTML形式でダウンロード保存
+    saveHtmlBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const blob = new Blob([buildFullHtmlDocument()], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.html');
+      showToast('HTML形式でダウンロードしました');
+    });
+
+    // (1-B) ローカルフォルダへ直接保存（File System Access API / 非対応環境はダウンロードへフォールバック）
+    async function saveToLocalDirect(useExistingHandle = false) {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const htmlContent = buildFullHtmlDocument();
+
+      if (window.showSaveFilePicker) {
+        try {
+          let handle = useExistingHandle ? activeFileContext.localHandle : null;
+          if (!handle) {
+            handle = await window.showSaveFilePicker({
+              suggestedName: sanitizeFilename(title) + '.html',
+              types: [{ description: 'HTML文書', accept: { 'text/html': ['.html'] } }]
+            });
+          }
+          const writable = await handle.createWritable();
+          await writable.write(htmlContent);
+          await writable.close();
+          activeFileContext = { source: 'local', fileId: null, fileName: handle.name, localHandle: handle };
+          updateStorageTargetUI();
+          showToast(`ローカルファイル「${handle.name}」に保存しました`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('File System Access API フォールバック:', err);
+        }
+      }
+      // Android等非対応ブラウザは通常ダウンロードを実行
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.html');
+      showToast('HTML形式で保存しました');
+    }
+
+    saveLocalDirectBtn.addEventListener('click', () => saveToLocalDirect(false));
+
+    // 上書き保存ボタンの実行分岐
+    quickOverwriteBtn.addEventListener('click', async () => {
+      if (activeFileContext.source === 'gdrive' && activeFileContext.fileId) {
+        await uploadToGoogleDrive(true);
+      } else if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
+        await uploadToOneDrive(true);
+      } else if (activeFileContext.localHandle) {
+        await saveToLocalDirect(true);
+      }
+    });
+
+    // (2) Word形式 (.docx) で保存
+    saveDocxBtn.addEventListener('click', async () => {
+      if (!window.docx) {
+        showToast('Word変換ライブラリの読み込み中です。少し待ってから再度お試しください');
+        return;
+      }
+      try {
+        const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
+        const title = docTitleInput.value.trim() || '無題のドキュメント';
+        const cleanNode = getCleanEditorClone();
+        const paragraphs = [];
+
+        function extractTextRuns(node, styles = {}) {
+          const runs = [];
+          node.childNodes.forEach(child => {
+            if (child.nodeType === Node.TEXT_NODE) {
+              if (child.textContent) {
+                runs.push(new TextRun({
+                  text: child.textContent,
+                  bold: !!styles.bold,
+                  italics: !!styles.italics,
+                  underline: styles.underline ? {} : undefined,
+                  strike: !!styles.strike,
+                  color: styles.color || undefined,
+                  font: 'BIZ UDGothic'
+                }));
+              }
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const tag = child.tagName.toUpperCase();
+              const nextStyles = { ...styles };
+              if (tag === 'B' || tag === 'STRONG') nextStyles.bold = true;
+              if (tag === 'I' || tag === 'EM') nextStyles.italics = true;
+              if (tag === 'U') nextStyles.underline = true;
+              if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') nextStyles.strike = true;
+              if (child.style && child.style.color) {
+                const rgb = child.style.color.match(/\d+/g);
+                if (rgb && rgb.length >= 3) {
+                  nextStyles.color = rgb.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
+                }
+              }
+              runs.push(...extractTextRuns(child, nextStyles));
+            }
+          });
+          return runs;
+        }
+
+        function getAlignment(el) {
+          const align = (el.style && el.style.textAlign) || el.getAttribute('align') || '';
+          if (align === 'center') return AlignmentType.CENTER;
+          if (align === 'right') return AlignmentType.RIGHT;
+          return AlignmentType.LEFT;
+        }
+
+        Array.from(cleanNode.children).forEach(el => {
+          const tag = el.tagName.toUpperCase();
+          if (tag === 'H1') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+          } else if (tag === 'H2') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
+          } else if (tag === 'H3') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+          } else if (tag === 'UL' || tag === 'OL') {
+            el.querySelectorAll('li').forEach(li => {
+              paragraphs.push(new Paragraph({
+                children: extractTextRuns(li),
+                bullet: tag === 'UL' ? { level: 0 } : undefined,
+                numbering: tag === 'OL' ? { reference: 'default-numbering', level: 0 } : undefined
+              }));
+            });
+          } else {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), alignment: getAlignment(el) }));
+          }
+        });
+
+        const doc = new Document({
+          numbering: {
+            config: [{
+              reference: 'default-numbering',
+              levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: AlignmentType.START }]
+            }]
+          },
+          sections: [{ children: paragraphs.length > 0 ? paragraphs : [new Paragraph('')] }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        downloadBlob(blob, sanitizeFilename(title) + '.docx');
+        showToast('Word形式 (.docx) で保存しました');
+      } catch (err) {
+        console.error(err);
+        showToast('Wordファイルの生成に失敗しました');
+      }
+    });
+
+    // (3) PDF形式 (.pdf) で保存
+    savePdfBtn.addEventListener('click', () => {
+      if (!window.html2pdf) {
+        showToast('PDFライブラリの読み込み中です。少し待ってから再度お試しください');
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const wrapper = document.createElement('div');
+      wrapper.style.padding = '20px';
+      wrapper.style.fontFamily = "'BIZ UDGothic', monospace";
+      wrapper.style.color = '#1e293b';
+      wrapper.style.lineHeight = '1.8';
+
+      const titleEl = document.createElement('h1');
+      titleEl.textContent = title;
+      titleEl.style.fontSize = '20px';
+      titleEl.style.borderBottom = '2px solid #1e293b';
+      titleEl.style.paddingBottom = '6px';
+      titleEl.style.marginBottom = '16px';
+      wrapper.appendChild(titleEl);
+
+      const contentClone = getCleanEditorClone();
+      wrapper.appendChild(contentClone);
+
+      showToast('PDFを生成しています...');
+      html2pdf().set({
+        margin: 12,
+        filename: sanitizeFilename(title) + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(wrapper).save().then(() => {
+        showToast('PDF形式で保存しました');
+      });
+    });
+
+    // (4) Markdown形式 (.md) で保存
+    function htmlToMarkdown(container) {
+      function inlineToMd(node) {
+        let out = '';
+        node.childNodes.forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            out += child.textContent;
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            const tag = child.tagName.toUpperCase();
+            const inner = inlineToMd(child);
+            if (tag === 'B' || tag === 'STRONG') out += `**${inner}**`;
+            else if (tag === 'I' || tag === 'EM') out += `*${inner}*`;
+            else if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') out += `~~${inner}~~`;
+            else if (tag === 'BR') out += '\n';
+            else out += inner;
+          }
+        });
+        return out;
+      }
+
+      const lines = [];
+      Array.from(container.children).forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (tag === 'H1') lines.push(`# ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'H2') lines.push(`## ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'H3') lines.push(`### ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'UL') {
+          el.querySelectorAll('li').forEach(li => lines.push(`- ${inlineToMd(li).trim()}`));
+          lines.push('');
+        } else if (tag === 'OL') {
+          el.querySelectorAll('li').forEach((li, idx) => lines.push(`${idx + 1}. ${inlineToMd(li).trim()}`));
+          lines.push('');
+        } else {
+          const txt = inlineToMd(el).trim();
+          if (txt) lines.push(`${txt}\n`);
+        }
+      });
+      return lines.join('\n').trim() + '\n';
+    }
+
+    saveMdBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const mdText = htmlToMarkdown(getCleanEditorClone());
+      const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.md');
+      showToast('Markdown形式 (.md) で保存しました');
+    });
+
+    // (5) テキスト形式 (.txt) で保存
+    saveTxtBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const txt = getCleanEditorClone().innerText;
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.txt');
+      showToast('テキスト形式 (.txt) で保存しました');
+    });
+
+    // (6) アプリ本体（index.html）のソースコードを直接ダウンロード
+    function downloadAppSourceFile() {
+      // 現在のドキュメント構造を複製し、動的に挿入された要素や編集状態をリセットしてクリーンな index.html を生成
+      const docClone = document.documentElement.cloneNode(true);
+
+      // 動的に追加された manifest リンクを削除
+      docClone.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
+
+      // モーダルやドロップダウンを閉じた状態にする
+      ['save-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop'].forEach(id => {
+        const el = docClone.querySelector('#' + id);
+        if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+      });
+
+      // タイトルとステータスを初期状態に戻す
+      const titleInputClone = docClone.querySelector('#doc-title');
+      if (titleInputClone) titleInputClone.setAttribute('value', '無題のドキュメント');
+      const statusClone = docClone.querySelector('#save-status-text');
+      if (statusClone) statusClone.textContent = 'ブラウザ自動保存: 待機中';
+      const badgeClone = docClone.querySelector('#storage-target-badge');
+      if (badgeClone) {
+        badgeClone.textContent = 'ローカル';
+        badgeClone.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
+      }
+
+      // 動的に生成された目次リストを空にする
+      const outlineClone = docClone.querySelector('#outline-list');
+      if (outlineClone) outlineClone.innerHTML = '';
+
+      // 折りたたみ状態や強調表示マーカーを解除
+      docClone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
+      docClone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
+      docClone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+
+      const fullSource = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, 'index.html');
+      showToast('アプリ本体 (index.html) をダウンロードしました！');
+    }
+
+    downloadAppSourceMenuBtn.addEventListener('click', downloadAppSourceFile);
+    downloadAppSourceModalBtn.addEventListener('click', downloadAppSourceFile);
+
+    // ファイル読み込み処理（.html / .md / .docx / .txt）
+    async function processLoadedFile(file, fileHandle = null) {
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      try {
+        if (ext === 'docx') {
+          if (!window.mammoth) {
+            showToast('Word読込ライブラリの準備中です');
+            return;
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer });
+          docTitleInput.value = baseName;
+          editor.innerHTML = result.value || '<p></p>';
+        } else {
+          const text = await file.text();
+          docTitleInput.value = baseName;
+          if (ext === 'html' || ext === 'htm') {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+          } else if (ext === 'md' || ext === 'markdown') {
+            editor.innerHTML = markdownToHtml(text);
+          } else {
+            const escaped = text.split(/\r?\n/).map(l => `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') || '<br>'}</p>`).join('');
+            editor.innerHTML = escaped;
+          }
+        }
+        activeFileContext = {
+          source: 'local',
+          fileId: null,
+          fileName: file.name,
+          localHandle: (fileHandle && (ext === 'html' || ext === 'htm')) ? fileHandle : null
+        };
+        updateStorageTargetUI();
+        onEditorChange();
+        showToast(`「${file.name}」を読み込みました`);
+      } catch (err) {
+        console.error(err);
+        showToast('ファイルの読み込みに失敗しました');
+      }
+    }
+
+    openDocBtn.addEventListener('click', async () => {
+      // PCブラウザ（File System Access API対応）なら直接上書き可能なハンドル付きで開く
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{
+              description: '対応文書ファイル',
+              accept: {
+                'text/html': ['.html', '.htm'],
+                'text/markdown': ['.md', '.markdown'],
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+                'text/plain': ['.txt']
+              }
+            }]
+          });
+          const file = await handle.getFile();
+          await processLoadedFile(file, handle);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await processLoadedFile(file, null);
+      fileInput.value = '';
+    });
+
+    // エディタへのドラッグ＆ドロップでローカルファイルを開く
+    editorScrollArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      paperSheet.classList.add('ring-2', 'ring-blue-500');
+    });
+    editorScrollArea.addEventListener('dragleave', () => {
+      paperSheet.classList.remove('ring-2', 'ring-blue-500');
+    });
+    editorScrollArea.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      paperSheet.classList.remove('ring-2', 'ring-blue-500');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await processLoadedFile(e.dataTransfer.files[0], null);
+      }
+    });
+
+    // ==========================================
+    // 8.5 クラウド連携（Googleドライブ / OneDrive）
+    // ==========================================
+    const STORAGE_KEY_G_CLIENT = 'my_wordpad_google_client_id';
+    const STORAGE_KEY_M_CLIENT = 'my_wordpad_ms_client_id';
+
+    let googleAccessToken = null;
+    let msalInstance = null;
+    let msAccessToken = null;
+
+    // モーダル開閉＆タブ切替
+    cloudHubBtn.addEventListener('click', () => {
+      inputGoogleClientId.value = localStorage.getItem(STORAGE_KEY_G_CLIENT) || '';
+      inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || '';
+      cloudModal.classList.remove('hidden');
+    });
+    closeCloudBtn.addEventListener('click', () => cloudModal.classList.add('hidden'));
+    cloudModal.addEventListener('click', (e) => {
+      if (e.target === cloudModal) cloudModal.classList.add('hidden');
+    });
+
+    function switchCloudTab(target) {
+      [tabGdrive, tabOnedrive, tabCloudSettings].forEach(t => {
+        t.classList.remove('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        t.classList.add('text-slate-600', 'font-medium');
+      });
+      [panelGdrive, panelOnedrive, panelCloudSettings].forEach(p => p.classList.add('hidden'));
+
+      if (target === 'gdrive') {
+        tabGdrive.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelGdrive.classList.remove('hidden');
+      } else if (target === 'onedrive') {
+        tabOnedrive.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelOnedrive.classList.remove('hidden');
+      } else {
+        tabCloudSettings.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelCloudSettings.classList.remove('hidden');
+      }
+    }
+
+    tabGdrive.addEventListener('click', () => switchCloudTab('gdrive'));
+    tabOnedrive.addEventListener('click', () => switchCloudTab('onedrive'));
+    tabCloudSettings.addEventListener('click', () => switchCloudTab('settings'));
+
+    saveCloudKeysBtn.addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEY_G_CLIENT, inputGoogleClientId.value.trim());
+      localStorage.setItem(STORAGE_KEY_M_CLIENT, inputMsClientId.value.trim());
+      msalInstance = null; // 再初期化させる
+      showToast('クラウドAPI設定を保存しました');
+      switchCloudTab('gdrive');
+    });
+
+    // --- Googleドライブ連携処理 ---
+    function loginGoogleDrive(callbackAfterLogin = null) {
+      const clientId = localStorage.getItem(STORAGE_KEY_G_CLIENT);
+      if (!clientId) {
+        showToast('先に「⚙ APIキー設定」でGoogleクライアントIDを入力してください');
+        cloudModal.classList.remove('hidden');
+        switchCloudTab('settings');
+        return;
+      }
+      if (!window.google || !window.google.accounts) {
+        showToast('Google認証ライブラリの読み込み中です');
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            googleAccessToken = tokenResponse.access_token;
+            gdriveStatus.textContent = '接続済み';
+            gdriveStatus.className = 'text-emerald-600 font-bold';
+            gdriveRefreshBtn.classList.remove('hidden');
+            showToast('Googleドライブに接続しました');
+            await fetchGoogleDriveFiles();
+            if (callbackAfterLogin) await callbackAfterLogin();
+          }
+        }
+      });
+      tokenClient.requestAccessToken();
+    }
+
+    async function fetchGoogleDriveFiles() {
+      if (!googleAccessToken) return;
+      gdriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">ファイル一覧を取得中...</p>';
+      try {
+        const q = encodeURIComponent("trashed = false and (mimeType = 'text/html' or mimeType = 'text/markdown' or mimeType = 'text/plain')");
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,modifiedTime)&orderBy=modifiedTime desc&pageSize=30`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const data = await res.json();
+        const files = data.files || [];
+        if (files.length === 0) {
+          gdriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">表示できる文書ファイル（.html / .md / .txt）が見つかりませんでした。</p>';
+          return;
+        }
+        gdriveFileList.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center justify-between transition-colors';
+          row.innerHTML = `
+            <div class="truncate pr-3">
+              <div class="font-bold text-slate-800 truncate">${f.name}</div>
+              <div class="text-[10px] text-slate-400">更新: ${new Date(f.modifiedTime).toLocaleString('ja-JP')}</div>
+            </div>
+            <span class="text-indigo-600 font-bold shrink-0">開く →</span>
+          `;
+          row.addEventListener('click', () => openFromGoogleDrive(f));
+          gdriveFileList.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+        gdriveFileList.innerHTML = '<p class="p-6 text-center text-rose-500">ファイル一覧の取得に失敗しました。</p>';
+      }
+    }
+
+    async function openFromGoogleDrive(fileMeta) {
+      if (!googleAccessToken) return;
+      try {
+        showToast(`Googleドライブから「${fileMeta.name}」を読込中...`);
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileMeta.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const text = await res.text();
+        const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
+        const ext = fileMeta.name.split('.').pop().toLowerCase();
+
+        docTitleInput.value = baseName;
+        if (ext === 'html' || ext === 'htm') {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+        } else if (ext === 'md' || ext === 'markdown') {
+          editor.innerHTML = markdownToHtml(text);
+        } else {
+          editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+        }
+
+        activeFileContext = { source: 'gdrive', fileId: fileMeta.id, fileName: fileMeta.name, localHandle: null };
+        updateStorageTargetUI();
+        onEditorChange();
+        cloudModal.classList.add('hidden');
+        showToast(`Googleドライブから「${fileMeta.name}」を開きました`);
+      } catch (err) {
+        console.error(err);
+        showToast('Googleドライブからの読み込みに失敗しました');
+      }
+    }
+
+    async function uploadToGoogleDrive(isOverwrite = false) {
+      if (!googleAccessToken) {
+        loginGoogleDrive(() => uploadToGoogleDrive(isOverwrite));
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const fileName = isOverwrite && activeFileContext.fileName ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
+      const htmlContent = buildFullHtmlDocument();
+
+      try {
+        showToast('Googleドライブに保存中...');
+        const metadata = { name: fileName, mimeType: 'text/html' };
+        const boundary = '-------314159265358979323846';
+        const delimiter = `\r\n--${boundary}\r\n`;
+        const closeDelim = `\r\n--${boundary}--`;
+
+        const body =
+          delimiter + 'Content-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) +
+          delimiter + 'Content-Type: text/html; charset=UTF-8\r\n\r\n' + htmlContent +
+          closeDelim;
+
+        const url = (isOverwrite && activeFileContext.fileId)
+          ? `https://www.googleapis.com/upload/drive/v3/files/${activeFileContext.fileId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const method = (isOverwrite && activeFileContext.fileId) ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            'Content-Type': `multipart/related; boundary="${boundary}"`
+          },
+          body
+        });
+        const savedFile = await res.json();
+        if (savedFile.id) {
+          activeFileContext = { source: 'gdrive', fileId: savedFile.id, fileName: savedFile.name || fileName, localHandle: null };
+          updateStorageTargetUI();
+          showToast(`Googleドライブに「${fileName}」を保存しました`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Googleドライブへの保存に失敗しました');
+      }
+    }
+
+    gdriveLoginBtn.addEventListener('click', () => loginGoogleDrive());
+    gdriveRefreshBtn.addEventListener('click', fetchGoogleDriveFiles);
+    saveGdriveBtn.addEventListener('click', () => uploadToGoogleDrive(false));
+
+    // --- OneDrive連携処理 ---
+    async function loginOneDrive(callbackAfterLogin = null) {
+      const clientId = localStorage.getItem(STORAGE_KEY_M_CLIENT);
+      if (!clientId) {
+        showToast('先に「⚙ APIキー設定」でMicrosoftクライアントIDを入力してください');
+        cloudModal.classList.remove('hidden');
+        switchCloudTab('settings');
+        return;
+      }
+      if (!window.msal) {
+        showToast('Microsoft認証ライブラリの読み込み中です');
+        return;
+      }
+
+      try {
+        if (!msalInstance) {
+          msalInstance = new msal.PublicClientApplication({
+            auth: {
+              clientId: clientId,
+              authority: 'https://login.microsoftonline.com/common',
+              redirectUri: window.location.origin + window.location.pathname
+            }
+          });
+        }
+        const loginRes = await msalInstance.loginPopup({
+          scopes: ['Files.ReadWrite', 'User.Read']
+        });
+        msAccessToken = loginRes.accessToken;
+        onedriveStatus.textContent = `接続済み (${loginRes.account.username})`;
+        onedriveStatus.className = 'text-emerald-600 font-bold';
+        onedriveRefreshBtn.classList.remove('hidden');
+        showToast('OneDriveに接続しました');
+        await fetchOneDriveFiles();
+        if (callbackAfterLogin) await callbackAfterLogin();
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveログインがキャンセルされたか失敗しました');
+      }
+    }
+
+    async function fetchOneDriveFiles() {
+      if (!msAccessToken) return;
+      onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">OneDriveのファイルを取得中...</p>';
+      try {
+        const res = await fetch('https://graph.microsoft.com/v1.0/me/drive/root/children?$top=40&$orderby=lastModifiedDateTime desc', {
+          headers: { Authorization: `Bearer ${msAccessToken}` }
+        });
+        const data = await res.json();
+        const files = (data.value || []).filter(item => item.file && /\.(html|htm|md|markdown|txt)$/i.test(item.name));
+
+        if (files.length === 0) {
+          onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">ルートフォルダに表示できる文書（.html / .md / .txt）がありません。</p>';
+          return;
+        }
+        onedriveFileList.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between transition-colors';
+          row.innerHTML = `
+            <div class="truncate pr-3">
+              <div class="font-bold text-slate-800 truncate">${f.name}</div>
+              <div class="text-[10px] text-slate-400">更新: ${new Date(f.lastModifiedDateTime).toLocaleString('ja-JP')}</div>
+            </div>
+            <span class="text-sky-600 font-bold shrink-0">開く →</span>
+          `;
+          row.addEventListener('click', () => openFromOneDrive(f));
+          onedriveFileList.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+        onedriveFileList.innerHTML = '<p class="p-6 text-center text-rose-500">OneDriveファイル一覧の取得に失敗しました。</p>';
+      }
+    }
+
+    async function openFromOneDrive(fileMeta) {
+      if (!msAccessToken) return;
+      try {
+        showToast(`OneDriveから「${fileMeta.name}」を読込中...`);
+        const res = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileMeta.id}/content`, {
+          headers: { Authorization: `Bearer ${msAccessToken}` }
+        });
+        const text = await res.text();
+        const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
+        const ext = fileMeta.name.split('.').pop().toLowerCase();
+
+        docTitleInput.value = baseName;
+        if (ext === 'html' || ext === 'htm') {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+        } else if (ext === 'md' || ext === 'markdown') {
+          editor.innerHTML = markdownToHtml(text);
+        } else {
+          editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+        }
+
+        activeFileContext = { source: 'onedrive', fileId: fileMeta.id, fileName: fileMeta.name, localHandle: null };
+        updateStorageTargetUI();
+        onEditorChange();
+        cloudModal.classList.add('hidden');
+        showToast(`OneDriveから「${fileMeta.name}」を開きました`);
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveからの読み込みに失敗しました');
+      }
+    }
+
+    async function uploadToOneDrive(isOverwrite = false) {
+      if (!msAccessToken) {
+        await loginOneDrive(() => uploadToOneDrive(isOverwrite));
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const fileName = isOverwrite && activeFileContext.fileName ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
+      const htmlContent = buildFullHtmlDocument();
+
+      try {
+        showToast('OneDriveに保存中...');
+        const endpoint = (isOverwrite && activeFileContext.fileId)
+          ? `https://graph.microsoft.com/v1.0/me/drive/items/${activeFileContext.fileId}/content`
+          : `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${msAccessToken}`,
+            'Content-Type': 'text/html;charset=utf-8'
+          },
+          body: htmlContent
+        });
+        const savedItem = await res.json();
+        if (savedItem.id) {
+          activeFileContext = { source: 'onedrive', fileId: savedItem.id, fileName: savedItem.name || fileName, localHandle: null };
+          updateStorageTargetUI();
+          showToast(`OneDriveに「${fileName}」を保存しました`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveへの保存に失敗しました');
+      }
+    }
+
+    onedriveLoginBtn.addEventListener('click', () => loginOneDrive());
+    onedriveRefreshBtn.addEventListener('click', fetchOneDriveFiles);
+    saveOnedriveBtn.addEventListener('click', () => uploadToOneDrive(false));
+
+    // ==========================================
+    // 9. プレビューウィンドウ＆プリンタ印刷
+    // ==========================================
+    function openPreviewModal() {
+      previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
+      previewBody.innerHTML = getCleanEditorClone().innerHTML;
+      previewModal.classList.remove('hidden');
+    }
+
+    previewBtn.addEventListener('click', openPreviewModal);
+    closePreviewBtn.addEventListener('click', () => previewModal.classList.add('hidden'));
+    previewModal.addEventListener('click', (e) => {
+      if (e.target === previewModal) previewModal.classList.add('hidden');
+    });
+
+    printDirectBtn.addEventListener('click', () => {
+      window.print();
+    });
+    modalPrintBtn.addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+      setTimeout(() => window.print(), 150);
+    });
+
+    // ==========================================
+    // 10. ショートカットキー一覧＆キーボード操作
+    // ==========================================
+    shortcutHelpBtn.addEventListener('click', () => shortcutModal.classList.remove('hidden'));
+    closeShortcutBtn.addEventListener('click', () => shortcutModal.classList.add('hidden'));
+    shortcutModal.addEventListener('click', (e) => {
+      if (e.target === shortcutModal) shortcutModal.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      // Ctrl + Alt + 1 / 2 / 3 / 0（見出し・段落切替）
+      if (e.ctrlKey && e.altKey) {
+        if (e.key === '1') { e.preventDefault(); document.execCommand('formatBlock', false, '<H1>'); onEditorChange(); }
+        if (e.key === '2') { e.preventDefault(); document.execCommand('formatBlock', false, '<H2>'); onEditorChange(); }
+        if (e.key === '3') { e.preventDefault(); document.execCommand('formatBlock', false, '<H3>'); onEditorChange(); }
+        if (e.key === '0') { e.preventDefault(); document.execCommand('formatBlock', false, '<P>'); onEditorChange(); }
+      }
+      // Ctrl + Shift 系のショートカット
+      if (e.ctrlKey && e.shiftKey) {
+        if (e.key.toUpperCase() === 'P') { e.preventDefault(); openPreviewModal(); }
+        if (e.key.toUpperCase() === 'S') { e.preventDefault(); toggleVoiceInput(); }
+        if (e.key === '7' || e.key === '&') { e.preventDefault(); document.execCommand('insertOrderedList'); onEditorChange(); }
+        if (e.key === '8' || e.key === '*') { e.preventDefault(); document.execCommand('insertUnorderedList'); onEditorChange(); }
+      }
+      // Ctrl 単体ショートカット
+      if (e.ctrlKey && !e.shiftKey && !e.altKey) {
+        if (e.key === '\\') { e.preventDefault(); document.execCommand('removeFormat'); onEditorChange(); }
+        if (e.key.toLowerCase() === 's') { e.preventDefault(); saveDropdown.classList.toggle('hidden'); }
+        if (e.key.toLowerCase() === 'o') { e.preventDefault(); fileInput.click(); }
+        if (e.key.toLowerCase() === 'n') { e.preventDefault(); confirmBar.classList.remove('hidden'); }
+        if (e.key.toLowerCase() === 'p') { e.preventDefault(); window.print(); }
+      }
+    });
+
+    // ==========================================
+    // 10.5 PWA（単一ファイル完結型マニフェスト＆インストール制御）
+    // ==========================================
+    function setupSingleFilePWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="monospace" font-weight="bold" font-size="280">W</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: 'My WordPad - 自分専用ワープロ',
+        short_name: 'My WordPad',
+        description: 'シンプルで構造化できる自分専用ワープロソフト',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#2563eb',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      linkEl.href = manifestUrl;
+      document.head.appendChild(linkEl);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      pwaDirectBox.classList.remove('hidden');
+    });
+
+    triggerNativeInstallBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('アプリのインストールを開始しました！');
+        pwaModal.classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    });
+
+    pwaInstallBtn.addEventListener('click', () => pwaModal.classList.remove('hidden'));
+    closePwaBtn.addEventListener('click', () => pwaModal.classList.add('hidden'));
+    pwaModal.addEventListener('click', (e) => {
+      if (e.target === pwaModal) pwaModal.classList.add('hidden');
+    });
+
+    // ==========================================
+    // 11. 文字数カウントとカーソル位置の状態同期
+    // ==========================================
+    function updateStatus() {
+      const text = editor.innerText.replace(/\n/g, '');
+      charCountEl.textContent = `文字数: ${text.length}`;
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        let node = sel.anchorNode;
+        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+        const block = node ? node.closest('h1, h2, h3, p, div, li') : null;
+        if (block && editor.contains(block)) {
+          const tag = block.tagName.toUpperCase();
+          if (tag === 'H1') { blockFormatSelect.value = 'H1'; cursorFormatInfo.textContent = '現在の段落: 大見出し (H1)'; }
+          else if (tag === 'H2') { blockFormatSelect.value = 'H2'; cursorFormatInfo.textContent = '現在の段落: 中見出し (H2)'; }
+          else if (tag === 'H3') { blockFormatSelect.value = 'H3'; cursorFormatInfo.textContent = '現在の段落: 小見出し (H3)'; }
+          else { blockFormatSelect.value = 'P'; cursorFormatInfo.textContent = '現在の段落: 標準テキスト'; }
+        }
+      }
+    }
+
+    function onEditorChange() {
+      applyFoldingState();
+      updateOutline();
+      updateStatus();
+      checkMarkdownCompatibility();
+      saveToAutoSave();
+    }
+
+    editor.addEventListener('input', onEditorChange);
+    editor.addEventListener('keyup', updateStatus);
+    editor.addEventListener('mouseup', updateStatus);
+    docTitleInput.addEventListener('input', saveToAutoSave);
+
+    // 初期化実行
+    window.addEventListener('DOMContentLoaded', () => {
+      setupSingleFilePWA();
+      loadFromAutoSave();
+      applyFoldingState();
+      updateOutline();
+      updateStatus();
+      checkMarkdownCompatibility();
+    });
+  </script>
+
+</body></html>
