@@ -704,6 +704,19 @@
         </button>
       </div>
 
+      <!-- 音声品質・利用枠モード切り替え -->
+      <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+        <span class="text-[11px] font-bold text-slate-600 shrink-0">音声モード:</span>
+        <div class="flex items-center gap-1">
+          <button id="mode-human-voice-btn" type="button" class="px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors shadow-2xs" title="Geminiの人間らしいネイティブ肉声で返答します">
+            ✨ 人間音声(高音質)
+          </button>
+          <button id="mode-free-voice-btn" type="button" class="px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors" title="無料枠を節約する軽量テキスト＋ブラウザ音声モード">
+            🆓 無料枠(節約)
+          </button>
+        </div>
+      </div>
+
       <!-- 音声選択 -->
       <div class="flex items-center justify-between gap-2">
         <label class="text-slate-600 font-bold shrink-0">AIの声:</label>
@@ -2756,6 +2769,8 @@ ${cleanBody}
     const toggleAiSessionBtn = document.getElementById('toggle-ai-session-btn');
     const aiLiveStatusText = document.getElementById('ai-live-status-text');
     const aiLiveIndicator = document.getElementById('ai-live-indicator');
+    const modeHumanVoiceBtn = document.getElementById('mode-human-voice-btn');
+    const modeFreeVoiceBtn = document.getElementById('mode-free-voice-btn');
     const aiVoiceSelect = document.getElementById('ai-voice-select');
     const toggleAiSoundBtn = document.getElementById('toggle-ai-sound-btn');
     const aiLiveTranscript = document.getElementById('ai-live-transcript');
@@ -2763,8 +2778,36 @@ ${cleanBody}
     const insertAiReplyBtn = document.getElementById('insert-ai-reply-btn');
 
     let isLiveConnected = false;
+    let isHumanVoiceMode = localStorage.getItem('my_wordpad_ai_human_voice') !== 'false';
     let isTurnSoundEnabled = localStorage.getItem('my_wordpad_ai_turn_sound') !== 'false';
     let sfxAudioCtx = null;
+
+    function updateVoiceModeUI() {
+      if (!modeHumanVoiceBtn || !modeFreeVoiceBtn) return;
+      if (isHumanVoiceMode) {
+        modeHumanVoiceBtn.className = 'px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors shadow-2xs';
+        modeFreeVoiceBtn.className = 'px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors';
+      } else {
+        modeFreeVoiceBtn.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold transition-colors shadow-2xs';
+        modeHumanVoiceBtn.className = 'px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors';
+      }
+    }
+    updateVoiceModeUI();
+
+    if (modeHumanVoiceBtn) {
+      modeHumanVoiceBtn.addEventListener('click', () => {
+        isHumanVoiceMode = true;
+        localStorage.setItem('my_wordpad_ai_human_voice', 'true');
+        updateVoiceModeUI();
+      });
+    }
+    if (modeFreeVoiceBtn) {
+      modeFreeVoiceBtn.addEventListener('click', () => {
+        isHumanVoiceMode = false;
+        localStorage.setItem('my_wordpad_ai_human_voice', 'false');
+        updateVoiceModeUI();
+      });
+    }
 
     function updateSoundToggleUI() {
       if (!toggleAiSoundBtn) return;
@@ -2997,6 +3040,8 @@ ${cleanBody}
     let fallbackChatHistory = [];
     let isAiSpeaking = false;
     let resumeMicTimer = null;
+    let humanVoiceAudioCtx = null;
+    let activeHumanSource = null;
 
     function resumeFallbackRecognition() {
       if (!isLiveConnected || !fallbackRecognition || isAiSpeaking) return;
@@ -3009,6 +3054,59 @@ ${cleanBody}
           aiLiveStatusText.textContent = 'あなたの声を聞いています...';
         } catch (e) {}
       }, 220);
+    }
+
+    // Gemini ネイティブ音声（人間らしい肉声 PCM / WAV / MP3）を再生
+    async function playGeminiNativeAudio(base64Audio, mimeType, fallbackText) {
+      clearTimeout(resumeMicTimer);
+      isAiSpeaking = true;
+      if (fallbackRecognition) {
+        try { fallbackRecognition.abort(); } catch (e) {}
+      }
+      aiLiveStatusText.textContent = 'AIが話しています（人間音声・マイク停止中）';
+
+      const finishSpeaking = () => {
+        activeHumanSource = null;
+        isAiSpeaking = false;
+        clearTimeout(resumeMicTimer);
+        resumeMicTimer = setTimeout(() => {
+          resumeFallbackRecognition();
+        }, 600);
+      };
+
+      try {
+        if (!humanVoiceAudioCtx) {
+          humanVoiceAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (humanVoiceAudioCtx.state === 'suspended') {
+          await humanVoiceAudioCtx.resume();
+        }
+        if (activeHumanSource) {
+          try { activeHumanSource.stop(); } catch (e) {}
+        }
+
+        const rawBytes = decodeBase64(base64Audio);
+        let audioBuffer;
+
+        // audio/pcm;rate=24000 等の生PCMか、コンテナ付き音声かを判定してデコード
+        if (mimeType && mimeType.toLowerCase().includes('pcm')) {
+          const rateMatch = mimeType.match(/rate=(\d+)/i);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          audioBuffer = await decodePcmAudioData(rawBytes, humanVoiceAudioCtx, sampleRate, 1);
+        } else {
+          audioBuffer = await humanVoiceAudioCtx.decodeAudioData(rawBytes.buffer.slice(0));
+        }
+
+        const source = humanVoiceAudioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(humanVoiceAudioCtx.destination);
+        activeHumanSource = source;
+        source.onended = finishSpeaking;
+        source.start(0);
+      } catch (err) {
+        console.warn('Geminiネイティブ音声の再生に失敗したためブラウザ音声へフォールバック:', err);
+        speakJapaneseText(fallbackText);
+      }
     }
 
     function speakJapaneseText(text) {
@@ -3027,6 +3125,12 @@ ${cleanBody}
       utter.lang = 'ja-JP';
       utter.rate = 1.05;
 
+      // PCにインストールされている自然な日本語音声（Microsoft Nanami / Haruka / Google 日本語等）を優先選択
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Natural') || v.name.includes('Google')))
+        || voices.find(v => v.lang.includes('ja'));
+      if (preferredVoice) utter.voice = preferredVoice;
+
       const finishSpeaking = () => {
         isAiSpeaking = false;
         clearTimeout(resumeMicTimer);
@@ -3041,9 +3145,51 @@ ${cleanBody}
       window.speechSynthesis.speak(utter);
     }
 
+    // Gemini TTSモデルでテキストを人間らしい肉声に変換するヘルパー
+    async function synthesizeGeminiHumanVoice(apiKey, textToSpeak, voiceName) {
+      const ttsModels = ['gemini-2.5-flash-preview-tts', 'gemini-3.5-flash'];
+      for (const ttsModel of ttsModels) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `次の文章を、親しみやすく自然な日本語の話し言葉で感情を込めて読み上げてください：\n${textToSpeak}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: voiceName || 'Zephyr' }
+                  }
+                }
+              }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (audioPart) {
+              return {
+                data: audioPart.inlineData.data,
+                mimeType: audioPart.inlineData.mimeType || 'audio/pcm;rate=24000'
+              };
+            }
+          }
+        } catch (e) {
+          console.warn(`TTSモデル(${ttsModel})スキップ:`, e);
+        }
+      }
+      return null;
+    }
+
     async function askGeminiRestApi(apiKey, userMessage) {
       fallbackChatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
-      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+      // 人間音声モード時は上位モデル（gemini-3.5-flash）を優先、無料枠節約モード時は軽量モデル（gemini-3.5-flash-lite）を優先
+      const candidateModels = isHumanVoiceMode
+        ? ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']
+        : ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
       let lastErrorMsg = '';
 
       for (const modelName of candidateModels) {
@@ -3062,7 +3208,14 @@ ${cleanBody}
           const data = await res.json();
           const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'すみません、うまく聞き取れませんでした。';
           fallbackChatHistory.push({ role: 'model', parts: [{ text: reply }] });
-          return reply;
+
+          // 人間音声モードの場合は Gemini ネイティブ音声（肉声）も生成して返す
+          let audioPayload = null;
+          if (isHumanVoiceMode) {
+            const selectedVoice = aiVoiceSelect ? aiVoiceSelect.value : 'Zephyr';
+            audioPayload = await synthesizeGeminiHumanVoice(apiKey, reply, selectedVoice);
+          }
+          return { text: reply, audio: audioPayload };
         }
         const errData = await res.json().catch(() => ({}));
         lastErrorMsg = errData.error?.message || `HTTP ${res.status}`;
@@ -3114,13 +3267,17 @@ ${cleanBody}
         playTurnCue('thinking');
 
         appendTranscriptLine('あなた', userText);
-        aiLiveStatusText.textContent = 'AIが回答を生成中...';
+        aiLiveStatusText.textContent = isHumanVoiceMode ? 'AIが回答と人間音声を生成中...' : 'AIが回答を生成中...';
         try {
-          const reply = await askGeminiRestApi(apiKey, userText);
-          appendTranscriptLine('AI', reply);
-          lastAiText = reply.trim();
+          const result = await askGeminiRestApi(apiKey, userText);
+          appendTranscriptLine('AI', result.text);
+          lastAiText = result.text.trim();
           insertAiReplyBtn.disabled = false;
-          speakJapaneseText(reply);
+          if (result.audio) {
+            await playGeminiNativeAudio(result.audio.data, result.audio.mimeType, result.text);
+          } else {
+            speakJapaneseText(result.text);
+          }
         } catch (e) {
           isAiSpeaking = false;
           appendTranscriptLine('AI', `エラー: ${e.message}`);
@@ -3139,6 +3296,10 @@ ${cleanBody}
         close: () => {
           isAiSpeaking = false;
           clearTimeout(resumeMicTimer);
+          if (activeHumanSource) {
+            try { activeHumanSource.stop(); } catch (e) {}
+            activeHumanSource = null;
+          }
           if (fallbackRecognition) {
             const r = fallbackRecognition;
             fallbackRecognition = null;
@@ -3154,11 +3315,15 @@ ${cleanBody}
           }
           aiLiveStatusText.textContent = '文書を読み込み中...';
           try {
-            const reply = await askGeminiRestApi(apiKey, text);
-            appendTranscriptLine('AI', reply);
-            lastAiText = reply.trim();
+            const result = await askGeminiRestApi(apiKey, text);
+            appendTranscriptLine('AI', result.text);
+            lastAiText = result.text.trim();
             insertAiReplyBtn.disabled = false;
-            speakJapaneseText(reply);
+            if (result.audio) {
+              await playGeminiNativeAudio(result.audio.data, result.audio.mimeType, result.text);
+            } else {
+              speakJapaneseText(result.text);
+            }
           } catch (e) {
             isAiSpeaking = false;
             appendTranscriptLine('AI', `エラー: ${e.message}`);
