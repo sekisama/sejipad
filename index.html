@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2563eb">
@@ -13,8 +12,8 @@
   <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='20' fill='%232563eb'/&gt;&lt;text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'&gt;S&lt;/text&gt;&lt;/svg&gt;">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts（日本語・英数字ともに等幅フォント） -->
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&amp;family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
+  <!-- Google Fonts（日本語・英数字フォント） -->
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&amp;family=BIZ+UDMincho&amp;family=JetBrains+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;family=Noto+Sans+JP:wght@400;700&amp;family=Noto+Serif+JP:wght@400;700&amp;display=swap" rel="stylesheet">
   <!-- Word (.docx) 読み書き＆PDF保存用ライブラリ（deferで本体動作を妨げない） -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer="" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js" defer="" crossorigin="anonymous"></script>
@@ -32,9 +31,12 @@
     }
   </script>
   <style>
-    /* すべてのUI・本文を等幅フォントで統一 */
-    *, body, button, input, select, textarea, kbd {
-      font-family: 'JetBrains Mono', 'BIZ UDGothic', monospace !important;
+    /* UI基本フォントは等幅で統一しつつ、エディタ・プレビュー内の既存フォントは尊重する */
+    body, button, input, select, textarea, kbd {
+      font-family: 'JetBrains Mono', 'BIZ UDGothic', monospace;
+    }
+    .editor-content, .preview-content {
+      font-family: 'JetBrains Mono', 'BIZ UDGothic', monospace;
     }
 
     /* エディタ内の見出し・リスト装飾 */
@@ -140,6 +142,23 @@
       outline-offset: 2px;
       background-color: rgba(255, 237, 213, 0.45);
       border-radius: 4px;
+      position: relative;
+    }
+    .md-warn-active .md-unsupported::after {
+      content: "⚠ MD非対応: " attr(data-md-reason);
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #c2410c;
+      background-color: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 9999px;
+      padding: 1px 7px;
+      margin-left: 6px;
+      vertical-align: middle;
+      pointer-events: none;
+      user-select: none;
     }
 
     /* 録音中のアニメーション */
@@ -193,10 +212,8 @@
       }
     }
   </style>
-<style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style>
-</head>
+<style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style></head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
-
 
   <!-- トップヘッダー（スマホでは2段構成、PCでは1段構成で重なりを防止） -->
   <header class="bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2 shrink-0 z-20">
@@ -363,9 +380,10 @@
 
   <!-- Markdown非対応書式の警告バー -->
   <div id="md-warning-bar" class="hidden bg-orange-50 border-b border-orange-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-orange-900 shrink-0">
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1.5 flex-wrap">
       <span class="font-bold text-orange-600">⚠ MD互換注意:</span>
-      <span>Markdown(.md)では保存できない書式（文字色・マーカー・下線・配置など）が <b id="md-unsupported-count">0</b> 箇所あります。</span>
+      <span>Markdown(.md)では保存できない書式が <b id="md-unsupported-count">0</b> 箇所あります</span>
+      <span id="md-unsupported-summary" class="text-[11px] bg-orange-100/90 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200 font-bold"></span>
     </div>
     <button id="toggle-md-highlight-btn" type="button" class="bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded font-medium transition-colors">
       該当箇所を強調表示: ON
@@ -381,6 +399,27 @@
       <option value="H2">中見出し (H2)</option>
       <option value="H3">小見出し (H3)</option>
     </select>
+
+    <!-- フォント選択（既存フォント保持＆変更） -->
+    <select id="font-family-select" class="bg-white border border-indigo-200 rounded-xl px-2.5 py-1 text-indigo-900 font-medium shadow-sm focus:outline-none focus:border-indigo-500 cursor-pointer max-w-[145px]" title="フォントを変更（選択範囲または文書全体）">
+      <option value="KEEP">元のフォント (保持)</option>
+      <option value="'JetBrains Mono', 'BIZ UDGothic', monospace">等幅ゴシック (標準)</option>
+      <option value="'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif">ゴシック体 (Noto Sans)</option>
+      <option value="'Noto Serif JP', 'Yu Mincho', serif">明朝体 (Noto Serif)</option>
+      <option value="'BIZ UDGothic', monospace">BIZ UDゴシック</option>
+      <option value="'BIZ UDMincho', serif">BIZ UD明朝</option>
+      <option value="'Meiryo', sans-serif">メイリオ</option>
+      <option value="'Yu Gothic', sans-serif">游ゴシック</option>
+      <option value="'Yu Mincho', serif">游明朝</option>
+    </select>
+
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
+
+    <!-- 太字・斜体・下線・取り消し線 -->
+    <button type="button" data-cmd="bold" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200/80 shadow-2xs font-bold text-slate-700 transition-all active:scale-95" title="太字 (Ctrl+B)">B</button>
+    <button type="button" data-cmd="italic" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200/80 shadow-2xs italic text-slate-700 transition-all active:scale-95" title="斜体 (Ctrl+I)">I</button>
+    <button type="button" data-cmd="underline" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200/80 shadow-2xs underline text-slate-700 transition-all active:scale-95" title="下線 (Ctrl+U)">U</button>
+    <button type="button" data-cmd="strikeThrough" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200/80 shadow-2xs line-through text-slate-700 transition-all active:scale-95" title="取り消し線">S</button>
 
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
@@ -406,18 +445,6 @@
         </button>
       </div>
     </div>
-
-    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
-
-    <!-- 文字色・蛍光マーカー -->
-    <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200/80 shadow-2xs cursor-pointer text-slate-700 transition-all" title="文字色">
-      <span class="font-bold border-b-2 border-red-500 leading-none text-red-600">A</span>
-      <input id="fore-color-picker" type="color" value="#ef4444" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
-    </label>
-    <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 shadow-2xs cursor-pointer text-slate-700 transition-all" title="背景マーカー">
-      <span class="bg-amber-200 text-amber-900 px-1.5 rounded text-[11px] font-bold">黄</span>
-      <input id="hilite-color-picker" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
-    </label>
 
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
@@ -766,9 +793,7 @@
   <!-- Gemini Live API リアルタイム音声会話モジュール -->
   
 
-
-<script id="main-app-script">
-
+  <script id="main-app-script">
     // ==========================================
     // 1. DOM要素の取得
     // ==========================================
@@ -779,6 +804,7 @@
     const paperSheet = document.getElementById('paper-sheet');
     const outlineList = document.getElementById('outline-list');
     const blockFormatSelect = document.getElementById('block-format');
+    const fontFamilySelect = document.getElementById('font-family-select');
     const foreColorPicker = document.getElementById('fore-color-picker');
     const hiliteColorPicker = document.getElementById('hilite-color-picker');
     const foreColorApplyBtn = document.getElementById('fore-color-apply-btn');
@@ -864,6 +890,7 @@
     // Markdown警告関連
     const mdWarningBar = document.getElementById('md-warning-bar');
     const mdUnsupportedCount = document.getElementById('md-unsupported-count');
+    const mdUnsupportedSummary = document.getElementById('md-unsupported-summary');
     const toggleMdHighlightBtn = document.getElementById('toggle-md-highlight-btn');
     let isMdHighlightOn = true;
 
@@ -927,6 +954,33 @@
       document.execCommand('formatBlock', false, `<${tag}>`);
       editor.focus();
       onEditorChange();
+    });
+
+    // フォント変更処理（範囲選択中はその選択部分、未選択時はエディタ全体のベースフォントを変更）
+    fontFamilySelect.addEventListener('change', () => {
+      const val = fontFamilySelect.value;
+      if (val === 'KEEP') {
+        editor.style.fontFamily = '';
+        editor.querySelectorAll('[style*="font-family"]').forEach(el => {
+          el.style.fontFamily = '';
+        });
+        showToast('元のフォント設定に戻しました');
+        onEditorChange();
+        return;
+      }
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
+        // 範囲選択されているテキストのみフォント変更
+        document.execCommand('styleWithCSS', false, true);
+        document.execCommand('fontName', false, val);
+      } else {
+        // 選択範囲がない場合は文書全体のベースフォントを変更
+        editor.style.fontFamily = val;
+      }
+      editor.focus();
+      onEditorChange();
+      showToast('フォントを変更しました');
     });
 
     // 代表的なカラーパレット定義（文字色用・マーカー用）
@@ -1183,40 +1237,59 @@
       // 既存のマーカーをリセット
       editor.querySelectorAll('.md-unsupported').forEach(el => {
         el.classList.remove('md-unsupported');
+        el.removeAttribute('data-md-reason');
+        el.removeAttribute('title');
       });
 
       let count = 0;
+      const reasonSummarySet = new Set();
       const allElements = editor.querySelectorAll('*');
       allElements.forEach(el => {
-        let unsupported = false;
+        const reasons = [];
         const tag = el.tagName.toUpperCase();
 
         // 下線タグ
-        if (tag === 'U') unsupported = true;
+        if (tag === 'U') reasons.push('下線');
 
-        // 文字色・背景色・配置などのインラインスタイル
+        // 文字色・背景色・配置・文字サイズなどのインラインスタイル
         if (el.style) {
-          if (el.style.color || el.style.backgroundColor || el.style.textAlign || el.style.fontSize) {
-            unsupported = true;
+          if (el.style.color) reasons.push('文字色');
+          if (el.style.backgroundColor && el.style.backgroundColor !== 'transparent') reasons.push('背景マーカー');
+          if (el.style.fontFamily && el !== editor) reasons.push('フォント指定');
+          if (el.style.textAlign && el.style.textAlign !== 'left' && el.style.textAlign !== 'start') {
+            const alignMap = { center: '中央寄せ', right: '右寄せ', justify: '両端揃え' };
+            reasons.push(alignMap[el.style.textAlign] || '文字配置');
           }
-          if (el.style.textDecoration && el.style.textDecoration.includes('underline')) {
-            unsupported = true;
+          if (el.style.fontSize) reasons.push('文字サイズ');
+          if (el.style.textDecoration && el.style.textDecoration.includes('underline') && !reasons.includes('下線')) {
+            reasons.push('下線');
           }
         }
 
         // align属性やfontタグのcolor属性
-        if (el.getAttribute('align') || (tag === 'FONT' && el.getAttribute('color'))) {
-          unsupported = true;
+        const alignAttr = el.getAttribute('align');
+        if (alignAttr && alignAttr !== 'left') {
+          const alignMap = { center: '中央寄せ', right: '右寄せ', justify: '両端揃え' };
+          const label = alignMap[alignAttr.toLowerCase()] || '文字配置';
+          if (!reasons.includes(label)) reasons.push(label);
+        }
+        if (tag === 'FONT' && el.getAttribute('color') && !reasons.includes('文字色')) {
+          reasons.push('文字色');
         }
 
-        if (unsupported) {
+        if (reasons.length > 0) {
+          const reasonText = reasons.join('・');
           el.classList.add('md-unsupported');
+          el.setAttribute('data-md-reason', reasonText);
+          el.setAttribute('title', `Markdown(.md)保存時は「${reasonText}」の書式が失われます`);
+          reasons.forEach(r => reasonSummarySet.add(r));
           count++;
         }
       });
 
       if (count > 0) {
         mdUnsupportedCount.textContent = count;
+        mdUnsupportedSummary.textContent = `内訳: ${Array.from(reasonSummarySet).join('・')}`;
         mdWarningBar.classList.remove('hidden');
       } else {
         mdWarningBar.classList.add('hidden');
@@ -1355,6 +1428,8 @@
     confirmNewYes.addEventListener('click', () => {
       docTitleInput.value = '無題のドキュメント';
       editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
+      editor.style.fontFamily = '';
+      fontFamilySelect.value = 'KEEP';
       activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
       confirmBar.classList.add('hidden');
@@ -1415,20 +1490,25 @@
       const clone = editor.cloneNode(true);
       clone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
       clone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
-      clone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+      clone.querySelectorAll('.md-unsupported').forEach(el => {
+        el.classList.remove('md-unsupported');
+        el.removeAttribute('data-md-reason');
+        el.removeAttribute('title');
+      });
       return clone;
     }
 
     function buildFullHtmlDocument() {
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const cleanBody = getCleanEditorClone().innerHTML;
+      const baseFont = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
       return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <title>${title}</title>
 <style>
-  body { font-family: 'BIZ UDGothic', monospace; line-height: 1.8; max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; }
+  body { font-family: ${baseFont}; line-height: 1.8; max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; }
   h1 { border-bottom: 2px solid #cbd5e1; padding-bottom: 0.3rem; }
   h2 { border-left: 4px solid #3b82f6; padding-left: 0.6rem; }
 </style>
@@ -1437,6 +1517,29 @@
 ${cleanBody}
 </body>
 </html>`;
+    }
+
+    // HTML文書から元のフォント設定と本文を抽出してエディタに適用
+    function applyHtmlDocumentWithFont(rawHtml) {
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      let detectedFont = '';
+
+      if (doc.body && doc.body.style && doc.body.style.fontFamily) {
+        detectedFont = doc.body.style.fontFamily;
+      } else {
+        const styleTags = doc.querySelectorAll('style');
+        for (const st of styleTags) {
+          const match = st.textContent.match(/body\s*\{[^}]*font-family\s*:\s*([^;\}]+)/i);
+          if (match && match[1]) {
+            detectedFont = match[1].trim();
+            break;
+          }
+        }
+      }
+
+      editor.style.fontFamily = detectedFont || '';
+      fontFamilySelect.value = 'KEEP';
+      editor.innerHTML = doc.body ? doc.body.innerHTML : rawHtml;
     }
 
     // (1) HTML形式でダウンロード保存
@@ -1841,103 +1944,129 @@ ${cleanBody}
 
         bodyClone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
         bodyClone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
-        bodyClone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+        bodyClone.querySelectorAll('.md-unsupported').forEach(el => {
+          el.classList.remove('md-unsupported');
+          el.removeAttribute('data-md-reason');
+          el.removeAttribute('title');
+        });
 
-        // 3. メインのJavaScriptコード本体をtextContentから直接取得して末尾に配置する
+        const editorClone = bodyClone.querySelector('#editor');
+        if (editorClone) {
+          editorClone.innerHTML = `
+          <h1>1. はじめに</h1>
+          <p>このエディタは、WindowsとAndroidの両方で快適に使える<b>自分専用の構造化ワープロ</b>です。</p>
+          <p>ツールバーやショートカットキーを使って、見出し（H1〜H3）や装飾を自由に設定できます。</p>
+          <h2>1.1 文書の構造化と折りたたみ</h2>
+          <p>見出しの左側にある <b>▼</b> をクリックすると、その見出し配下の文章や小見出しを折りたたむことができます。</p>
+          <h3>操作のヒント</h3>
+          <ul>
+            <li>左側の「アウトライン」をクリックすると、該当の見出しへ瞬時にジャンプします。</li>
+            <li>右上の「保存」ボタンから、HTML / Word(.docx) / PDF / Markdown / テキスト形式で保存できます。</li>
+          </ul>
+          <h1>2. メモ・議事録エリア</h1>
+          <p>ここに見出しを追加して、自由に文章を書き始めてください。</p>
+        `;
+        }
+
+        // 3. 元のscriptタグのテキストをそのまま復元して再構築
         const mainScriptEl = document.getElementById('main-app-script');
-        const scriptCode = mainScriptEl ? mainScriptEl.textContent : '';
         const liveScriptEl = document.getElementById('gemini-live-script');
+        const mainScriptCode = mainScriptEl ? mainScriptEl.textContent : '';
         const liveScriptCode = liveScriptEl ? liveScriptEl.textContent : '';
 
-        const fullSource = `<!DOCTYPE html>\n<html lang="ja">\n<head>\n${headClone.innerHTML}\n</head>\n<body class="${document.body.className}">\n${bodyClone.innerHTML}\n<script id="main-app-script">\n${scriptCode}\n<\/script>\n<script type="module" id="gemini-live-script">\n${liveScriptCode}\n<\/script>\n</body>\n</html>`;
+        const fullSource = `<!DOCTYPE html>\n<html lang="ja">\n${headClone.outerHTML}\n${bodyClone.outerHTML.replace('</body>', `  <script id="main-app-script">${mainScriptCode}<\/script>\n  <script type="module" id="gemini-live-script">${liveScriptCode}<\/script>\n</body>`)}\n</html>`;
 
         const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
         downloadBlob(blob, 'index.html');
-        showToast('アプリ本体 (index.html) をダウンロードしました！');
+        showToast('アプリ本体 (index.html) を保存しました');
       } catch (err) {
         console.error(err);
-        showToast('ダウンロード中にエラーが発生しました');
+        showToast('アプリ本体の出力に失敗しました');
       }
     }
 
-    downloadAppSourceMenuBtn.addEventListener('click', downloadAppSourceFile);
-    downloadAppSourceModalBtn.addEventListener('click', downloadAppSourceFile);
+    if (downloadAppSourceMenuBtn) downloadAppSourceMenuBtn.addEventListener('click', downloadAppSourceFile);
+    if (downloadAppSourceModalBtn) downloadAppSourceModalBtn.addEventListener('click', downloadAppSourceFile);
 
-    // MarkdownテキストをHTMLに変換する関数
-    function markdownToHtml(mdText) {
-      const lines = mdText.split(/\r?\n/);
+    // Markdownテキストを簡易HTMLに変換
+    function markdownToHtml(md) {
+      const lines = md.split(/\r?\n/);
       let html = '';
       let inUl = false;
       let inOl = false;
 
-      function parseInline(str) {
-        let s = str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-        s = s.replace(/\*(.+?)\*/g, '<i>$1</i>');
-        s = s.replace(/~~(.+?)~~/g, '<s>$1</s>');
-        return s;
-      }
-
-      function closeLists() {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (inOl) { html += '</ol>'; inOl = false; }
+      function formatInline(text) {
+        return text
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+          .replace(/\*(.+?)\*/g, '<i>$1</i>')
+          .replace(/~~(.+?)~~/g, '<s>$1</s>');
       }
 
       lines.forEach(line => {
         const trimmed = line.trim();
-        if (trimmed.startsWith('### ')) {
-          closeLists();
-          html += `<h3>${parseInline(trimmed.slice(4))}</h3>`;
-        } else if (trimmed.startsWith('## ')) {
-          closeLists();
-          html += `<h2>${parseInline(trimmed.slice(3))}</h2>`;
-        } else if (trimmed.startsWith('# ')) {
-          closeLists();
-          html += `<h1>${parseInline(trimmed.slice(2))}</h1>`;
+        if (/^###\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          html += `<h3>${formatInline(trimmed.replace(/^###\s+/, ''))}</h3>`;
+        } else if (/^##\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          html += `<h2>${formatInline(trimmed.replace(/^##\s+/, ''))}</h2>`;
+        } else if (/^#\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          html += `<h1>${formatInline(trimmed.replace(/^#\s+/, ''))}</h1>`;
         } else if (/^[-*+]\s+/.test(trimmed)) {
           if (inOl) { html += '</ol>'; inOl = false; }
           if (!inUl) { html += '<ul>'; inUl = true; }
-          html += `<li>${parseInline(trimmed.replace(/^[-*+]\s+/, ''))}</li>`;
+          html += `<li>${formatInline(trimmed.replace(/^[-*+]\s+/, ''))}</li>`;
         } else if (/^\d+\.\s+/.test(trimmed)) {
           if (inUl) { html += '</ul>'; inUl = false; }
           if (!inOl) { html += '<ol>'; inOl = true; }
-          html += `<li>${parseInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
-        } else if (trimmed === '') {
-          closeLists();
+          html += `<li>${formatInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
         } else {
-          closeLists();
-          html += `<p>${parseInline(trimmed)}</p>`;
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (trimmed !== '') {
+            html += `<p>${formatInline(trimmed)}</p>`;
+          }
         }
       });
-      closeLists();
-      return html || '<p></p>';
+      if (inUl) html += '</ul>';
+      if (inOl) html += '</ol>';
+      return html || '<p><br></p>';
     }
 
-    // ファイル読み込み処理（.html / .md / .docx / .txt）
-    async function processLoadedFile(file, fileHandle = null) {
+    // ローカルファイルの読み込み共通処理
+    async function processLoadedFile(file, handle = null) {
       const baseName = file.name.replace(/\.[^.]+$/, '');
       const ext = file.name.split('.').pop().toLowerCase();
 
       try {
         if (ext === 'docx') {
           if (!window.mammoth) {
-            showToast('Word読込ライブラリの準備中です');
+            showToast('Word読込ライブラリの準備中です。少し待ってから再度お試しください');
             return;
           }
           const arrayBuffer = await file.arrayBuffer();
           const result = await window.mammoth.convertToHtml({ arrayBuffer });
           docTitleInput.value = baseName;
+          editor.style.fontFamily = '';
+          fontFamilySelect.value = 'KEEP';
           editor.innerHTML = result.value || '<p></p>';
         } else {
           const text = await file.text();
           docTitleInput.value = baseName;
           if (ext === 'html' || ext === 'htm') {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(text, 'text/html');
-            editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+            applyHtmlDocumentWithFont(text);
           } else if (ext === 'md' || ext === 'markdown') {
+            editor.style.fontFamily = '';
+            fontFamilySelect.value = 'KEEP';
             editor.innerHTML = markdownToHtml(text);
           } else {
+            editor.style.fontFamily = '';
+            fontFamilySelect.value = 'KEEP';
             editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
           }
         }
@@ -1947,17 +2076,18 @@ ${cleanBody}
           fileId: null,
           fileName: file.name,
           ext: ext,
-          localHandle: fileHandle || null
+          localHandle: handle
         };
         updateStorageTargetUI();
         onEditorChange();
-        showToast(`「${file.name}」を開きました`);
+        showToast(`「${file.name}」を読み込みました`);
       } catch (err) {
         console.error(err);
         showToast('ファイルの読み込みに失敗しました');
       }
     }
 
+    // 「開く」ドロップダウン制御
     openDocBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       saveDropdown.classList.add('hidden');
@@ -1967,12 +2097,11 @@ ${cleanBody}
     // ローカル端末から開く
     openLocalBtn.addEventListener('click', async () => {
       openDropdown.classList.add('hidden');
-      // PCブラウザ（File System Access API対応）なら直接上書き可能なハンドル付きで開く
       if (window.showOpenFilePicker) {
         try {
           const [handle] = await window.showOpenFilePicker({
             types: [{
-              description: '対応文書ファイル',
+              description: '対応文書 (.html, .md, .docx, .txt)',
               accept: {
                 'text/html': ['.html', '.htm'],
                 'text/markdown': ['.md', '.markdown'],
@@ -2256,16 +2385,21 @@ ${cleanBody}
           const arrayBuffer = await res.arrayBuffer();
           const result = await window.mammoth.convertToHtml({ arrayBuffer });
           docTitleInput.value = baseName;
+          editor.style.fontFamily = '';
+          fontFamilySelect.value = 'KEEP';
           editor.innerHTML = result.value || '<p></p>';
         } else {
           const text = await res.text();
           docTitleInput.value = baseName;
           if (ext === 'html' || ext === 'htm') {
-            const doc = new DOMParser().parseFromString(text, 'text/html');
-            editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+            applyHtmlDocumentWithFont(text);
           } else if (ext === 'md' || ext === 'markdown') {
+            editor.style.fontFamily = '';
+            fontFamilySelect.value = 'KEEP';
             editor.innerHTML = markdownToHtml(text);
           } else {
+            editor.style.fontFamily = '';
+            fontFamilySelect.value = 'KEEP';
             editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
           }
         }
@@ -2350,6 +2484,7 @@ ${cleanBody}
     // ==========================================
     function openPreviewModal() {
       previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
+      previewBody.style.fontFamily = editor.style.fontFamily || '';
       previewBody.innerHTML = getCleanEditorClone().innerHTML;
       previewModal.classList.remove('hidden');
     }
@@ -2503,10 +2638,8 @@ ${cleanBody}
     } else {
       initApp();
     }
-  
-</script>
-<script type="module" id="gemini-live-script">
-
+  </script>
+  <script type="module" id="gemini-live-script">
     import { GoogleGenAI, Modality } from '@google/genai';
 
     const aiLiveVoiceBtn = document.getElementById('ai-live-voice-btn');
@@ -2836,7 +2969,6 @@ ${cleanBody}
         setTimeout(() => toast.classList.add('opacity-0'), 2800);
       }
     }
-  
-</script>
+  </script>
 </body>
 </html>
