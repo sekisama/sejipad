@@ -437,6 +437,13 @@
       <button id="toggle-ai-sound-btn" type="button" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-bold border border-purple-200 shrink-0 transition-colors">🔔 音ON</button>
     </div>
 
+    <!-- 話速（スピード）調整バー -->
+    <div class="px-3 py-1.5 bg-white border-b border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+      <span class="text-slate-500 font-bold shrink-0">話速:</span>
+      <input id="ai-speed-range" type="range" min="80" max="180" step="5" value="120" class="flex-1 accent-purple-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg">
+      <button id="ai-speed-reset-btn" type="button" class="w-11 text-right font-bold text-purple-700 hover:underline shrink-0" title="クリックでデフォルト(120%)に戻す">120%</button>
+    </div>
+
     <!-- 会話ログ表示エリア -->
     <div id="ai-live-transcript" class="p-3 h-44 overflow-y-auto bg-slate-50/60 space-y-2 text-xs">
       <p class="text-center text-slate-400 py-8">「会話開始」を押してマイクを許可すると、AIと音声会話ができます。</p>
@@ -1907,6 +1914,8 @@
     const modeFreeVoiceBtn = document.getElementById('mode-free-voice-btn');
     const aiVoiceSelect = document.getElementById('ai-voice-select');
     const toggleAiSoundBtn = document.getElementById('toggle-ai-sound-btn');
+    const aiSpeedRange = document.getElementById('ai-speed-range');
+    const aiSpeedResetBtn = document.getElementById('ai-speed-reset-btn');
     const aiLiveTranscript = document.getElementById('ai-live-transcript');
     const sendDocContextBtn = document.getElementById('send-doc-context-btn');
     const insertAiReplyBtn = document.getElementById('insert-ai-reply-btn');
@@ -1914,7 +1923,30 @@
     let isLiveConnected = false;
     let isHumanVoiceMode = localStorage.getItem('my_wordpad_ai_human_voice') === 'true';
     let isTurnSoundEnabled = localStorage.getItem('my_wordpad_ai_turn_sound') !== 'false';
+    let aiSpeedPercent = parseInt(localStorage.getItem('my_wordpad_ai_speed_pct') || '120', 10);
+    if (isNaN(aiSpeedPercent) || aiSpeedPercent < 80 || aiSpeedPercent > 180) aiSpeedPercent = 120;
     let sfxAudioCtx = null;
+
+    function updateSpeedUI() {
+      if (aiSpeedRange) aiSpeedRange.value = String(aiSpeedPercent);
+      if (aiSpeedResetBtn) aiSpeedResetBtn.textContent = `${aiSpeedPercent}%`;
+    }
+    updateSpeedUI();
+
+    if (aiSpeedRange) {
+      aiSpeedRange.addEventListener('input', () => {
+        aiSpeedPercent = parseInt(aiSpeedRange.value, 10) || 120;
+        localStorage.setItem('my_wordpad_ai_speed_pct', String(aiSpeedPercent));
+        updateSpeedUI();
+      });
+    }
+    if (aiSpeedResetBtn) {
+      aiSpeedResetBtn.addEventListener('click', () => {
+        aiSpeedPercent = 120;
+        localStorage.setItem('my_wordpad_ai_speed_pct', '120');
+        updateSpeedUI();
+      });
+    }
 
     function updateVoiceModeUI() {
       if (!modeHumanVoiceBtn || !modeFreeVoiceBtn) return;
@@ -2116,6 +2148,7 @@
         }
         const source = ctx.createBufferSource();
         source.buffer = audioBuffer;
+        source.playbackRate.value = aiSpeedPercent / 100;
         source.connect(ctx.destination);
         activeHumanSource = source;
         source.onended = () => {
@@ -2146,7 +2179,8 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ja-JP';
-      utter.rate = 1.03;
+      // 従来の1.03を基準(100%)として指定パーセント（デフォルト120%＝1.24）を適用
+      utter.rate = Number((1.03 * (aiSpeedPercent / 100)).toFixed(2));
       utter.pitch = 1.04;
 
       if (cachedJaVoices.length === 0) refreshJaVoices();
