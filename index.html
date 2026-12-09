@@ -638,15 +638,26 @@
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div>
               <p class="font-bold text-slate-800">OneDrive 接続状態: <span id="onedrive-status" class="text-slate-500">未接続</span></p>
-              <p class="text-[11px] text-slate-500 mt-0.5">OneDrive内の文書ファイルを直接開閉・上書き保存できます</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">フォルダ移動や文書ファイル（.html / .md / .docx / .txt）の開閉が可能</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="onedrive-login-btn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg font-bold shadow-sm">Microsoftでログイン</button>
               <button id="onedrive-refresh-btn" type="button" class="hidden bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg">再読込</button>
             </div>
           </div>
-          <div id="onedrive-file-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[180px] max-h-[300px] overflow-y-auto bg-white">
-            <p class="p-6 text-center text-slate-400">「Microsoftでログイン」を押すとOneDriveのファイル一覧が表示されます。</p>
+
+          <!-- 現在のフォルダ階層ナビゲーション -->
+          <div id="onedrive-breadcrumb-bar" class="hidden flex items-center justify-between gap-2 bg-sky-50/70 px-3 py-2 rounded-xl border border-sky-200/80 text-[11px]">
+            <div id="onedrive-breadcrumbs" class="flex items-center flex-wrap gap-1 font-bold text-sky-900 truncate">
+              <span>📁 ルート</span>
+            </div>
+            <button id="onedrive-up-btn" type="button" class="hidden bg-white hover:bg-sky-100 text-sky-700 border border-sky-300 px-2 py-0.5 rounded font-bold shrink-0">
+              ⬆ 上へ
+            </button>
+          </div>
+
+          <div id="onedrive-file-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[200px] max-h-[320px] overflow-y-auto bg-white">
+            <p class="p-6 text-center text-slate-400">「Microsoftでログイン」を押すとOneDriveのフォルダ・ファイル一覧が表示されます。</p>
           </div>
         </div>
 
@@ -747,6 +758,9 @@
     const onedriveRefreshBtn = document.getElementById('onedrive-refresh-btn');
     const onedriveStatus = document.getElementById('onedrive-status');
     const onedriveFileList = document.getElementById('onedrive-file-list');
+    const onedriveBreadcrumbBar = document.getElementById('onedrive-breadcrumb-bar');
+    const onedriveBreadcrumbs = document.getElementById('onedrive-breadcrumbs');
+    const onedriveUpBtn = document.getElementById('onedrive-up-btn');
 
     // 現在開いているファイルの管理状態（ローカル / OneDrive）
     let activeFileContext = {
@@ -1649,6 +1663,7 @@ ${cleanBody}
 
     let msalInstance = null;
     let msAccessToken = null;
+    let onedriveFolderStack = [{ id: 'root', name: 'ルート' }]; // フォルダ階層履歴
 
     // モーダル開閉＆タブ切替
     cloudHubBtn.addEventListener('click', () => {
@@ -1721,8 +1736,10 @@ ${cleanBody}
         onedriveStatus.textContent = `接続済み (${loginRes.account.username})`;
         onedriveStatus.className = 'text-emerald-600 font-bold';
         onedriveRefreshBtn.classList.remove('hidden');
+        onedriveBreadcrumbBar.classList.remove('hidden');
+        onedriveFolderStack = [{ id: 'root', name: 'ルート' }];
         showToast('OneDriveに接続しました');
-        await fetchOneDriveFiles();
+        await fetchOneDriveFiles('root');
         if (callbackAfterLogin) await callbackAfterLogin();
       } catch (err) {
         console.error(err);
@@ -1730,38 +1747,109 @@ ${cleanBody}
       }
     }
 
-    async function fetchOneDriveFiles() {
+    function renderOneDriveBreadcrumbs() {
+      onedriveBreadcrumbs.innerHTML = '';
+      onedriveFolderStack.forEach((folder, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'text-slate-400 mx-0.5';
+          sep.textContent = '/';
+          onedriveBreadcrumbs.appendChild(sep);
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = idx === onedriveFolderStack.length - 1
+          ? 'text-sky-950 font-bold underline'
+          : 'text-sky-700 hover:underline';
+        btn.textContent = idx === 0 ? '📁 ルート' : folder.name;
+        btn.addEventListener('click', () => {
+          onedriveFolderStack = onedriveFolderStack.slice(0, idx + 1);
+          fetchOneDriveFiles(folder.id);
+        });
+        onedriveBreadcrumbs.appendChild(btn);
+      });
+
+      if (onedriveFolderStack.length > 1) {
+        onedriveUpBtn.classList.remove('hidden');
+      } else {
+        onedriveUpBtn.classList.add('hidden');
+      }
+    }
+
+    async function fetchOneDriveFiles(folderId = null) {
       if (!msAccessToken) return;
-      onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">OneDriveのファイルを取得中...</p>';
+      const targetId = folderId || onedriveFolderStack[onedriveFolderStack.length - 1].id || 'root';
+      renderOneDriveBreadcrumbs();
+      onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">OneDriveのフォルダ・ファイルを取得中...</p>';
       try {
-        const res = await fetch('https://graph.microsoft.com/v1.0/me/drive/root/children?$top=40&$orderby=lastModifiedDateTime desc', {
+        const endpoint = targetId === 'root'
+          ? 'https://graph.microsoft.com/v1.0/me/drive/root/children?$top=100'
+          : `https://graph.microsoft.com/v1.0/me/drive/items/${targetId}/children?$top=100`;
+
+        const res = await fetch(endpoint, {
           headers: { Authorization: `Bearer ${msAccessToken}` }
         });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `HTTP ${res.status}`);
+        }
         const data = await res.json();
-        const files = (data.value || []).filter(item => item.file && /\.(html|htm|md|markdown|txt)$/i.test(item.name));
+        const allItems = data.value || [];
 
-        if (files.length === 0) {
-          onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">ルートフォルダに表示できる文書（.html / .md / .txt）がありません。</p>';
+        // フォルダと対応ファイル（.html / .htm / .md / .markdown / .docx / .txt）を抽出
+        const folders = allItems.filter(item => item.folder).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+        const files = allItems.filter(item => item.file && /\.(html|htm|md|markdown|docx|txt)$/i.test(item.name))
+          .sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
+
+        if (folders.length === 0 && files.length === 0) {
+          onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">このフォルダ内にはサブフォルダや対応文書（.html / .md / .docx / .txt）がありません。</p>';
           return;
         }
         onedriveFileList.innerHTML = '';
+
+        // 1. フォルダ一覧を先に表示
+        folders.forEach(folder => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-4 py-2.5 hover:bg-amber-50/70 flex items-center justify-between transition-colors';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 truncate pr-3">
+              <span class="text-base shrink-0">📁</span>
+              <div class="truncate">
+                <div class="font-bold text-slate-800 truncate">${folder.name}</div>
+                <div class="text-[10px] text-slate-400">フォルダ（${folder.folder.childCount ?? 0} 項目）</div>
+              </div>
+            </div>
+            <span class="text-slate-500 font-bold shrink-0">開く ›</span>
+          `;
+          row.addEventListener('click', () => {
+            onedriveFolderStack.push({ id: folder.id, name: folder.name });
+            fetchOneDriveFiles(folder.id);
+          });
+          onedriveFileList.appendChild(row);
+        });
+
+        // 2. 対応文書ファイル一覧を表示
         files.forEach(f => {
           const row = document.createElement('button');
           row.type = 'button';
           row.className = 'w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between transition-colors';
           row.innerHTML = `
-            <div class="truncate pr-3">
-              <div class="font-bold text-slate-800 truncate">${f.name}</div>
-              <div class="text-[10px] text-slate-400">更新: ${new Date(f.lastModifiedDateTime).toLocaleString('ja-JP')}</div>
+            <div class="flex items-center gap-2.5 truncate pr-3">
+              <span class="text-base shrink-0">📄</span>
+              <div class="truncate">
+                <div class="font-bold text-slate-800 truncate">${f.name}</div>
+                <div class="text-[10px] text-slate-400">更新: ${new Date(f.lastModifiedDateTime).toLocaleString('ja-JP')}</div>
+              </div>
             </div>
-            <span class="text-sky-600 font-bold shrink-0">開く →</span>
+            <span class="text-sky-600 font-bold shrink-0">編集 →</span>
           `;
           row.addEventListener('click', () => openFromOneDrive(f));
           onedriveFileList.appendChild(row);
         });
       } catch (err) {
         console.error(err);
-        onedriveFileList.innerHTML = '<p class="p-6 text-center text-rose-500">OneDriveのファイル一覧取得に失敗しました。</p>';
+        onedriveFileList.innerHTML = `<p class="p-6 text-center text-rose-500">OneDriveの一覧取得に失敗しました: ${err.message}</p>`;
       }
     }
 
@@ -1772,21 +1860,37 @@ ${cleanBody}
         const res = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileMeta.id}/content`, {
           headers: { Authorization: `Bearer ${msAccessToken}` }
         });
-        const text = await res.text();
         const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
         const ext = fileMeta.name.split('.').pop().toLowerCase();
 
-        docTitleInput.value = baseName;
-        if (ext === 'html' || ext === 'htm') {
-          const doc = new DOMParser().parseFromString(text, 'text/html');
-          editor.innerHTML = doc.body ? doc.body.innerHTML : text;
-        } else if (ext === 'md' || ext === 'markdown') {
-          editor.innerHTML = markdownToHtml(text);
+        if (ext === 'docx') {
+          if (!window.mammoth) {
+            showToast('Word読込ライブラリの準備中です');
+            return;
+          }
+          const arrayBuffer = await res.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer });
+          docTitleInput.value = baseName;
+          editor.innerHTML = result.value || '<p></p>';
         } else {
-          editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+          const text = await res.text();
+          docTitleInput.value = baseName;
+          if (ext === 'html' || ext === 'htm') {
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+          } else if (ext === 'md' || ext === 'markdown') {
+            editor.innerHTML = markdownToHtml(text);
+          } else {
+            editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+          }
         }
 
-        activeFileContext = { source: 'onedrive', fileId: fileMeta.id, fileName: fileMeta.name, localHandle: null };
+        activeFileContext = {
+          source: 'onedrive',
+          fileId: (ext === 'html' || ext === 'htm') ? fileMeta.id : null,
+          fileName: fileMeta.name,
+          localHandle: null
+        };
         updateStorageTargetUI();
         onEditorChange();
         cloudModal.classList.add('hidden');
@@ -1805,12 +1909,18 @@ ${cleanBody}
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const fileName = (isOverwrite && activeFileContext.fileName) ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
       const htmlContent = buildFullHtmlDocument();
+      const currentFolderId = onedriveFolderStack[onedriveFolderStack.length - 1].id || 'root';
 
       try {
         showToast('OneDriveに保存中...');
-        const url = (isOverwrite && activeFileContext.fileId)
-          ? `https://graph.microsoft.com/v1.0/me/drive/items/${activeFileContext.fileId}/content`
-          : `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+        let url;
+        if (isOverwrite && activeFileContext.fileId) {
+          url = `https://graph.microsoft.com/v1.0/me/drive/items/${activeFileContext.fileId}/content`;
+        } else if (currentFolderId === 'root') {
+          url = `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+        } else {
+          url = `https://graph.microsoft.com/v1.0/me/drive/items/${currentFolderId}:/${encodeURIComponent(fileName)}:/content`;
+        }
 
         const res = await fetch(url, {
           method: 'PUT',
@@ -1833,7 +1943,13 @@ ${cleanBody}
     }
 
     onedriveLoginBtn.addEventListener('click', () => loginOneDrive());
-    onedriveRefreshBtn.addEventListener('click', fetchOneDriveFiles);
+    onedriveRefreshBtn.addEventListener('click', () => fetchOneDriveFiles());
+    onedriveUpBtn.addEventListener('click', () => {
+      if (onedriveFolderStack.length > 1) {
+        onedriveFolderStack.pop();
+        fetchOneDriveFiles();
+      }
+    });
     saveOnedriveBtn.addEventListener('click', () => uploadToOneDrive(false));
 
     // ==========================================
