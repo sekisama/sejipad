@@ -688,7 +688,10 @@
         <span id="ai-live-indicator" class="w-2.5 h-2.5 rounded-full bg-purple-300"></span>
         <span class="font-bold text-xs">AI執筆アシスタント（リアルタイム音声）</span>
       </div>
-      <button id="close-ai-live-btn" type="button" class="text-purple-100 hover:text-white font-bold px-1.5">✕</button>
+      <div class="flex items-center gap-1.5">
+        <button id="ai-open-key-btn" type="button" class="text-[11px] bg-purple-500 hover:bg-purple-400 text-white px-2 py-0.5 rounded font-medium" title="Gemini APIキーを設定">⚙ キー設定</button>
+        <button id="close-ai-live-btn" type="button" class="text-purple-100 hover:text-white font-bold px-1.5">✕</button>
+      </div>
     </div>
     <div class="p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between bg-purple-50 p-2.5 rounded-xl border border-purple-100">
@@ -2832,6 +2835,7 @@ ${cleanBody}
 
     const aiLiveVoiceBtn = document.getElementById('ai-live-voice-btn');
     const aiLivePanel = document.getElementById('ai-live-panel');
+    const aiOpenKeyBtn = document.getElementById('ai-open-key-btn');
     const closeAiLiveBtn = document.getElementById('close-ai-live-btn');
     const toggleAiSessionBtn = document.getElementById('toggle-ai-session-btn');
     const aiLiveStatusText = document.getElementById('ai-live-status-text');
@@ -2942,21 +2946,21 @@ ${cleanBody}
 
     async function startLiveSession() {
       try {
-        // プレビュー（Canvas iframe）環境ではWebSocket外部接続が制限されるため事前チェック
-        if (window.self !== window.top && !localStorage.getItem('my_wordpad_gemini_api_key')) {
-          aiLiveStatusText.textContent = 'プレビュー環境ではWebSocket通信が制限されています';
-          appendTranscriptLine('AI', '【ご案内】チャット画面内のプレビューではセキュリティ制限によりリアルタイム音声通信がブロックされます。「アプリ化」→「index.html を保存」からGitHub Pagesに配置し、「☁ クラウド」→「⚙ APIキー設定」にGemini APIキーを登録すると音声会話が利用できます！');
-          return;
-        }
-
         const apiKey = (localStorage.getItem('my_wordpad_gemini_api_key') || '').trim();
         if (!apiKey) {
           aiLiveStatusText.textContent = 'Gemini APIキーが未設定です';
-          appendTranscriptLine('AI', '「☁ クラウド」→「⚙ APIキー設定」から Gemini APIキー を入力して保存してください。');
+          appendTranscriptLine('AI', '右上の「⚙ キー設定」から Gemini APIキー を入力して保存してください。');
           return;
         }
 
-        aiLiveStatusText.textContent = '接続中...';
+        // プレビュー（Canvas iframe）環境ではWebSocket外部接続が制限されるため事前チェック
+        if (window.self !== window.top) {
+          aiLiveStatusText.textContent = 'プレビュー環境では通信制限中';
+          appendTranscriptLine('AI', '【ご案内】チャット画面内のプレビューではセキュリティ制限により外部音声通信がブロックされます。「アプリ化」→「index.html を保存」からGitHub Pagesに反映した画面でお試しください！');
+          return;
+        }
+
+        aiLiveStatusText.textContent = 'マイクとAIへ接続中...';
         toggleAiSessionBtn.disabled = true;
 
         const ai = new GoogleGenAI({ apiKey });
@@ -2976,6 +2980,8 @@ ${cleanBody}
 
         inputAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
         outputAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (inputAudioContext.state === 'suspended') await inputAudioContext.resume();
+        if (outputAudioContext.state === 'suspended') await outputAudioContext.resume();
 
         const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
         const workletUrl = URL.createObjectURL(workletBlob);
@@ -3006,6 +3012,7 @@ ${cleanBody}
               toggleAiSessionBtn.textContent = '終了する';
               toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors shrink-0';
               toggleAiSessionBtn.disabled = false;
+              appendTranscriptLine('AI', '接続しました！何でも話しかけてください。');
 
               const source = inputAudioContext.createMediaStreamSource(mediaStream);
               const recorder = new AudioWorkletNode(inputAudioContext, 'recorder-processor');
@@ -3072,10 +3079,17 @@ ${cleanBody}
               }
             },
             onerror: (err) => {
-              console.debug('Live API error:', err);
+              console.error('Live API error:', err);
+              const detail = err?.message || err?.reason || '接続が切断されました（APIキーの形式または権限を確認してください）';
+              appendTranscriptLine('AI', `エラー: ${detail}`);
+              toggleAiSessionBtn.disabled = false;
               stopLiveSession();
             },
-            onclose: () => {
+            onclose: (ev) => {
+              if (ev && ev.reason) {
+                appendTranscriptLine('AI', `セッション終了: ${ev.reason} (コード: ${ev.code})`);
+              }
+              toggleAiSessionBtn.disabled = false;
               stopLiveSession();
             }
           },
@@ -3094,21 +3108,25 @@ ${cleanBody}
 
         activeSession = await sessionPromise;
       } catch (err) {
-        console.debug('Live session start error:', err);
+        console.error('Live session start error:', err);
         toggleAiSessionBtn.disabled = false;
         stopLiveSession();
-        if (err && err.name === 'SecurityError') {
-          aiLiveStatusText.textContent = 'この環境ではWebSocket接続が許可されていません';
-          appendTranscriptLine('AI', 'プレビュー環境では外部WebSocket通信が制限されています。GitHub Pages等の公開URL上でご利用ください。');
-        } else {
-          aiLiveStatusText.textContent = 'マイク許可または接続に失敗しました';
-        }
+        const errMsg = err?.message || String(err);
+        aiLiveStatusText.textContent = '接続エラーが発生しました';
+        appendTranscriptLine('AI', `接続に失敗しました: ${errMsg}`);
       }
     }
 
     aiLiveVoiceBtn.addEventListener('click', () => {
       aiLivePanel.classList.toggle('hidden');
     });
+
+    if (aiOpenKeyBtn) {
+      aiOpenKeyBtn.addEventListener('click', () => {
+        const settingsBtn = document.getElementById('open-cloud-settings-btn');
+        if (settingsBtn) settingsBtn.click();
+      });
+    }
 
     closeAiLiveBtn.addEventListener('click', () => {
       stopLiveSession();
