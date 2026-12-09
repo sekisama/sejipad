@@ -777,6 +777,7 @@
       source: 'local', // 'local' | 'onedrive'
       fileId: null,
       fileName: null,
+      ext: 'html',      // 'html' | 'md' | 'docx' | 'txt'
       localHandle: null // File System Access API 用ハンドル
     };
 
@@ -1163,27 +1164,28 @@
     confirmNewYes.addEventListener('click', () => {
       docTitleInput.value = '無題のドキュメント';
       editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
-      activeFileContext = { source: 'local', fileId: null, fileName: null, localHandle: null };
+      activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
       confirmBar.classList.add('hidden');
       onEditorChange();
-      showToast('新しい文書を作成しました');
+      showToast('元のファイルを変更せずに文書を閉じました');
     });
 
     // 保存先バッジ＆上書きボタンのUI更新
     function updateStorageTargetUI() {
+      const extLabel = (activeFileContext.ext || 'html').toUpperCase();
       if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
-        storageTargetBadge.textContent = 'OneDrive';
+        storageTargetBadge.textContent = `OneDrive (${extLabel})`;
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 border border-sky-200 shrink-0 font-bold';
         quickOverwriteBtn.classList.remove('hidden');
-        quickOverwriteTitle.textContent = `OneDriveに上書き保存`;
-        quickOverwriteSub.textContent = activeFileContext.fileName || '接続中のファイル';
+        quickOverwriteTitle.textContent = `OneDriveに上書き保存 (.${activeFileContext.ext})`;
+        quickOverwriteSub.textContent = `${activeFileContext.fileName}（元の形式のまま）`;
       } else if (activeFileContext.localHandle) {
-        storageTargetBadge.textContent = 'ローカル直結';
+        storageTargetBadge.textContent = `ローカル直結 (${extLabel})`;
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 font-bold';
         quickOverwriteBtn.classList.remove('hidden');
-        quickOverwriteTitle.textContent = `ローカルファイルに上書き保存`;
-        quickOverwriteSub.textContent = activeFileContext.localHandle.name;
+        quickOverwriteTitle.textContent = `ローカルファイルに上書き保存 (.${activeFileContext.ext})`;
+        quickOverwriteSub.textContent = `${activeFileContext.localHandle.name}（元の形式のまま）`;
       } else {
         storageTargetBadge.textContent = 'ローカル';
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
@@ -1253,7 +1255,8 @@ ${cleanBody}
     // (1-B) ローカルフォルダへ直接保存（File System Access API / 非対応環境はダウンロードへフォールバック）
     async function saveToLocalDirect(useExistingHandle = false) {
       const title = docTitleInput.value.trim() || '無題のドキュメント';
-      const htmlContent = buildFullHtmlDocument();
+      const targetExt = (useExistingHandle && activeFileContext.ext) ? activeFileContext.ext : 'html';
+      const contentPayload = await buildContentByExtension(targetExt);
 
       if (window.showSaveFilePicker) {
         try {
@@ -1265,11 +1268,12 @@ ${cleanBody}
             });
           }
           const writable = await handle.createWritable();
-          await writable.write(htmlContent);
+          await writable.write(contentPayload.data);
           await writable.close();
-          activeFileContext = { source: 'local', fileId: null, fileName: handle.name, localHandle: handle };
+          const savedExt = handle.name.split('.').pop().toLowerCase();
+          activeFileContext = { source: 'local', fileId: null, fileName: handle.name, ext: savedExt, localHandle: handle };
           updateStorageTargetUI();
-          showToast(`ローカルファイル「${handle.name}」に保存しました`);
+          showToast(`ローカルファイル「${handle.name}」に上書き保存しました`);
           return;
         } catch (err) {
           if (err.name === 'AbortError') return;
@@ -1277,9 +1281,9 @@ ${cleanBody}
         }
       }
       // Android等非対応ブラウザは通常ダウンロードを実行
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      downloadBlob(blob, sanitizeFilename(title) + '.html');
-      showToast('HTML形式で保存しました');
+      const blob = new Blob([contentPayload.data], { type: contentPayload.mimeType });
+      downloadBlob(blob, sanitizeFilename(title) + '.' + targetExt);
+      showToast(`${targetExt.toUpperCase()}形式で保存しました`);
     }
 
     saveLocalDirectBtn.addEventListener('click', () => saveToLocalDirect(false));
@@ -1290,6 +1294,131 @@ ${cleanBody}
         await uploadToOneDrive(true);
       } else if (activeFileContext.localHandle) {
         await saveToLocalDirect(true);
+      }
+    });
+
+    // 指定した拡張子（html / md / docx / txt）に応じた保存データとMIMEタイプを生成
+    async function buildContentByExtension(ext) {
+      const normalized = (ext || 'html').toLowerCase();
+      if (normalized === 'md' || normalized === 'markdown') {
+        return {
+          data: htmlToMarkdown(getCleanEditorClone()),
+          mimeType: 'text/markdown;charset=utf-8'
+        };
+      }
+      if (normalized === 'txt') {
+        return {
+          data: getCleanEditorClone().innerText,
+          mimeType: 'text/plain;charset=utf-8'
+        };
+      }
+      if (normalized === 'docx') {
+        const blob = await generateDocxBlob();
+        return {
+          data: blob,
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        };
+      }
+      return {
+        data: buildFullHtmlDocument(),
+        mimeType: 'text/html;charset=utf-8'
+      };
+    }
+
+    // Word形式 (.docx) のBlob生成ヘルパー
+    async function generateDocxBlob() {
+      if (!window.docx) {
+        throw new Error('Word変換ライブラリの読み込み中です');
+      }
+      const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
+      const cleanNode = getCleanEditorClone();
+      const paragraphs = [];
+
+      function extractTextRuns(node, styles = {}) {
+        const runs = [];
+        node.childNodes.forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            if (child.textContent) {
+              runs.push(new TextRun({
+                text: child.textContent,
+                bold: !!styles.bold,
+                italics: !!styles.italics,
+                underline: styles.underline ? {} : undefined,
+                strike: !!styles.strike,
+                color: styles.color || undefined,
+                font: 'BIZ UDGothic'
+              }));
+            }
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            const tag = child.tagName.toUpperCase();
+            const nextStyles = { ...styles };
+            if (tag === 'B' || tag === 'STRONG') nextStyles.bold = true;
+            if (tag === 'I' || tag === 'EM') nextStyles.italics = true;
+            if (tag === 'U') nextStyles.underline = true;
+            if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') nextStyles.strike = true;
+            if (child.style && child.style.color) {
+              const rgb = child.style.color.match(/\d+/g);
+              if (rgb && rgb.length >= 3) {
+                nextStyles.color = rgb.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
+              }
+            }
+            runs.push(...extractTextRuns(child, nextStyles));
+          }
+        });
+        return runs;
+      }
+
+      function getAlignment(el) {
+        const align = (el.style && el.style.textAlign) || el.getAttribute('align') || '';
+        if (align === 'center') return AlignmentType.CENTER;
+        if (align === 'right') return AlignmentType.RIGHT;
+        return AlignmentType.LEFT;
+      }
+
+      Array.from(cleanNode.children).forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (tag === 'H1') {
+          paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+        } else if (tag === 'H2') {
+          paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
+        } else if (tag === 'H3') {
+          paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+        } else if (tag === 'UL' || tag === 'OL') {
+          el.querySelectorAll('li').forEach(li => {
+            paragraphs.push(new Paragraph({
+              children: extractTextRuns(li),
+              bullet: tag === 'UL' ? { level: 0 } : undefined,
+              numbering: tag === 'OL' ? { reference: 'default-numbering', level: 0 } : undefined
+            }));
+          });
+        } else {
+          paragraphs.push(new Paragraph({ children: extractTextRuns(el), alignment: getAlignment(el) }));
+        }
+      });
+
+      const doc = new Document({
+        numbering: {
+          config: [{
+            reference: 'default-numbering',
+            levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: AlignmentType.START }]
+          }]
+        },
+        sections: [{ children: paragraphs.length > 0 ? paragraphs : [new Paragraph('')] }]
+      });
+
+      return await Packer.toBlob(doc);
+    }
+
+    // (2) Word形式 (.docx) で保存
+    saveDocxBtn.addEventListener('click', async () => {
+      try {
+        const title = docTitleInput.value.trim() || '無題のドキュメント';
+        const blob = await generateDocxBlob();
+        downloadBlob(blob, sanitizeFilename(title) + '.docx');
+        showToast('Word形式 (.docx) で保存しました');
+      } catch (err) {
+        console.error(err);
+        showToast('Wordファイルの生成に失敗しました: ' + err.message);
       }
     });
 
@@ -1622,7 +1751,8 @@ ${cleanBody}
           source: 'local',
           fileId: null,
           fileName: file.name,
-          localHandle: (fileHandle && (ext === 'html' || ext === 'htm')) ? fileHandle : null
+          ext: ext,
+          localHandle: fileHandle || null
         };
         updateStorageTargetUI();
         onEditorChange();
@@ -1919,8 +2049,9 @@ ${cleanBody}
 
         activeFileContext = {
           source: 'onedrive',
-          fileId: (ext === 'html' || ext === 'htm') ? fileMeta.id : null,
+          fileId: fileMeta.id,
           fileName: fileMeta.name,
+          ext: ext,
           localHandle: null
         };
         updateStorageTargetUI();
@@ -1939,12 +2070,13 @@ ${cleanBody}
         return;
       }
       const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const targetExt = (isOverwrite && activeFileContext.ext) ? activeFileContext.ext : 'html';
       const fileName = (isOverwrite && activeFileContext.fileName) ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
-      const htmlContent = buildFullHtmlDocument();
+      const contentPayload = await buildContentByExtension(targetExt);
       const currentFolderId = onedriveFolderStack[onedriveFolderStack.length - 1].id || 'root';
 
       try {
-        showToast('OneDriveに保存中...');
+        showToast(`OneDriveに「${fileName}」を保存中...`);
         let url;
         if (isOverwrite && activeFileContext.fileId) {
           url = `https://graph.microsoft.com/v1.0/me/drive/items/${activeFileContext.fileId}/content`;
@@ -1958,13 +2090,19 @@ ${cleanBody}
           method: 'PUT',
           headers: {
             Authorization: `Bearer ${msAccessToken}`,
-            'Content-Type': 'text/html; charset=UTF-8'
+            'Content-Type': contentPayload.mimeType
           },
-          body: htmlContent
+          body: contentPayload.data
         });
         const savedFile = await res.json();
         if (savedFile && savedFile.id) {
-          activeFileContext = { source: 'onedrive', fileId: savedFile.id, fileName: savedFile.name || fileName, localHandle: null };
+          activeFileContext = {
+            source: 'onedrive',
+            fileId: savedFile.id,
+            fileName: savedFile.name || fileName,
+            ext: (savedFile.name || fileName).split('.').pop().toLowerCase(),
+            localHandle: null
+          };
           updateStorageTargetUI();
           showToast(`OneDriveに「${fileName}」を保存しました`);
         }
