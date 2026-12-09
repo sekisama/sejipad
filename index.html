@@ -443,7 +443,7 @@
     <div class="relative shrink-0">
       <div class="flex items-center rounded-lg bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
         <button id="hilite-color-apply-btn" type="button" class="flex items-center gap-1 px-2 py-1 hover:bg-amber-50/70 text-slate-700 transition-colors" title="選択中の背景マーカーを適用">
-          <span id="hilite-color-indicator" class="px-1.5 rounded text-[11px] font-bold text-slate-800" style="background-color: rgb(255, 255, 0); color: rgb(30, 41, 59);">黄</span>
+          <span id="hilite-color-indicator" class="px-1.5 rounded text-[11px] font-bold text-slate-800" style="background-color: #fef08a;">黄</span>
         </button>
         <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 text-slate-500 border-l border-slate-100 transition-colors" title="背景マーカーのパレットを開く">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -454,31 +454,31 @@
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 箇条書き・番号付きリスト -->
-    <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95" title="箇条書きリスト (Ctrl+Shift+8)">・リスト</button>
-    <button type="button" data-cmd="insertOrderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95" title="番号付きリスト (Ctrl+Shift+7)">1.リスト</button>
+    <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95 whitespace-nowrap shrink-0" title="箇条書きリスト (Ctrl+Shift+8)">・リスト</button>
+    <button type="button" data-cmd="insertOrderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95 whitespace-nowrap shrink-0" title="番号付きリスト (Ctrl+Shift+7)">1.リスト</button>
 
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 文字配置（左寄せ・中央寄せ・右寄せ） -->
-    <button type="button" data-cmd="justifyLeft" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="左寄せ">左寄</button>
-    <button type="button" data-cmd="justifyCenter" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="中央寄せ">中央</button>
-    <button type="button" data-cmd="justifyRight" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="右寄せ">右寄</button>
+    <button type="button" data-cmd="justifyLeft" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95 whitespace-nowrap shrink-0" title="左寄せ">左寄</button>
+    <button type="button" data-cmd="justifyCenter" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95 whitespace-nowrap shrink-0" title="中央寄せ">中央</button>
+    <button type="button" data-cmd="justifyRight" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95 whitespace-nowrap shrink-0" title="右寄せ">右寄</button>
 
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 書式クリア -->
-    <button type="button" data-cmd="removeFormat" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 hover:text-orange-700 border border-slate-200/80 shadow-2xs text-slate-600 transition-all active:scale-95" title="書式をクリア (Ctrl+\)">書式解除</button>
+    <button type="button" data-cmd="removeFormat" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 hover:text-orange-700 border border-slate-200/80 shadow-2xs text-slate-600 transition-all active:scale-95 whitespace-nowrap shrink-0" title="書式をクリア (Ctrl+\)">書式解除</button>
 
     <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 一括テキスト整形（全文字等幅化・英数字の全角⇔半角変換） -->
-    <button id="force-mono-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50/80 hover:bg-indigo-100/80 border border-indigo-200/70 text-indigo-800 font-medium shadow-2xs transition-all active:scale-95 shrink-0" title="文書内のすべての文字を等幅フォントに統一します">全文字等幅</button>
-    <button id="toggle-alnum-width-btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/70 text-amber-800 font-medium shadow-2xs transition-all active:scale-95 shrink-0" title="選択範囲（未選択時は文書全体）の英数字を全角⇔半角で一括切り替えします">英数 全角⇔半角</button>
+    <button id="force-mono-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50/80 hover:bg-indigo-100/80 border border-indigo-200/70 text-indigo-800 font-medium shadow-2xs transition-all active:scale-95 whitespace-nowrap shrink-0" title="文書内のすべての文字を等幅フォントに統一します">全文字等幅</button>
+    <button id="toggle-alnum-width-btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/70 text-amber-800 font-medium shadow-2xs transition-all active:scale-95 whitespace-nowrap shrink-0" title="選択範囲（未選択時は文書全体）の英数字を全角⇔半角で一括切り替えします">英数 全角⇔半角</button>
 
     <!-- 右寄せユーティリティ（全展開・全折畳・音声入力） -->
     <div class="ml-auto flex items-center gap-1.5 shrink-0">
-      <button id="expand-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95" title="すべての見出しを展開">全展開</button>
-      <button id="collapse-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95" title="すべての見出しを折りたたみ">全折畳</button>
+      <button id="expand-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95 whitespace-nowrap" title="すべての見出しを展開">全展開</button>
+      <button id="collapse-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95 whitespace-nowrap" title="すべての見出しを折りたたみ">全折畳</button>
 
       <!-- 音声入力ボタン -->
       <button id="voice-input-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-100/80 hover:bg-rose-200/80 text-rose-900 font-bold border border-rose-200/80 shadow-2xs transition-all active:scale-95" title="マイクから音声入力 (Ctrl+Shift+S)">
@@ -532,7 +532,7 @@
 
   <!-- ステータスバー（フッター） -->
   <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
-    <div id="cursor-format-info">現在の段落: 大見出し (H1)</div>
+    <div id="cursor-format-info">現在の段落: 標準テキスト</div>
     <div class="flex items-center gap-3">
       <span id="char-count">文字数: 314</span>
     </div>
@@ -561,7 +561,7 @@
   </div>
 
   <!-- ショートカットキー一覧モーダル -->
-  <div id="shortcut-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+  <div id="shortcut-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <h3 class="font-bold text-slate-800 text-sm">キーボードショートカット一覧</h3>
@@ -635,6 +635,13 @@
             Chrome で同じURLを開き、右上の<b>「︙（メニュー）」→「ホーム画面に追加」→「インストール」</b>をタップすると、ホーム画面にアイコンが追加されアプリとして起動します。
           </p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
   <!-- 文字色パレットポップアップ（Microsoft Office テーマカラー＆標準色） -->
   <div id="fore-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5">
     <div class="flex items-center justify-between">
@@ -659,7 +666,7 @@
   </div>
 
   <!-- 背景マーカーパレットポップアップ（Microsoft Word 蛍光ペン15色） -->
-  <div id="hilite-color-popover" class="fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5 hidden" style="top: 121px; left: 529.375px;">
+  <div id="hilite-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5">
     <div class="flex items-center justify-between">
       <span class="font-bold text-slate-700">蛍光ペンの色</span>
       <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-medium">色なし</button>
@@ -804,7 +811,7 @@
   <!-- Gemini Live API リアルタイム音声会話モジュール -->
   
 
-</div></div></div>  <script id="main-app-script">
+  <script id="main-app-script">
     // ==========================================
     // 1. DOM要素の取得
     // ==========================================
