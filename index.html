@@ -1179,11 +1179,44 @@
       const sel = window.getSelection();
       let initialRange = null;
       if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-        initialRange = sel.getRangeAt(0).cloneRange();
+        const candidateRange = sel.getRangeAt(0).cloneRange();
+        let node = candidateRange.startContainer;
+        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+        const inHeading = node ? node.closest('h1, h2, h3') : null;
+        if (inHeading && editor.contains(inHeading)) {
+          // 見出し内にカーソルがある場合は見出しの直後の本文段落(<p>)へ移動
+          let nextP = inHeading.nextElementSibling;
+          if (!nextP || ['H1', 'H2', 'H3'].includes(nextP.tagName.toUpperCase())) {
+            nextP = document.createElement('p');
+            nextP.appendChild(document.createElement('br'));
+            inHeading.parentNode.insertBefore(nextP, inHeading.nextSibling);
+          }
+          initialRange = document.createRange();
+          initialRange.setStart(nextP, 0);
+          initialRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(initialRange);
+        } else {
+          initialRange = candidateRange;
+        }
       } else {
-        initialRange = document.createRange();
-        initialRange.selectNodeContents(editor);
-        initialRange.collapse(false);
+        // カーソル位置が未指定の場合は見出し以外の最後の本文段落(<p>)、なければ新規<p>の末尾へ
+        const bodyParagraphs = Array.from(editor.querySelectorAll('p'));
+        const lastP = bodyParagraphs[bodyParagraphs.length - 1];
+        if (lastP) {
+          initialRange = document.createRange();
+          initialRange.selectNodeContents(lastP);
+          initialRange.collapse(false);
+        } else {
+          const newP = document.createElement('p');
+          newP.appendChild(document.createElement('br'));
+          editor.appendChild(newP);
+          initialRange = document.createRange();
+          initialRange.setStart(newP, 0);
+          initialRange.collapse(true);
+        }
+        sel.removeAllRanges();
+        sel.addRange(initialRange);
       }
 
       isDictating = true;
@@ -2742,29 +2775,59 @@
 
     insertAiReplyBtn.addEventListener('click', () => {
       if (!lastAiText) return;
-      const editorEl = document.getElementById('editor');
-      if (editorEl) {
-        editorEl.focus();
-        document.execCommand('insertText', false, lastAiText);
-        editorEl.dispatchEvent(new Event('input'));
-        alertBoxFallback('最後のAI返答を本文へ挿入しました');
-      }
+      insertTextIntoBodyParagraph(lastAiText);
+      alertBoxFallback('最後のAI返答を本文へ挿入しました');
     });
 
     if (insertAllChatBtn) {
       insertAllChatBtn.addEventListener('click', () => {
         if (conversationLogItems.length === 0) return;
-        const editorEl = document.getElementById('editor');
-        if (editorEl) {
-          const formattedAll = conversationLogItems
-            .map(item => `${item.speaker}: ${item.text}`)
-            .join('\n\n');
-          editorEl.focus();
-          document.execCommand('insertText', false, formattedAll);
-          editorEl.dispatchEvent(new Event('input'));
-          alertBoxFallback(`会話すべて（${conversationLogItems.length}件）を本文へ挿入しました`);
-        }
+        const formattedAll = conversationLogItems
+          .map(item => `${item.speaker}: ${item.text}`)
+          .join('\n\n');
+        insertTextIntoBodyParagraph(formattedAll);
+        alertBoxFallback(`会話すべて（${conversationLogItems.length}件）を本文へ挿入しました`);
       });
+    }
+
+    // テキストを見出しではなく確実に「本文段落(<p>)」へ挿入するヘルパー
+    function insertTextIntoBodyParagraph(text) {
+      const editorEl = document.getElementById('editor');
+      if (!editorEl) return;
+      const ph = document.getElementById('initial-placeholder');
+      if (ph) {
+        const parent = ph.parentNode;
+        ph.remove();
+        if (parent && parent.textContent === '' && !parent.querySelector('br')) {
+          parent.appendChild(document.createElement('br'));
+        }
+      }
+      editorEl.focus();
+      const sel = window.getSelection();
+      let needBodyParagraph = true;
+      if (sel && sel.rangeCount > 0 && editorEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        let node = sel.getRangeAt(0).startContainer;
+        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+        const inHeading = node ? node.closest('h1, h2, h3') : null;
+        if (!inHeading && node !== editorEl) {
+          needBodyParagraph = false;
+        }
+      }
+      if (needBodyParagraph) {
+        const bodyParagraphs = Array.from(editorEl.querySelectorAll('p'));
+        let targetP = bodyParagraphs[bodyParagraphs.length - 1];
+        if (!targetP) {
+          targetP = document.createElement('p');
+          editorEl.appendChild(targetP);
+        }
+        const r = document.createRange();
+        r.selectNodeContents(targetP);
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      document.execCommand('insertText', false, text);
+      editorEl.dispatchEvent(new Event('input'));
     }
 
     function startLiveSession() {
