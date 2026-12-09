@@ -237,6 +237,12 @@
         <span class="hidden sm:inline">新規</span>
       </button>
 
+      <!-- 閉じる（変更せず閉じる） -->
+      <button id="close-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="保存せずに文書を閉じる">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <span class="hidden sm:inline">閉じる</span>
+      </button>
+
       <!-- ファイルを開く（ローカル） -->
       <button id="open-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="ローカルファイルを開く (.html / .md / .docx / .txt) (Ctrl+O)">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path></svg>
@@ -330,11 +336,11 @@
     </div>
   </header>
 
-  <!-- 新規作成時の確認バー（alert/confirmの代替） -->
+  <!-- 新規作成・閉じる時の確認バー（alert/confirmの代替） -->
   <div id="confirm-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-xs text-amber-900 shrink-0">
-    <span>現在の文書内容をすべて消去して、新しい文書を作成しますか？</span>
+    <span id="confirm-bar-text">現在の作業内容を破棄して、新しい文書を作成しますか？（保存済みの元ファイルは変更されません）</span>
     <div class="flex items-center gap-2">
-      <button id="confirm-new-yes" type="button" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded font-bold">消去して新規作成</button>
+      <button id="confirm-new-yes" type="button" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded font-bold">破棄して実行</button>
       <button id="confirm-new-no" type="button" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded">キャンセル</button>
     </div>
   </div>
@@ -721,7 +727,9 @@
 
     // ファイル入出力関連
     const newDocBtn = document.getElementById('new-doc-btn');
+    const closeDocBtn = document.getElementById('close-doc-btn');
     const confirmBar = document.getElementById('confirm-bar');
+    const confirmBarText = document.getElementById('confirm-bar-text');
     const confirmNewYes = document.getElementById('confirm-new-yes');
     const confirmNewNo = document.getElementById('confirm-new-no');
     const openDocBtn = document.getElementById('open-doc-btn');
@@ -1128,7 +1136,24 @@
     }
 
     newDocBtn.addEventListener('click', () => {
+      confirmBarText.textContent = '現在の画面内容をクリアして、新しい文書を作成しますか？（元のファイルは変更されません）';
       confirmBar.classList.remove('hidden');
+    });
+    closeDocBtn.addEventListener('click', () => {
+      confirmBarText.textContent = '元のファイルには変更を加えず、現在の文書を閉じて白紙に戻しますか？';
+      confirmBar.classList.remove('hidden');
+    });
+    confirmNewNo.addEventListener('click', () => {
+      confirmBar.classList.add('hidden');
+    });
+    confirmNewYes.addEventListener('click', () => {
+      docTitleInput.value = '無題のドキュメント';
+      editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
+      activeFileContext = { source: 'local', fileId: null, fileName: null, localHandle: null };
+      updateStorageTargetUI();
+      confirmBar.classList.add('hidden');
+      onEditorChange();
+      showToast('元のファイルを変更せずに文書を閉じました');
     });
     confirmNewNo.addEventListener('click', () => {
       confirmBar.classList.add('hidden');
