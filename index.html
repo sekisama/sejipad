@@ -1157,18 +1157,72 @@
             interimSpan.remove();
             interimSpan = null;
           }
-          const textNode = document.createTextNode(finalTxt);
-          if (marker && marker.parentNode) {
-            marker.parentNode.insertBefore(textNode, marker);
-            marker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (savedVoiceRange) {
-            savedVoiceRange.insertNode(textNode);
-            savedVoiceRange.setStartAfter(textNode);
-            savedVoiceRange.collapse(true);
-          } else {
-            editor.appendChild(textNode);
+
+          // 「まる」「てん」の句読点変換＆「改行（かいぎょう）」での分割
+          const normalized = finalTxt
+            .replace(/(?:^|\s+)(?:まる|マル)(?=$|\s+|改行|かいぎょう|カイギョウ)/g, '。')
+            .replace(/(?:^|\s+)(?:てん|テン)(?=$|\s+|改行|かいぎょう|カイギョウ)/g, '、');
+          const segments = normalized.split(/\s*(?:改行|かいぎょう|カイギョウ)\s*/);
+
+          segments.forEach((seg, idx) => {
+            if (seg) {
+              const textNode = document.createTextNode(seg);
+              const curMarker = editor.querySelector('.voice-caret-marker');
+              if (curMarker && curMarker.parentNode) {
+                curMarker.parentNode.insertBefore(textNode, curMarker);
+              } else if (savedVoiceRange) {
+                savedVoiceRange.insertNode(textNode);
+                savedVoiceRange.setStartAfter(textNode);
+                savedVoiceRange.collapse(true);
+              } else {
+                editor.appendChild(textNode);
+              }
+            }
+
+            // セグメントの区切り（＝「改行」と言った箇所）で実際に改行＆マーカーを次の行へ移動
+            if (idx < segments.length - 1) {
+              const curMarker = editor.querySelector('.voice-caret-marker');
+              if (curMarker && curMarker.parentNode) {
+                const block = curMarker.closest('h1, h2, h3, p, div, li');
+                if (block && block !== editor && editor.contains(block)) {
+                  // 現在のブロック内のマーカーより後ろの内容を新しい <p> に移動して改行
+                  const afterRange = document.createRange();
+                  afterRange.setStartAfter(curMarker);
+                  afterRange.setEndAfter(block.lastChild || curMarker);
+                  const trailingFrag = afterRange.extractContents();
+
+                  const newP = document.createElement('p');
+                  newP.appendChild(curMarker);
+                  if (trailingFrag.textContent.trim().length > 0 || trailingFrag.querySelector('*')) {
+                    newP.appendChild(trailingFrag);
+                  } else {
+                    newP.appendChild(document.createElement('br'));
+                  }
+                  block.parentNode.insertBefore(newP, block.nextSibling);
+
+                  // 元ブロックが空になったら <br> を補う
+                  if (!block.textContent.trim() && !block.querySelector('br')) {
+                    block.appendChild(document.createElement('br'));
+                  }
+
+                  // ハイライトを新しい段落へ移動
+                  editor.querySelectorAll('.voice-active-block').forEach(el => el.classList.remove('voice-active-block'));
+                  newP.classList.add('voice-active-block');
+                  curMarker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                  const br = document.createElement('br');
+                  curMarker.parentNode.insertBefore(br, curMarker);
+                  curMarker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+              }
+            }
+          });
+
+          const latestMarker = editor.querySelector('.voice-caret-marker');
+          if (latestMarker) latestMarker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (voiceLiveInterimText) {
+            voiceLiveInterimText.textContent = `確定: ${normalized.replace(/\s*(?:改行|かいぎょう|カイギョウ)\s*/g, ' ↵ ')}`;
           }
-          if (voiceLiveInterimText) voiceLiveInterimText.textContent = `確定: ${finalTxt}`;
           onEditorChange();
         }
 
@@ -1180,8 +1234,9 @@
             interimSpan.contentEditable = 'false';
           }
           interimSpan.textContent = interimTxt;
-          if (marker && marker.parentNode) {
-            marker.parentNode.insertBefore(interimSpan, marker);
+          const activeMarker = editor.querySelector('.voice-caret-marker');
+          if (activeMarker && activeMarker.parentNode) {
+            activeMarker.parentNode.insertBefore(interimSpan, activeMarker);
           }
         } else if (interimSpan && !finalTxt) {
           interimSpan.remove();
