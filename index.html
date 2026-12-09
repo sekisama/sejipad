@@ -640,7 +640,7 @@
   </div>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
 
   <!-- 文字色パレットポップアップ（Microsoft Office テーマカラー＆標準色） -->
   <div id="fore-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5">
@@ -3047,13 +3047,44 @@ ${cleanBody}
     // 標準Gemini API（REST）＋音声認識＆音声読み上げによる確実な音声会話フォールバック
     let fallbackRecognition = null;
     let fallbackChatHistory = [];
+    let isAiSpeaking = false;
+    let resumeMicTimer = null;
+
+    function resumeFallbackRecognition() {
+      if (!isLiveConnected || !fallbackRecognition || isAiSpeaking) return;
+      try {
+        fallbackRecognition.start();
+        aiLiveStatusText.textContent = 'あなたの声を聞いています...';
+      } catch (e) {}
+    }
 
     function speakJapaneseText(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+      clearTimeout(resumeMicTimer);
+
+      // AI発話中は自分の声をマイクが拾わないよう認識を一時停止
+      isAiSpeaking = true;
+      if (fallbackRecognition) {
+        try { fallbackRecognition.abort(); } catch (e) {}
+      }
+      aiLiveStatusText.textContent = 'AIが話しています（マイク一時停止中）';
+
       const utter = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, ''));
       utter.lang = 'ja-JP';
       utter.rate = 1.05;
+
+      const finishSpeaking = () => {
+        isAiSpeaking = false;
+        clearTimeout(resumeMicTimer);
+        // スピーカーの残響を拾わないよう0.6秒待ってからマイク再開
+        resumeMicTimer = setTimeout(() => {
+          resumeFallbackRecognition();
+        }, 600);
+      };
+
+      utter.onend = finishSpeaking;
+      utter.onerror = finishSpeaking;
       window.speechSynthesis.speak(utter);
     }
 
@@ -3101,7 +3132,8 @@ ${cleanBody}
       }
 
       isLiveConnected = true;
-      aiLiveStatusText.textContent = '音声会話中（標準モード）';
+      isAiSpeaking = false;
+      aiLiveStatusText.textContent = 'あなたの声を聞いています...';
       aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
       toggleAiSessionBtn.textContent = '終了する';
       toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors shrink-0';
@@ -3114,6 +3146,7 @@ ${cleanBody}
       fallbackRecognition.continuous = true;
 
       fallbackRecognition.onresult = async (event) => {
+        if (isAiSpeaking) return; // AI発話中の誤認識を完全にブロック
         let userText = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) {
@@ -3121,6 +3154,10 @@ ${cleanBody}
           }
         }
         if (!userText.trim()) return;
+
+        // 回答生成中も誤認識を防ぐため一時停止
+        isAiSpeaking = true;
+        try { fallbackRecognition.abort(); } catch (e) {}
 
         appendTranscriptLine('あなた', userText);
         aiLiveStatusText.textContent = 'AIが回答を生成中...';
@@ -3131,30 +3168,36 @@ ${cleanBody}
           insertAiReplyBtn.disabled = false;
           speakJapaneseText(reply);
         } catch (e) {
+          isAiSpeaking = false;
           appendTranscriptLine('AI', `エラー: ${e.message}`);
-        } finally {
-          if (isLiveConnected) aiLiveStatusText.textContent = '音声会話中（標準モード）';
+          resumeFallbackRecognition();
         }
       };
 
       fallbackRecognition.onend = () => {
-        if (isLiveConnected && fallbackRecognition) {
-          try { fallbackRecognition.start(); } catch (e) {}
+        if (isLiveConnected && fallbackRecognition && !isAiSpeaking) {
+          resumeFallbackRecognition();
         }
       };
 
       // stopLiveSession時にフォールバックも停止できるようにフック
       activeSession = {
         close: () => {
+          isAiSpeaking = false;
+          clearTimeout(resumeMicTimer);
           if (fallbackRecognition) {
             const r = fallbackRecognition;
             fallbackRecognition = null;
-            try { r.stop(); } catch (e) {}
+            try { r.abort(); } catch (e) {}
           }
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         },
         sendRealtimeInput: async ({ text }) => {
           if (!text) return;
+          isAiSpeaking = true;
+          if (fallbackRecognition) {
+            try { fallbackRecognition.abort(); } catch (e) {}
+          }
           aiLiveStatusText.textContent = '文書を読み込み中...';
           try {
             const reply = await askGeminiRestApi(apiKey, text);
@@ -3163,9 +3206,9 @@ ${cleanBody}
             insertAiReplyBtn.disabled = false;
             speakJapaneseText(reply);
           } catch (e) {
+            isAiSpeaking = false;
             appendTranscriptLine('AI', `エラー: ${e.message}`);
-          } finally {
-            if (isLiveConnected) aiLiveStatusText.textContent = '音声会話中（標準モード）';
+            resumeFallbackRecognition();
           }
         }
       };
