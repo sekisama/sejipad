@@ -648,6 +648,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button id="onedrive-login-btn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg font-bold shadow-sm">Microsoftでログイン</button>
+              <button id="onedrive-switch-btn" type="button" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg font-medium" title="個人用・会社用など別のMicrosoftアカウントに切り替え">アカウント切替</button>
               <button id="onedrive-refresh-btn" type="button" class="hidden bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg">再読込</button>
             </div>
           </div>
@@ -763,6 +764,7 @@
     const saveCloudKeysBtn = document.getElementById('save-cloud-keys-btn');
 
     const onedriveLoginBtn = document.getElementById('onedrive-login-btn');
+    const onedriveSwitchBtn = document.getElementById('onedrive-switch-btn');
     const onedriveRefreshBtn = document.getElementById('onedrive-refresh-btn');
     const onedriveStatus = document.getElementById('onedrive-status');
     const onedriveFileList = document.getElementById('onedrive-file-list');
@@ -1731,7 +1733,7 @@ ${cleanBody}
     });
 
     // --- OneDrive連携処理 ---
-    async function loginOneDrive(callbackAfterLogin = null) {
+    async function loginOneDrive(callbackAfterLogin = null, forceSelectAccount = false) {
       const clientId = (localStorage.getItem(STORAGE_KEY_M_CLIENT) || DEFAULT_MS_CLIENT_ID).trim();
       if (!clientId) {
         showToast('先に「⚙ APIキー設定」でMicrosoftクライアントIDを入力してください');
@@ -1754,16 +1756,21 @@ ${cleanBody}
             }
           });
         }
-        const loginRes = await msalInstance.loginPopup({
+        const loginRequest = {
           scopes: ['Files.ReadWrite', 'User.Read']
-        });
+        };
+        if (forceSelectAccount) {
+          loginRequest.prompt = 'select_account';
+        }
+        const loginRes = await msalInstance.loginPopup(loginRequest);
         msAccessToken = loginRes.accessToken;
         onedriveStatus.textContent = `接続済み (${loginRes.account.username})`;
         onedriveStatus.className = 'text-emerald-600 font-bold';
+        onedriveSwitchBtn.classList.remove('hidden');
         onedriveRefreshBtn.classList.remove('hidden');
         onedriveBreadcrumbBar.classList.remove('hidden');
         onedriveFolderStack = [{ id: 'root', name: 'ルート' }];
-        showToast('OneDriveに接続しました');
+        showToast(`OneDrive (${loginRes.account.username}) に接続しました`);
         await fetchOneDriveFiles('root');
         if (callbackAfterLogin) await callbackAfterLogin();
       } catch (err) {
@@ -1966,8 +1973,8 @@ ${cleanBody}
         showToast('OneDriveへの保存に失敗しました');
       }
     }
-
-    onedriveLoginBtn.addEventListener('click', () => loginOneDrive());
+    onedriveLoginBtn.addEventListener('click', () => loginOneDrive(null, false));
+    onedriveSwitchBtn.addEventListener('click', () => loginOneDrive(null, true));
     onedriveRefreshBtn.addEventListener('click', () => fetchOneDriveFiles());
     onedriveUpBtn.addEventListener('click', () => {
       if (onedriveFolderStack.length > 1) {
