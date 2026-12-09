@@ -3059,25 +3059,31 @@ ${cleanBody}
 
     async function askGeminiRestApi(apiKey, userMessage) {
       fallbackChatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: 'あなたは優秀な日本語の執筆アシスタントです。音声会話中なので、マークダウン記号は使わず、簡潔で自然な話し言葉（2〜4文程度）で回答してください。' }]
-          },
-          contents: fallbackChatHistory.slice(-10)
-        })
-      });
-      if (!res.ok) {
+      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+      let lastErrorMsg = '';
+
+      for (const modelName of candidateModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'あなたは優秀な日本語の執筆アシスタントです。音声会話中なので、マークダウン記号は使わず、簡潔で自然な話し言葉（2〜4文程度）で回答してください。' }]
+            },
+            contents: fallbackChatHistory.slice(-10)
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'すみません、うまく聞き取れませんでした。';
+          fallbackChatHistory.push({ role: 'model', parts: [{ text: reply }] });
+          return reply;
+        }
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `HTTP ${res.status}`);
+        lastErrorMsg = errData.error?.message || `HTTP ${res.status}`;
       }
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'すみません、うまく聞き取れませんでした。';
-      fallbackChatHistory.push({ role: 'model', parts: [{ text: reply }] });
-      return reply;
+      throw new Error(lastErrorMsg || 'AIモデルの呼び出しに失敗しました');
     }
 
     function startStandardVoiceFallback(apiKey) {
