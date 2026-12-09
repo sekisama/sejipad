@@ -136,6 +136,11 @@
       display: none !important;
     }
 
+    /* 全文字等幅モード（文書内の個別フォント指定も強制的に等幅へ統一） */
+    .force-monospace, .force-monospace * {
+      font-family: 'JetBrains Mono', 'BIZ UDGothic', monospace !important;
+    }
+
     /* Markdown非対応書式の強調表示 */
     .md-warn-active .md-unsupported {
       outline: 2px dashed #f97316;
@@ -438,7 +443,7 @@
     <div class="relative shrink-0">
       <div class="flex items-center rounded-lg bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
         <button id="hilite-color-apply-btn" type="button" class="flex items-center gap-1 px-2 py-1 hover:bg-amber-50/70 text-slate-700 transition-colors" title="選択中の背景マーカーを適用">
-          <span id="hilite-color-indicator" class="px-1.5 rounded text-[11px] font-bold text-slate-800" style="background-color: #fef08a;">黄</span>
+          <span id="hilite-color-indicator" class="px-1.5 rounded text-[11px] font-bold text-slate-800" style="background-color: rgb(255, 255, 0); color: rgb(30, 41, 59);">黄</span>
         </button>
         <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 text-slate-500 border-l border-slate-100 transition-colors" title="背景マーカーのパレットを開く">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -463,6 +468,12 @@
 
     <!-- 書式クリア -->
     <button type="button" data-cmd="removeFormat" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 hover:text-orange-700 border border-slate-200/80 shadow-2xs text-slate-600 transition-all active:scale-95" title="書式をクリア (Ctrl+\)">書式解除</button>
+
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
+
+    <!-- 一括テキスト整形（全文字等幅化・英数字の全角⇔半角変換） -->
+    <button id="force-mono-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50/80 hover:bg-indigo-100/80 border border-indigo-200/70 text-indigo-800 font-medium shadow-2xs transition-all active:scale-95 shrink-0" title="文書内のすべての文字を等幅フォントに統一します">全文字等幅</button>
+    <button id="toggle-alnum-width-btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/70 text-amber-800 font-medium shadow-2xs transition-all active:scale-95 shrink-0" title="選択範囲（未選択時は文書全体）の英数字を全角⇔半角で一括切り替えします">英数 全角⇔半角</button>
 
     <!-- 右寄せユーティリティ（全展開・全折畳・音声入力） -->
     <div class="ml-auto flex items-center gap-1.5 shrink-0">
@@ -521,7 +532,7 @@
 
   <!-- ステータスバー（フッター） -->
   <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
-    <div id="cursor-format-info">現在の段落: 標準テキスト</div>
+    <div id="cursor-format-info">現在の段落: 大見出し (H1)</div>
     <div class="flex items-center gap-3">
       <span id="char-count">文字数: 314</span>
     </div>
@@ -624,40 +635,40 @@
             Chrome で同じURLを開き、右上の<b>「︙（メニュー）」→「ホーム画面に追加」→「インストール」</b>をタップすると、ホーム画面にアイコンが追加されアプリとして起動します。
           </p>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 画面下部通知トースト -->
-  <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
-
-  <!-- 文字色パレットポップアップ -->
-  <div id="fore-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-60 text-xs space-y-2.5">
+  <!-- 文字色パレットポップアップ（Microsoft Office テーマカラー＆標準色） -->
+  <div id="fore-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5">
     <div class="flex items-center justify-between">
-      <span class="font-bold text-slate-700">文字色を選択</span>
-      <button id="fore-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded">標準色 (黒)</button>
+      <span class="font-bold text-slate-700">フォントの色</span>
+      <button id="fore-color-reset-btn" type="button" class="text-[11px] text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-medium">自動 (黒)</button>
     </div>
-    <div id="fore-color-swatches" class="grid grid-cols-6 gap-1.5"><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ダークグレー（標準）" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="グレー" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="レッド" style="background-color: rgb(220, 38, 38);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="オレンジ" style="background-color: rgb(234, 88, 12);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="アンバー" style="background-color: rgb(217, 119, 6);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="グリーン" style="background-color: rgb(22, 163, 74);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ティール" style="background-color: rgb(13, 148, 136);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ブルー" style="background-color: rgb(37, 99, 235);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="インディゴ" style="background-color: rgb(79, 70, 229);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パープル" style="background-color: rgb(124, 58, 237);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ピンク" style="background-color: rgb(219, 39, 119);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ブラウン" style="background-color: rgb(133, 77, 14);"></button></div>
+    <div>
+      <div class="text-[10px] font-bold text-slate-400 mb-1">テーマの色</div>
+      <div id="fore-theme-swatches" class="grid grid-cols-10 gap-1"><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="白" style="background-color: rgb(255, 255, 255);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黒" style="background-color: rgb(0, 0, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ライトグレー" style="background-color: rgb(231, 230, 230);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ダークブルー" style="background-color: rgb(68, 84, 106);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ブルー" style="background-color: rgb(68, 114, 196);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ" style="background-color: rgb(237, 125, 49);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グレー" style="background-color: rgb(165, 165, 165);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ゴールド" style="background-color: rgb(255, 192, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="アクア" style="background-color: rgb(91, 155, 213);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グリーン" style="background-color: rgb(112, 173, 71);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="白 (黒+5%)" style="background-color: rgb(242, 242, 242);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黒 (白+50%)" style="background-color: rgb(127, 127, 127);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ライトグレー (濃色10%)" style="background-color: rgb(208, 206, 206);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ダークブルー (淡色80%)" style="background-color: rgb(214, 220, 228);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ブルー (淡色80%)" style="background-color: rgb(217, 226, 243);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ (淡色80%)" style="background-color: rgb(251, 229, 213);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グレー (淡色80%)" style="background-color: rgb(237, 237, 237);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ゴールド (淡色80%)" style="background-color: rgb(255, 242, 204);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="アクア (淡色80%)" style="background-color: rgb(222, 234, 246);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グリーン (淡色80%)" style="background-color: rgb(226, 239, 217);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="白 (黒+15%)" style="background-color: rgb(216, 216, 216);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黒 (白+35%)" style="background-color: rgb(89, 89, 89);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ライトグレー (濃色25%)" style="background-color: rgb(174, 171, 171);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ダークブルー (淡色60%)" style="background-color: rgb(173, 185, 202);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ブルー (淡色60%)" style="background-color: rgb(180, 198, 231);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ (淡色60%)" style="background-color: rgb(247, 203, 172);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グレー (淡色60%)" style="background-color: rgb(219, 219, 219);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ゴールド (淡色60%)" style="background-color: rgb(255, 229, 153);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="アクア (淡色60%)" style="background-color: rgb(189, 215, 238);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グリーン (淡色60%)" style="background-color: rgb(197, 224, 179);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="白 (黒+25%)" style="background-color: rgb(191, 191, 191);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黒 (白+25%)" style="background-color: rgb(63, 63, 63);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ライトグレー (濃色50%)" style="background-color: rgb(117, 112, 112);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ダークブルー (濃色25%)" style="background-color: rgb(50, 62, 79);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ブルー (濃色25%)" style="background-color: rgb(47, 84, 150);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ (濃色25%)" style="background-color: rgb(197, 90, 17);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グレー (濃色25%)" style="background-color: rgb(123, 123, 123);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ゴールド (濃色25%)" style="background-color: rgb(191, 143, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="アクア (濃色25%)" style="background-color: rgb(46, 117, 181);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グリーン (濃色25%)" style="background-color: rgb(83, 129, 53);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="白 (黒+35%)" style="background-color: rgb(165, 165, 165);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黒 (白+15%)" style="background-color: rgb(38, 38, 38);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ライトグレー (濃色75%)" style="background-color: rgb(58, 56, 56);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ダークブルー (濃色50%)" style="background-color: rgb(34, 42, 53);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ブルー (濃色50%)" style="background-color: rgb(31, 56, 100);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ (濃色50%)" style="background-color: rgb(131, 60, 11);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グレー (濃色50%)" style="background-color: rgb(82, 82, 82);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="ゴールド (濃色50%)" style="background-color: rgb(127, 96, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="アクア (濃色50%)" style="background-color: rgb(30, 78, 121);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="グリーン (濃色50%)" style="background-color: rgb(55, 86, 35);"></button></div>
+    </div>
+    <div>
+      <div class="text-[10px] font-bold text-slate-400 mb-1">標準の色</div>
+      <div id="fore-standard-swatches" class="grid grid-cols-10 gap-1"><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="濃い赤" style="background-color: rgb(192, 0, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="赤" style="background-color: rgb(255, 0, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="オレンジ" style="background-color: rgb(255, 192, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="黄" style="background-color: rgb(255, 255, 0);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="薄い緑" style="background-color: rgb(146, 208, 80);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="緑" style="background-color: rgb(0, 176, 80);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="薄い青" style="background-color: rgb(0, 176, 240);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="青" style="background-color: rgb(0, 112, 192);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="濃い青" style="background-color: rgb(0, 32, 96);"></button><button type="button" class="w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform" title="紫" style="background-color: rgb(112, 48, 160);"></button></div>
+    </div>
     <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-      <span class="text-[11px] text-slate-500">カスタム色 (RGB):</span>
+      <span class="text-[11px] text-slate-500">その他の色 (RGB):</span>
       <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg">
-        <input id="fore-color-picker" type="color" value="#dc2626" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+        <input id="fore-color-picker" type="color" value="#c00000" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
         <span class="text-[11px] font-medium text-slate-700">詳細選択</span>
       </label>
     </div>
   </div>
 
-  <!-- 背景マーカーパレットポップアップ -->
-  <div id="hilite-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-60 text-xs space-y-2.5">
+  <!-- 背景マーカーパレットポップアップ（Microsoft Word 蛍光ペン15色） -->
+  <div id="hilite-color-popover" class="fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-64 text-xs space-y-2.5 hidden" style="top: 121px; left: 529.375px;">
     <div class="flex items-center justify-between">
-      <span class="font-bold text-slate-700">背景マーカーを選択</span>
-      <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded">マーカーなし</button>
+      <span class="font-bold text-slate-700">蛍光ペンの色</span>
+      <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded font-medium">色なし</button>
     </div>
-    <div id="hilite-color-swatches" class="grid grid-cols-6 gap-1.5"><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルイエロー" style="background-color: rgb(254, 240, 138);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルオレンジ" style="background-color: rgb(254, 215, 170);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルピンク" style="background-color: rgb(254, 205, 211);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルパープル" style="background-color: rgb(233, 213, 255);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルブルー" style="background-color: rgb(191, 219, 254);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルミント" style="background-color: rgb(167, 243, 208);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルグリーン" style="background-color: rgb(187, 247, 208);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="スカイブルー" style="background-color: rgb(186, 230, 253);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="クリーム" style="background-color: rgb(253, 230, 138);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ラベンダー" style="background-color: rgb(245, 208, 254);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ライトグレー" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ホワイト" style="background-color: rgb(255, 255, 255);"></button></div>
+    <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1.5"><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="黄色" style="background-color: rgb(255, 255, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="明るい緑" style="background-color: rgb(0, 255, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="水色" style="background-color: rgb(0, 255, 255);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="ピンク" style="background-color: rgb(255, 0, 255);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="青" style="background-color: rgb(0, 0, 255);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="赤" style="background-color: rgb(255, 0, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="濃い青" style="background-color: rgb(0, 0, 128);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="青緑" style="background-color: rgb(0, 128, 128);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="濃い緑" style="background-color: rgb(0, 128, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="紫" style="background-color: rgb(128, 0, 128);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="濃い赤" style="background-color: rgb(128, 0, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="濃い黄" style="background-color: rgb(128, 128, 0);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="灰色 50%" style="background-color: rgb(128, 128, 128);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="灰色 25%" style="background-color: rgb(192, 192, 192);"></button><button type="button" class="w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs" title="黒" style="background-color: rgb(0, 0, 0);"></button></div>
     <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-      <span class="text-[11px] text-slate-500">カスタム色 (RGB):</span>
+      <span class="text-[11px] text-slate-500">その他の色 (RGB):</span>
       <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg">
-        <input id="hilite-color-picker" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+        <input id="hilite-color-picker" type="color" value="#ffff00" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
         <span class="text-[11px] font-medium text-slate-700">詳細選択</span>
       </label>
     </div>
@@ -793,7 +804,7 @@
   <!-- Gemini Live API リアルタイム音声会話モジュール -->
   
 
-  <script id="main-app-script">
+</div></div></div>  <script id="main-app-script">
     // ==========================================
     // 1. DOM要素の取得
     // ==========================================
@@ -811,7 +822,8 @@
     const foreColorMenuBtn = document.getElementById('fore-color-menu-btn');
     const foreColorIndicator = document.getElementById('fore-color-indicator');
     const foreColorPopover = document.getElementById('fore-color-popover');
-    const foreColorSwatches = document.getElementById('fore-color-swatches');
+    const foreThemeSwatches = document.getElementById('fore-theme-swatches');
+    const foreStandardSwatches = document.getElementById('fore-standard-swatches');
     const foreColorResetBtn = document.getElementById('fore-color-reset-btn');
     const hiliteColorApplyBtn = document.getElementById('hilite-color-apply-btn');
     const hiliteColorMenuBtn = document.getElementById('hilite-color-menu-btn');
@@ -917,6 +929,8 @@
 
     const expandAllBtn = document.getElementById('expand-all-btn');
     const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const forceMonoBtn = document.getElementById('force-mono-btn');
+    const toggleAlnumWidthBtn = document.getElementById('toggle-alnum-width-btn');
     const voiceInputBtn = document.getElementById('voice-input-btn');
     const voiceBtnLabel = document.getElementById('voice-btn-label');
 
@@ -972,10 +986,12 @@
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0 && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
         // 範囲選択されているテキストのみフォント変更
+        editor.classList.remove('force-monospace');
         document.execCommand('styleWithCSS', false, true);
         document.execCommand('fontName', false, val);
       } else {
         // 選択範囲がない場合は文書全体のベースフォントを変更
+        editor.classList.remove('force-monospace');
         editor.style.fontFamily = val;
       }
       editor.focus();
@@ -983,45 +999,185 @@
       showToast('フォントを変更しました');
     });
 
-    // 代表的なカラーパレット定義（文字色用・マーカー用）
-    const FORE_COLOR_PRESETS = [
-      { hex: '#1e293b', name: 'ダークグレー（標準）' },
-      { hex: '#64748b', name: 'グレー' },
-      { hex: '#dc2626', name: 'レッド' },
-      { hex: '#ea580c', name: 'オレンジ' },
-      { hex: '#d97706', name: 'アンバー' },
-      { hex: '#16a34a', name: 'グリーン' },
-      { hex: '#0d9488', name: 'ティール' },
-      { hex: '#2563eb', name: 'ブルー' },
-      { hex: '#4f46e5', name: 'インディゴ' },
-      { hex: '#7c3aed', name: 'パープル' },
-      { hex: '#db2777', name: 'ピンク' },
-      { hex: '#854d0e', name: 'ブラウン' }
+    // 1. すべての文字を等幅フォントにするボタン
+    forceMonoBtn.addEventListener('click', () => {
+      const monoStack = "'JetBrains Mono', 'BIZ UDGothic', monospace";
+      editor.classList.add('force-monospace');
+      editor.style.fontFamily = monoStack;
+      editor.querySelectorAll('[style*="font-family"]').forEach(el => {
+        el.style.fontFamily = '';
+      });
+      editor.querySelectorAll('font[face]').forEach(el => {
+        el.removeAttribute('face');
+      });
+      fontFamilySelect.value = monoStack;
+      onEditorChange();
+      showToast('すべての文字を等幅フォントに統一しました');
+    });
+
+    // 2. すべての英数字を全角⇔半角に切り替えるボタン（見出しや装飾などのHTML構造は維持）
+    function convertAlnumText(str, toFullWidth) {
+      if (toFullWidth) {
+        return str.replace(/[A-Za-z0-9]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0));
+      } else {
+        return str.replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      }
+    }
+
+    toggleAlnumWidthBtn.addEventListener('click', () => {
+      const sel = window.getSelection();
+      const hasSelection = sel && sel.rangeCount > 0 && !sel.isCollapsed && editor.contains(sel.anchorNode);
+      const targetRange = hasSelection ? sel.getRangeAt(0) : null;
+
+      // 対象となるテキストノードを収集
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let currentNode;
+      while ((currentNode = walker.nextNode())) {
+        if (!targetRange || targetRange.intersectsNode(currentNode)) {
+          textNodes.push(currentNode);
+        }
+      }
+
+      // 対象範囲内の半角英数字と全角英数字の数をカウント
+      let halfCount = 0;
+      let fullCount = 0;
+      textNodes.forEach(node => {
+        const text = targetRange ? node.nodeValue.slice(
+          node === targetRange.startContainer ? targetRange.startOffset : 0,
+          node === targetRange.endContainer ? targetRange.endOffset : node.nodeValue.length
+        ) : node.nodeValue;
+        const halfMatches = text.match(/[A-Za-z0-9]/g);
+        const fullMatches = text.match(/[Ａ-Ｚａ-ｚ０-９]/g);
+        if (halfMatches) halfCount += halfMatches.length;
+        if (fullMatches) fullCount += fullMatches.length;
+      });
+
+      if (halfCount === 0 && fullCount === 0) {
+        showToast('変換対象の英数字が見つかりませんでした');
+        return;
+      }
+
+      // 半角が多い（または同数）場合は全角へ、全角が多い場合は半角へ切り替え
+      const toFullWidth = halfCount >= fullCount;
+
+      textNodes.forEach(node => {
+        if (!targetRange) {
+          node.nodeValue = convertAlnumText(node.nodeValue, toFullWidth);
+        } else {
+          const start = (node === targetRange.startContainer) ? targetRange.startOffset : 0;
+          const end = (node === targetRange.endContainer) ? targetRange.endOffset : node.nodeValue.length;
+          const before = node.nodeValue.slice(0, start);
+          const middle = node.nodeValue.slice(start, end);
+          const after = node.nodeValue.slice(end);
+          node.nodeValue = before + convertAlnumText(middle, toFullWidth) + after;
+        }
+      });
+
+      onEditorChange();
+      const scopeLabel = hasSelection ? '選択範囲の' : 'すべての';
+      showToast(toFullWidth ? `${scopeLabel}英数字を「全角」に変換しました` : `${scopeLabel}英数字を「半角」に変換しました`);
+    });
+
+    // Microsoft Office（Word）標準のカラーパレット定義
+    const OFFICE_THEME_COLORS = [
+      // 1行目: ベース10色（白, 黒, ライトグレー, ダークブルー, ブルー, オレンジ, グレー, ゴールド, アクア, グリーン）
+      { hex: '#ffffff', name: '白' },
+      { hex: '#000000', name: '黒' },
+      { hex: '#e7e6e6', name: 'ライトグレー' },
+      { hex: '#44546a', name: 'ダークブルー' },
+      { hex: '#4472c4', name: 'ブルー' },
+      { hex: '#ed7d31', name: 'オレンジ' },
+      { hex: '#a5a5a5', name: 'グレー' },
+      { hex: '#ffc000', name: 'ゴールド' },
+      { hex: '#5b9bd5', name: 'アクア' },
+      { hex: '#70ad47', name: 'グリーン' },
+      // 2行目: 淡色80%
+      { hex: '#f2f2f2', name: '白 (黒+5%)' },
+      { hex: '#7f7f7f', name: '黒 (白+50%)' },
+      { hex: '#d0cece', name: 'ライトグレー (濃色10%)' },
+      { hex: '#d6dce4', name: 'ダークブルー (淡色80%)' },
+      { hex: '#d9e2f3', name: 'ブルー (淡色80%)' },
+      { hex: '#fbe5d5', name: 'オレンジ (淡色80%)' },
+      { hex: '#ededed', name: 'グレー (淡色80%)' },
+      { hex: '#fff2cc', name: 'ゴールド (淡色80%)' },
+      { hex: '#deeaf6', name: 'アクア (淡色80%)' },
+      { hex: '#e2efd9', name: 'グリーン (淡色80%)' },
+      // 3行目: 淡色60%
+      { hex: '#d8d8d8', name: '白 (黒+15%)' },
+      { hex: '#595959', name: '黒 (白+35%)' },
+      { hex: '#aeabab', name: 'ライトグレー (濃色25%)' },
+      { hex: '#adb9ca', name: 'ダークブルー (淡色60%)' },
+      { hex: '#b4c6e7', name: 'ブルー (淡色60%)' },
+      { hex: '#f7cbac', name: 'オレンジ (淡色60%)' },
+      { hex: '#dbdbdb', name: 'グレー (淡色60%)' },
+      { hex: '#ffe599', name: 'ゴールド (淡色60%)' },
+      { hex: '#bdd7ee', name: 'アクア (淡色60%)' },
+      { hex: '#c5e0b3', name: 'グリーン (淡色60%)' },
+      // 4行目: 濃色25%
+      { hex: '#bfbfbf', name: '白 (黒+25%)' },
+      { hex: '#3f3f3f', name: '黒 (白+25%)' },
+      { hex: '#757070', name: 'ライトグレー (濃色50%)' },
+      { hex: '#323e4f', name: 'ダークブルー (濃色25%)' },
+      { hex: '#2f5496', name: 'ブルー (濃色25%)' },
+      { hex: '#c55a11', name: 'オレンジ (濃色25%)' },
+      { hex: '#7b7b7b', name: 'グレー (濃色25%)' },
+      { hex: '#bf8f00', name: 'ゴールド (濃色25%)' },
+      { hex: '#2e75b5', name: 'アクア (濃色25%)' },
+      { hex: '#538135', name: 'グリーン (濃色25%)' },
+      // 5行目: 濃色50%
+      { hex: '#a5a5a5', name: '白 (黒+35%)' },
+      { hex: '#262626', name: '黒 (白+15%)' },
+      { hex: '#3a3838', name: 'ライトグレー (濃色75%)' },
+      { hex: '#222a35', name: 'ダークブルー (濃色50%)' },
+      { hex: '#1f3864', name: 'ブルー (濃色50%)' },
+      { hex: '#833c0b', name: 'オレンジ (濃色50%)' },
+      { hex: '#525252', name: 'グレー (濃色50%)' },
+      { hex: '#7f6000', name: 'ゴールド (濃色50%)' },
+      { hex: '#1e4e79', name: 'アクア (濃色50%)' },
+      { hex: '#375623', name: 'グリーン (濃色50%)' }
     ];
 
-    const HILITE_COLOR_PRESETS = [
-      { hex: '#fef08a', name: 'パステルイエロー' },
-      { hex: '#fed7aa', name: 'パステルオレンジ' },
-      { hex: '#fecdd3', name: 'パステルピンク' },
-      { hex: '#e9d5ff', name: 'パステルパープル' },
-      { hex: '#bfdbfe', name: 'パステルブルー' },
-      { hex: '#a7f3d0', name: 'パステルミント' },
-      { hex: '#bbf7d0', name: 'パステルグリーン' },
-      { hex: '#bae6fd', name: 'スカイブルー' },
-      { hex: '#fde68a', name: 'クリーム' },
-      { hex: '#f5d0fe', name: 'ラベンダー' },
-      { hex: '#e2e8f0', name: 'ライトグレー' },
-      { hex: '#ffffff', name: 'ホワイト' }
+    const OFFICE_STANDARD_COLORS = [
+      { hex: '#c00000', name: '濃い赤' },
+      { hex: '#ff0000', name: '赤' },
+      { hex: '#ffc000', name: 'オレンジ' },
+      { hex: '#ffff00', name: '黄' },
+      { hex: '#92d050', name: '薄い緑' },
+      { hex: '#00b050', name: '緑' },
+      { hex: '#00b0f0', name: '薄い青' },
+      { hex: '#0070c0', name: '青' },
+      { hex: '#002060', name: '濃い青' },
+      { hex: '#7030a0', name: '紫' }
     ];
 
-    let currentForeColor = '#dc2626';
-    let currentHiliteColor = '#fef08a';
+    // Microsoft Word「蛍光ペンの色」定番15色
+    const WORD_HIGHLIGHT_COLORS = [
+      { hex: '#ffff00', name: '黄色' },
+      { hex: '#00ff00', name: '明るい緑' },
+      { hex: '#00ffff', name: '水色' },
+      { hex: '#ff00ff', name: 'ピンク' },
+      { hex: '#0000ff', name: '青' },
+      { hex: '#ff0000', name: '赤' },
+      { hex: '#000080', name: '濃い青' },
+      { hex: '#008080', name: '青緑' },
+      { hex: '#008000', name: '濃い緑' },
+      { hex: '#800080', name: '紫' },
+      { hex: '#800000', name: '濃い赤' },
+      { hex: '#808000', name: '濃い黄' },
+      { hex: '#808080', name: '灰色 50%' },
+      { hex: '#c0c0c0', name: '灰色 25%' },
+      { hex: '#000000', name: '黒' }
+    ];
+
+    let currentForeColor = '#c00000';
+    let currentHiliteColor = '#ffff00';
 
     function applyForeColor(hex) {
       currentForeColor = hex;
       foreColorPicker.value = hex;
-      foreColorIndicator.style.color = hex;
-      foreColorIndicator.style.borderColor = hex;
+      foreColorIndicator.style.color = hex === '#ffffff' ? '#64748b' : hex;
+      foreColorIndicator.style.borderColor = hex === '#ffffff' ? '#cbd5e1' : hex;
       editor.focus();
       document.execCommand('foreColor', false, hex);
       onEditorChange();
@@ -1031,16 +1187,19 @@
       currentHiliteColor = hex;
       hiliteColorPicker.value = hex;
       hiliteColorIndicator.style.backgroundColor = hex;
+      // 暗い蛍光ペン色のときはインジケータの文字色を白にする
+      const darkHighlights = ['#0000ff', '#ff0000', '#000080', '#008080', '#008000', '#800080', '#800000', '#808000', '#808080', '#000000'];
+      hiliteColorIndicator.style.color = darkHighlights.includes(hex.toLowerCase()) ? '#ffffff' : '#1e293b';
       editor.focus();
       document.execCommand('hiliteColor', false, hex);
       onEditorChange();
     }
 
-    // パレットスウォッチの生成
-    FORE_COLOR_PRESETS.forEach(item => {
+    // パレットスウォッチの生成（テーマ50色＋標準10色＋Word蛍光ペン15色）
+    OFFICE_THEME_COLORS.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+      btn.className = 'w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform';
       btn.style.backgroundColor = item.hex;
       btn.title = item.name;
       btn.addEventListener('click', (e) => {
@@ -1048,13 +1207,27 @@
         applyForeColor(item.hex);
         foreColorPopover.classList.add('hidden');
       });
-      foreColorSwatches.appendChild(btn);
+      foreThemeSwatches.appendChild(btn);
     });
 
-    HILITE_COLOR_PRESETS.forEach(item => {
+    OFFICE_STANDARD_COLORS.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+      btn.className = 'w-5 h-5 rounded-xs border border-slate-300/80 hover:scale-125 hover:z-10 transition-transform';
+      btn.style.backgroundColor = item.hex;
+      btn.title = item.name;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyForeColor(item.hex);
+        foreColorPopover.classList.add('hidden');
+      });
+      foreStandardSwatches.appendChild(btn);
+    });
+
+    WORD_HIGHLIGHT_COLORS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-9 h-6 rounded border border-slate-300 hover:scale-110 transition-transform shadow-2xs';
       btn.style.backgroundColor = item.hex;
       btn.title = item.name;
       btn.addEventListener('click', (e) => {
@@ -1074,7 +1247,7 @@
       }
       const rect = anchorEl.getBoundingClientRect();
       popoverEl.style.top = `${rect.bottom + 6}px`;
-      popoverEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 250, rect.left))}px`;
+      popoverEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 270, rect.left))}px`;
       popoverEl.classList.remove('hidden');
     }
 
