@@ -2736,11 +2736,19 @@ ${cleanBody}
     } else {
       initApp();
     }
+
+    // AI音声会話パネルの開閉はメインスクリプト側でも確実に動作させる
+    const aiLiveVoiceBtnMain = document.getElementById('ai-live-voice-btn');
+    const aiLivePanelMain = document.getElementById('ai-live-panel');
+    if (aiLiveVoiceBtnMain && aiLivePanelMain) {
+      aiLiveVoiceBtnMain.addEventListener('click', () => {
+        aiLivePanelMain.classList.toggle('hidden');
+      });
+    }
   </script>
   <script type="module" id="gemini-live-script">
     import { GoogleGenAI, Modality } from '@google/genai';
 
-    const aiLiveVoiceBtn = document.getElementById('ai-live-voice-btn');
     const aiLivePanel = document.getElementById('ai-live-panel');
     const aiOpenKeyBtn = document.getElementById('ai-open-key-btn');
     const closeAiLiveBtn = document.getElementById('close-ai-live-btn');
@@ -3158,92 +3166,6 @@ ${cleanBody}
 
       fallbackRecognition.start();
     }
-
-              if (message.serverContent?.turnComplete) {
-                if (currentInputText.trim()) {
-                  appendTranscriptLine('あなた', currentInputText);
-                }
-                if (currentOutputText.trim()) {
-                  appendTranscriptLine('AI', currentOutputText);
-                  lastAiText = currentOutputText.trim();
-                  insertAiReplyBtn.disabled = false;
-                }
-                currentInputText = '';
-                currentOutputText = '';
-              }
-
-              // 音声出力処理
-              const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
-              if (base64Audio && outputAudioContext) {
-                nextStartTime = Math.max(nextStartTime, outputAudioContext.currentTime);
-                const audioBuffer = await decodePcmAudioData(
-                  decodeBase64(base64Audio),
-                  outputAudioContext,
-                  24000,
-                  1
-                );
-                const source = outputAudioContext.createBufferSource();
-                source.buffer = audioBuffer;
-                source.connect(outputNode);
-                source.addEventListener('ended', () => {
-                  activeSources.delete(source);
-                });
-                source.start(nextStartTime);
-                nextStartTime += audioBuffer.duration;
-                activeSources.add(source);
-              }
-
-              // 割り込み発生時の音声停止
-              if (message.serverContent?.interrupted) {
-                for (const src of activeSources.values()) {
-                  try { src.stop(); } catch (e) {}
-                  activeSources.delete(src);
-                }
-                nextStartTime = 0;
-              }
-            },
-            onerror: (err) => {
-              console.error('Live API error:', err);
-              const detail = err?.message || err?.reason || '接続が切断されました（APIキーの形式または権限を確認してください）';
-              appendTranscriptLine('AI', `エラー: ${detail}`);
-              toggleAiSessionBtn.disabled = false;
-              stopLiveSession();
-            },
-            onclose: (ev) => {
-              if (ev && ev.reason) {
-                appendTranscriptLine('AI', `セッション終了: ${ev.reason} (コード: ${ev.code})`);
-              }
-              toggleAiSessionBtn.disabled = false;
-              stopLiveSession();
-            }
-          },
-          config: {
-            responseModalities: [Modality.AUDIO],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: aiVoiceSelect.value || 'Zephyr' }
-              }
-            },
-            outputAudioTranscription: {},
-            inputAudioTranscription: {},
-            systemInstruction: 'あなたは優秀な日本語の執筆アシスタント兼編集者です。ユーザーの文書作成のアイディア出し、構成案の作成、要約、文章表現の改善などを簡潔で親しみやすい話し言葉でサポートしてください。'
-          }
-        });
-
-        activeSession = await sessionPromise;
-      } catch (err) {
-        console.error('Live session start error:', err);
-        toggleAiSessionBtn.disabled = false;
-        stopLiveSession();
-        const errMsg = err?.message || String(err);
-        aiLiveStatusText.textContent = '接続エラーが発生しました';
-        appendTranscriptLine('AI', `接続に失敗しました: ${errMsg}`);
-      }
-    }
-
-    aiLiveVoiceBtn.addEventListener('click', () => {
-      aiLivePanel.classList.toggle('hidden');
-    });
 
     if (aiOpenKeyBtn) {
       aiOpenKeyBtn.addEventListener('click', () => {
