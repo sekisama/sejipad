@@ -2070,6 +2070,17 @@
     let resumeMicTimer = null;
     let activeHumanSource = null;
 
+    // 音声リストの事前ロード（Chrome/Edgeの自然音声を確実に取得するため）
+    let cachedJaVoices = [];
+    function refreshJaVoices() {
+      if (!('speechSynthesis' in window)) return;
+      cachedJaVoices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().includes('ja'));
+    }
+    if ('speechSynthesis' in window) {
+      refreshJaVoices();
+      window.speechSynthesis.onvoiceschanged = refreshJaVoices;
+    }
+
     function resumeFallbackRecognition() {
       clearTimeout(resumeMicTimer);
       resumeMicTimer = setTimeout(() => {
@@ -2135,12 +2146,18 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ja-JP';
-      utter.rate = 1.05;
-      utter.pitch = 1.02;
+      utter.rate = 1.03;
+      utter.pitch = 1.04;
 
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita') || v.name.includes('Google')))
-        || voices.find(v => v.lang.includes('ja'));
+      if (cachedJaVoices.length === 0) refreshJaVoices();
+      const voices = cachedJaVoices.length > 0 ? cachedJaVoices : window.speechSynthesis.getVoices();
+      // Microsoft Natural (Nanami/Keita) や Google 日本語など自然な音声を優先
+      const preferredVoice =
+        voices.find(v => v.lang.includes('ja') && v.name.includes('Natural')) ||
+        voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita'))) ||
+        voices.find(v => v.lang.includes('ja') && v.name.includes('Google')) ||
+        voices.find(v => v.lang.includes('ja') && !v.name.includes('Ichiro') && !v.name.includes('Haruka')) ||
+        voices.find(v => v.lang.includes('ja'));
       if (preferredVoice) utter.voice = preferredVoice;
 
       utter.onend = () => {
@@ -2288,8 +2305,13 @@
             if (audioPayload && audioPayload.data) {
               await playGeminiNativeAudio(audioPayload.data, audioPayload.mimeType, replyText);
             } else {
-              if (audioPayload && audioPayload.error) {
-                appendTranscriptLine('AI', `（音声合成フォールバック: ${audioPayload.error}）`);
+              // 無料枠クォータ上限(429)の場合は長い英語エラーを出さず、自動で無料枠モードへ切替
+              const isQuotaErr = audioPayload && audioPayload.error && (audioPayload.error.includes('quota') || audioPayload.error.includes('429') || audioPayload.error.includes('limit'));
+              if (isQuotaErr) {
+                isHumanVoiceMode = false;
+                localStorage.setItem('my_wordpad_ai_human_voice', 'false');
+                updateVoiceModeUI();
+                appendTranscriptLine('AI', '※現在のAPIキーは無料枠のため、自動的に「無料枠(節約)」の自然音声モードへ切り替えました。');
               }
               speakJapaneseText(replyText);
             }
@@ -2341,8 +2363,12 @@
               if (audioPayload && audioPayload.data) {
                 await playGeminiNativeAudio(audioPayload.data, audioPayload.mimeType, replyText);
               } else {
-                if (audioPayload && audioPayload.error) {
-                  appendTranscriptLine('AI', `（音声合成フォールバック: ${audioPayload.error}）`);
+                const isQuotaErr = audioPayload && audioPayload.error && (audioPayload.error.includes('quota') || audioPayload.error.includes('429') || audioPayload.error.includes('limit'));
+                if (isQuotaErr) {
+                  isHumanVoiceMode = false;
+                  localStorage.setItem('my_wordpad_ai_human_voice', 'false');
+                  updateVoiceModeUI();
+                  appendTranscriptLine('AI', '※現在のAPIキーは無料枠のため、自動的に「無料枠(節約)」の自然音声モードへ切り替えました。');
                 }
                 speakJapaneseText(replyText);
               }
