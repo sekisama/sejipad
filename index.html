@@ -708,7 +708,7 @@
       <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
         <span class="text-[11px] font-bold text-slate-600 shrink-0">音声モード:</span>
         <div class="flex items-center gap-1">
-          <button id="mode-human-voice-btn" type="button" class="px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors shadow-2xs" title="Geminiの人間らしいネイティブ肉声で返答します">
+          <button id="mode-human-voice-btn" type="button" class="px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors" title="Geminiの人間らしいネイティブ肉声で返答します">
             ✨ 人間音声(高音質)
           </button>
           <button id="mode-free-voice-btn" type="button" class="px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors" title="無料枠を節約する軽量テキスト＋ブラウザ音声モード">
@@ -727,7 +727,9 @@
           <option value="Kore">Kore（ハキハキ・明瞭）</option>
           <option value="Fenrir">Fenrir（力強い・活発）</option>
         </select>
-        <button id="toggle-ai-sound-btn" type="button" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold border border-purple-200 shrink-0 transition-colors" title="会話切り替え時の効果音をON/OFFします">🔔 音ON</button>
+        <button id="toggle-ai-sound-btn" type="button" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold border border-purple-200 shrink-0 transition-colors" title="会話切り替え時の効果音をON/OFFします">
+          🔔 音ON
+        </button>
       </div>
 
       <!-- 会話ログ（文字起こし表示） -->
@@ -3132,33 +3134,26 @@ ${cleanBody}
         utter.voice = naturalJaVoice;
       }
       utter.onend = () => {
-        isAiSpeaking = false;
-        clearTimeout(resumeMicTimer);
-        resumeMicTimer = setTimeout(() => {
-          resumeFallbackRecognition();
-        }, 600);
-      };
-      utter.onerror = () => {
-        isAiSpeaking = false;
-        resumeFallbackRecognition();
-      };
-      window.speechSynthesis.speak(utter);
-    }
-
-    // Gemini TTSモデルでテキストを人間らしい肉声に変換するヘルパー（6秒タイムアウト付き）
+    // Gemini TTSモデルでテキストを人間らしい肉声に変換するヘルパー（8秒タイムアウト付き）
     async function synthesizeGeminiHumanVoice(apiKey, textToSpeak, voiceName) {
-      const ttsModels = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash'];
-      for (const ttsModel of ttsModels) {
+      const ttsCandidates = [
+        { model: 'gemini-3.5-flash', prompt: `次の文章を、親しみやすく自然な日本語の話し言葉としてそのまま感情を込めて読み上げてください。\n\n${textToSpeak}` },
+        { model: 'gemini-3.5-flash-lite', prompt: `次の文章を、親しみやすく自然な日本語の話し言葉としてそのまま感情を込めて読み上げてください。\n\n${textToSpeak}` },
+        { model: 'gemini-2.5-flash-preview-tts', prompt: textToSpeak }
+      ];
+      let lastTtsErr = '';
+
+      for (const item of ttsCandidates) {
         const controller = new AbortController();
-        const timerId = setTimeout(() => controller.abort(), 6000);
+        const timerId = setTimeout(() => controller.abort(), 8000);
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const res = await fetch(url, {
             method: 'POST',
             signal: controller.signal,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: textToSpeak }] }],
+              contents: [{ parts: [{ text: item.prompt }] }],
               generationConfig: {
                 responseModalities: ['AUDIO'],
                 speechConfig: {
@@ -3180,11 +3175,18 @@ ${cleanBody}
                 mimeType: audioPart.inlineData.mimeType || 'audio/pcm;rate=24000'
               };
             }
+          } else {
+            const errJson = await res.json().catch(() => ({}));
+            lastTtsErr = errJson.error?.message || `HTTP ${res.status}`;
           }
         } catch (e) {
           clearTimeout(timerId);
-          console.warn(`TTSモデル(${ttsModel})スキップ:`, e);
+          lastTtsErr = e.message;
         }
+      }
+      if (lastTtsErr) {
+        console.warn('人間音声合成フォールバック理由:', lastTtsErr);
+        aiLiveStatusText.textContent = 'ブラウザ音声で代用中（高音質API制限）';
       }
       return null;
     }
