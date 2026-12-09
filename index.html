@@ -708,7 +708,7 @@
       <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
         <span class="text-[11px] font-bold text-slate-600 shrink-0">音声モード:</span>
         <div class="flex items-center gap-1">
-          <button id="mode-human-voice-btn" type="button" class="px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors" title="Geminiの人間らしいネイティブ肉声で返答します">
+          <button id="mode-human-voice-btn" type="button" class="px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors shadow-2xs" title="Geminiの人間らしいネイティブ肉声で返答します">
             ✨ 人間音声(高音質)
           </button>
           <button id="mode-free-voice-btn" type="button" class="px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors" title="無料枠を節約する軽量テキスト＋ブラウザ音声モード">
@@ -727,9 +727,7 @@
           <option value="Kore">Kore（ハキハキ・明瞭）</option>
           <option value="Fenrir">Fenrir（力強い・活発）</option>
         </select>
-        <button id="toggle-ai-sound-btn" type="button" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold border border-purple-200 shrink-0 transition-colors" title="会話切り替え時の効果音をON/OFFします">
-          🔔 音ON
-        </button>
+        <button id="toggle-ai-sound-btn" type="button" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold border border-purple-200 shrink-0 transition-colors" title="会話切り替え時の効果音をON/OFFします">🔔 音ON</button>
       </div>
 
       <!-- 会話ログ（文字起こし表示） -->
@@ -2985,161 +2983,105 @@ ${cleanBody}
         aiLiveStatusText.textContent = 'マイクとAIへ接続中...';
         toggleAiSessionBtn.disabled = true;
 
-        const ai = new GoogleGenAI({ apiKey });
-
-        const workletCode = `
-          class RecorderProcessor extends AudioWorkletProcessor {
-            process(inputs) {
-              const input = inputs[0];
-              if (input && input.length > 0) {
-                this.port.postMessage(input[0]);
-              }
-              return true;
-            }
-          }
-          registerProcessor('recorder-processor', RecorderProcessor);
-        `;
-
-        inputAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-        outputAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-        if (inputAudioContext.state === 'suspended') await inputAudioContext.resume();
-        if (outputAudioContext.state === 'suspended') await outputAudioContext.resume();
-
-        const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
-        const workletUrl = URL.createObjectURL(workletBlob);
-        await inputAudioContext.audioWorklet.addModule(workletUrl);
-
-        const outputNode = outputAudioContext.createGain();
-        outputNode.connect(outputAudioContext.destination);
-
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            channelCount: 1,
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        });
-
-        let currentInputText = '';
-        let currentOutputText = '';
-
-        // 標準Gemini API＋音声認識＆音声合成モードで確実に起動（WebSocket遅延・リセット干渉を防止）
+        // 標準Gemini API＋音声認識＆音声合成モードで待ち時間ゼロで即起動
         startStandardVoiceFallback(apiKey);
-        return;
       } catch (err) {
-        console.error('Live session start error:', err);
+        console.error(err);
         toggleAiSessionBtn.disabled = false;
+        aiLiveStatusText.textContent = '接続失敗';
+        appendTranscriptLine('AI', `接続エラー: ${err.message}`);
         stopLiveSession();
-        const errMsg = err?.message || String(err);
-        aiLiveStatusText.textContent = '接続エラーが発生しました';
-        appendTranscriptLine('AI', `接続に失敗しました: ${errMsg}`);
       }
     }
 
-    // 標準Gemini API（REST）＋音声認識＆音声読み上げによる確実な音声会話フォールバック
+    // ==========================================
+    // 標準Gemini API＋音声認識＆音声合成（確実に動作する音声対話）
+    // ==========================================
     let fallbackRecognition = null;
     let fallbackChatHistory = [];
     let isAiSpeaking = false;
     let resumeMicTimer = null;
-    let humanVoiceAudioCtx = null;
     let activeHumanSource = null;
 
     function resumeFallbackRecognition() {
-      if (!isLiveConnected || !fallbackRecognition || isAiSpeaking) return;
-      playTurnCue('listen');
-      // 効果音（約0.2秒）が終わってからマイクを再開して音の混入を防ぐ
-      setTimeout(() => {
-        if (!isLiveConnected || !fallbackRecognition || isAiSpeaking) return;
-        try {
-          fallbackRecognition.start();
-          aiLiveStatusText.textContent = 'あなたの声を聞いています...';
-        } catch (e) {}
-      }, 220);
+      clearTimeout(resumeMicTimer);
+      resumeMicTimer = setTimeout(() => {
+        if (isLiveConnected && fallbackRecognition && !isAiSpeaking) {
+          playTurnCue('listen');
+          setTimeout(() => {
+            if (!isLiveConnected || !fallbackRecognition || isAiSpeaking) return;
+            try {
+              fallbackRecognition.start();
+              aiLiveStatusText.textContent = 'あなたの声を聞いています...';
+            } catch (e) {}
+          }, 260);
+        }
+      }, 450);
     }
 
-    // Gemini ネイティブ音声（人間らしい肉声 PCM / WAV / MP3）を再生
-    async function playGeminiNativeAudio(base64Audio, mimeType, fallbackText) {
-      clearTimeout(resumeMicTimer);
+    // Gemini生成の人間らしいネイティブ音声(PCM/WAV)を再生するヘルパー
+    async function playGeminiNativeAudio(base64Data, mimeType, fallbackText) {
       isAiSpeaking = true;
+      clearTimeout(resumeMicTimer);
       if (fallbackRecognition) {
         try { fallbackRecognition.abort(); } catch (e) {}
       }
-      aiLiveStatusText.textContent = 'AIが話しています（人間音声・マイク停止中）';
-
-      const finishSpeaking = () => {
-        activeHumanSource = null;
-        isAiSpeaking = false;
-        clearTimeout(resumeMicTimer);
-        resumeMicTimer = setTimeout(() => {
-          resumeFallbackRecognition();
-        }, 600);
-      };
-
+      aiLiveStatusText.textContent = '✨ 人間らしい音声で返答中...';
       try {
-        if (!humanVoiceAudioCtx) {
-          humanVoiceAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (humanVoiceAudioCtx.state === 'suspended') {
-          await humanVoiceAudioCtx.resume();
-        }
-        if (activeHumanSource) {
-          try { activeHumanSource.stop(); } catch (e) {}
-        }
-
-        const rawBytes = decodeBase64(base64Audio);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx({ sampleRate: 24000 });
+        const bytes = decodeBase64(base64Data);
         let audioBuffer;
-
-        // audio/pcm;rate=24000 等の生PCMか、コンテナ付き音声かを判定してデコード
-        if (mimeType && mimeType.toLowerCase().includes('pcm')) {
-          const rateMatch = mimeType.match(/rate=(\d+)/i);
-          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-          audioBuffer = await decodePcmAudioData(rawBytes, humanVoiceAudioCtx, sampleRate, 1);
+        if (mimeType && mimeType.includes('pcm')) {
+          audioBuffer = await decodePcmAudioData(bytes, ctx, 24000, 1);
         } else {
-          audioBuffer = await humanVoiceAudioCtx.decodeAudioData(rawBytes.buffer.slice(0));
+          audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
         }
-
-        const source = humanVoiceAudioCtx.createBufferSource();
+        const source = ctx.createBufferSource();
         source.buffer = audioBuffer;
-        source.connect(humanVoiceAudioCtx.destination);
+        source.connect(ctx.destination);
         activeHumanSource = source;
-        source.onended = finishSpeaking;
-        source.start(0);
-      } catch (err) {
-        console.warn('Geminiネイティブ音声の再生に失敗したためブラウザ音声へフォールバック:', err);
+        source.onended = () => {
+          activeHumanSource = null;
+          isAiSpeaking = false;
+          try { ctx.close(); } catch (e) {}
+          resumeFallbackRecognition();
+        };
+        source.start();
+      } catch (e) {
+        console.warn('人間音声再生フォールバック:', e);
+        activeHumanSource = null;
         speakJapaneseText(fallbackText);
       }
     }
 
     function speakJapaneseText(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      clearTimeout(resumeMicTimer);
-
-      // AI発話中は自分の声をマイクが拾わないよう認識を一時停止
+      if (!('speechSynthesis' in window)) {
+        isAiSpeaking = false;
+        resumeFallbackRecognition();
+        return;
+      }
       isAiSpeaking = true;
+      clearTimeout(resumeMicTimer);
       if (fallbackRecognition) {
         try { fallbackRecognition.abort(); } catch (e) {}
       }
       aiLiveStatusText.textContent = 'AIが話しています（マイク一時停止中）';
 
-      const utter = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, ''));
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ja-JP';
       utter.rate = 1.05;
-      // ブラウザ内で最も自然な日本語音声（Nanami / Google 日本語等）を優先選択
+      utter.pitch = 1.02;
+
       const voices = window.speechSynthesis.getVoices();
-      const naturalJaVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita') || v.name.includes('Google') || v.name.includes('Natural')))
+      const preferredVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita') || v.name.includes('Google')))
         || voices.find(v => v.lang.includes('ja'));
-      if (naturalJaVoice) {
-        utter.voice = naturalJaVoice;
-      }
+      if (preferredVoice) utter.voice = preferredVoice;
+
       utter.onend = () => {
         isAiSpeaking = false;
-        clearTimeout(resumeMicTimer);
-        // 発話完了後0.6秒待ってからマイクを再開（残響の誤認識を防止）
-        resumeMicTimer = setTimeout(() => {
-          resumeFallbackRecognition();
-        }, 600);
+        resumeFallbackRecognition();
       };
       utter.onerror = () => {
         isAiSpeaking = false;
@@ -3148,23 +3090,6 @@ ${cleanBody}
       window.speechSynthesis.speak(utter);
     }
 
-    // Gemini TTSモデルでテキストを人間らしい肉声に変換するヘルパー（8秒タイムアウト付き）
-    async function synthesizeGeminiHumanVoice(apiKey, textToSpeak, voiceName) {
-      const ttsCandidates = [
-        { model: 'gemini-3.5-flash', prompt: `次の文章を、親しみやすく自然な日本語の話し言葉としてそのまま感情を込めて読み上げてください。\n\n${textToSpeak}` },
-        { model: 'gemini-3.5-flash-lite', prompt: `次の文章を、親しみやすく自然な日本語の話し言葉としてそのまま感情を込めて読み上げてください。\n\n${textToSpeak}` },
-        { model: 'gemini-2.5-flash-preview-tts', prompt: textToSpeak }
-      ];
-      let lastTtsErr = '';
-
-      for (const item of ttsCandidates) {
-        const controller = new AbortController();
-        const timerId = setTimeout(() => controller.abort(), 8000);
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${item.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            signal: controller.signal,
     // Gemini TTSモデルでテキストを人間らしい肉声に変換するヘルパー（1回のみ高速試行・遅延ゼロ）
     async function synthesizeGeminiHumanVoice(apiKey, textToSpeak, voiceName) {
       const controller = new AbortController();
