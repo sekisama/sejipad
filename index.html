@@ -23,6 +23,14 @@
   <script src="https://accounts.google.com/gsi/client" async="" defer=""></script>
   <!-- MSAL.js (OneDrive連携用) -->
   <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js" defer=""></script>
+  <!-- Gemini Live API用 SDK -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://esm.sh/@google/genai"
+      }
+    }
+  </script>
   <style>
     /* すべてのUI・本文を等幅フォントで統一 */
     *, body, button, input, select, textarea, kbd {
@@ -407,6 +415,12 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
         <span id="voice-btn-label">音声入力</span>
       </button>
+
+      <!-- AIリアルタイム音声会話ボタン -->
+      <button id="ai-live-voice-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold transition-colors" title="AIとリアルタイム音声会話で執筆相談">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+        <span id="ai-live-btn-label">AI音声会話</span>
+      </button>
     </div>
   </div>
 
@@ -558,8 +572,57 @@
   <!-- 画面下部通知トースト -->
   <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
+  <!-- AIリアルタイム音声会話フローティングパネル -->
+  <div id="ai-live-panel" class="fixed bottom-10 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 bg-white rounded-2xl shadow-2xl border border-purple-200 z-50 hidden flex flex-col overflow-hidden">
+    <div class="px-4 py-3 bg-purple-600 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="ai-live-indicator" class="w-2.5 h-2.5 rounded-full bg-purple-300"></span>
+        <span class="font-bold text-xs">AI執筆アシスタント（リアルタイム音声）</span>
+      </div>
+      <button id="close-ai-live-btn" type="button" class="text-purple-100 hover:text-white font-bold px-1.5">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between bg-purple-50 p-2.5 rounded-xl border border-purple-100">
+        <div>
+          <p id="ai-live-status-text" class="font-bold text-purple-900">待機中</p>
+          <p class="text-[11px] text-purple-600 mt-0.5">話しかけるとリアルタイムに音声で返答します</p>
+        </div>
+        <button id="toggle-ai-session-btn" type="button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors shrink-0">
+          会話開始
+        </button>
+      </div>
+
+      <!-- 音声選択 -->
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-slate-600 font-bold shrink-0">AIの声:</label>
+        <select id="ai-voice-select" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-slate-700 flex-1 focus:outline-none">
+          <option value="Zephyr">Zephyr（明るい・標準）</option>
+          <option value="Puck">Puck（軽快・親しみやすい）</option>
+          <option value="Charon">Charon（落ち着いた・知的）</option>
+          <option value="Kore">Kore（ハキハキ・明瞭）</option>
+          <option value="Fenrir">Fenrir（力強い・活発）</option>
+        </select>
+      </div>
+
+      <!-- 会話ログ（文字起こし表示） -->
+      <div id="ai-live-transcript" class="bg-slate-50 border border-slate-200 rounded-xl p-3 h-40 overflow-y-auto space-y-2 text-[11px] leading-relaxed">
+        <p class="text-slate-400 text-center py-6">「会話開始」を押してマイクを許可すると、AIとリアルタイムに音声会話ができます。</p>
+      </div>
+
+      <!-- AIの返答をエディタに挿入するボタン -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="send-doc-context-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-300 font-medium transition-colors" title="現在書いている文書の内容をAIに共有します">
+          📄 今の文書をAIに共有
+        </button>
+        <button id="insert-ai-reply-btn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm transition-colors disabled:opacity-40" disabled="">
+          ＋ 最後の返答を本文へ挿入
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- クラウド連携（Googleドライブ / OneDrive）モーダル -->
-  <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-3 sm:p-5">
+  <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 sm:p-5 hidden">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-slate-200">
       <!-- モーダルヘッダー -->
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-indigo-50/80">
@@ -571,15 +634,15 @@
 
       <!-- タブ切り替え（Googleドライブ / OneDrive / API設定） -->
       <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-2 text-xs">
-        <button id="tab-gdrive" type="button" class="cloud-tab px-3.5 py-2 font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-indigo-700 -mb-px">Googleドライブ</button>
+        <button id="tab-gdrive" type="button" class="cloud-tab px-3.5 py-2 rounded-t-lg text-slate-600 font-medium">Googleドライブ</button>
         <button id="tab-onedrive" type="button" class="cloud-tab px-3.5 py-2 font-medium rounded-t-lg text-slate-600 hover:text-slate-900">OneDrive</button>
-        <button id="tab-cloud-settings" type="button" class="cloud-tab px-3.5 py-2 font-medium rounded-t-lg text-slate-600 hover:text-slate-900 ml-auto">⚙ APIキー設定</button>
+        <button id="tab-cloud-settings" type="button" class="cloud-tab px-3.5 py-2 font-medium rounded-t-lg text-slate-600 hover:text-slate-900 ml-auto bg-white text-indigo-700 font-bold border-t border-x border-slate-200 -mb-px">⚙ APIキー設定</button>
       </div>
 
       <!-- モーダル本体 -->
       <div class="flex-1 overflow-y-auto p-5 text-xs space-y-4">
         <!-- パネル1: Googleドライブ -->
-        <div id="panel-gdrive" class="space-y-3">
+        <div id="panel-gdrive" class="space-y-3 hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div>
               <p class="font-bold text-slate-800">Googleドライブ 接続状態: <span id="gdrive-status" class="text-slate-500">未接続</span></p>
@@ -613,7 +676,7 @@
         </div>
 
         <!-- パネル3: APIキー設定 -->
-        <div id="panel-cloud-settings" class="hidden space-y-4">
+        <div id="panel-cloud-settings" class="space-y-4">
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 space-y-1">
             <p class="font-bold">自分専用のAPIキー（クライアントID）について</p>
             <p class="text-[11px] leading-relaxed">
@@ -633,6 +696,12 @@
             <p class="text-[11px] text-slate-500">※認証プラットフォーム「シングルページアプリケーション (SPA)」でリダイレクトURIにこのアプリのURLを登録してください。</p>
           </div>
 
+          <div class="space-y-1.5 pt-2 border-t border-slate-200">
+            <label class="block font-bold text-purple-800">Gemini API キー (AIリアルタイム音声会話用)</label>
+            <input id="input-gemini-api-key" type="password" placeholder="例: AIzaSy..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-purple-500">
+            <p class="text-[11px] text-slate-500">※Google AI Studio（無料枠あり）で発行したAPIキーを入力すると、GitHub Pages等の公開URLでAI音声会話が使えます。</p>
+          </div>
+
           <div class="flex justify-end pt-2">
             <button id="save-cloud-keys-btn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 rounded-lg shadow-sm">設定を保存する</button>
           </div>
@@ -641,6 +710,9 @@
     </div>
   </div>
 
+  
+
+  <!-- Gemini Live API リアルタイム音声会話モジュール -->
   
 
 
@@ -704,6 +776,7 @@
     const panelCloudSettings = document.getElementById('panel-cloud-settings');
     const inputGoogleClientId = document.getElementById('input-google-client-id');
     const inputMsClientId = document.getElementById('input-ms-client-id');
+    const inputGeminiApiKey = document.getElementById('input-gemini-api-key');
     const saveCloudKeysBtn = document.getElementById('save-cloud-keys-btn');
 
     const gdriveLoginBtn = document.getElementById('gdrive-login-btn');
@@ -1457,8 +1530,10 @@ ${cleanBody}
         // 3. メインのJavaScriptコード本体をtextContentから直接取得して末尾に配置する
         const mainScriptEl = document.getElementById('main-app-script');
         const scriptCode = mainScriptEl ? mainScriptEl.textContent : '';
+        const liveScriptEl = document.getElementById('gemini-live-script');
+        const liveScriptCode = liveScriptEl ? liveScriptEl.textContent : '';
 
-        const fullSource = `<!DOCTYPE html>\n<html lang="ja">\n<head>\n${headClone.innerHTML}\n</head>\n<body class="${document.body.className}">\n${bodyClone.innerHTML}\n<script id="main-app-script">\n${scriptCode}\n<\/script>\n</body>\n</html>`;
+        const fullSource = `<!DOCTYPE html>\n<html lang="ja">\n<head>\n${headClone.innerHTML}\n</head>\n<body class="${document.body.className}">\n${bodyClone.innerHTML}\n<script id="main-app-script">\n${scriptCode}\n<\/script>\n<script type="module" id="gemini-live-script">\n${liveScriptCode}\n<\/script>\n</body>\n</html>`;
 
         const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
         downloadBlob(blob, 'index.html');
@@ -1619,6 +1694,7 @@ ${cleanBody}
     // ==========================================
     const STORAGE_KEY_G_CLIENT = 'my_wordpad_google_client_id';
     const STORAGE_KEY_M_CLIENT = 'my_wordpad_ms_client_id';
+    const STORAGE_KEY_GEMINI_KEY = 'my_wordpad_gemini_api_key';
 
     let googleAccessToken = null;
     let msalInstance = null;
@@ -1628,6 +1704,7 @@ ${cleanBody}
     cloudHubBtn.addEventListener('click', () => {
       inputGoogleClientId.value = localStorage.getItem(STORAGE_KEY_G_CLIENT) || '';
       inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || '';
+      if (inputGeminiApiKey) inputGeminiApiKey.value = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
       cloudModal.classList.remove('hidden');
     });
     closeCloudBtn.addEventListener('click', () => cloudModal.classList.add('hidden'));
@@ -1661,8 +1738,11 @@ ${cleanBody}
     saveCloudKeysBtn.addEventListener('click', () => {
       localStorage.setItem(STORAGE_KEY_G_CLIENT, inputGoogleClientId.value.trim());
       localStorage.setItem(STORAGE_KEY_M_CLIENT, inputMsClientId.value.trim());
+      if (inputGeminiApiKey) {
+        localStorage.setItem(STORAGE_KEY_GEMINI_KEY, inputGeminiApiKey.value.trim());
+      }
       msalInstance = null; // 再初期化させる
-      showToast('クラウドAPI設定を保存しました');
+      showToast('APIキー設定を保存しました');
       switchCloudTab('gdrive');
     });
 
@@ -2118,6 +2198,339 @@ ${cleanBody}
       window.addEventListener('DOMContentLoaded', initApp);
     } else {
       initApp();
+    }
+  
+</script>
+<script type="module" id="gemini-live-script">
+
+    import { GoogleGenAI, Modality } from '@google/genai';
+
+    const aiLiveVoiceBtn = document.getElementById('ai-live-voice-btn');
+    const aiLivePanel = document.getElementById('ai-live-panel');
+    const closeAiLiveBtn = document.getElementById('close-ai-live-btn');
+    const toggleAiSessionBtn = document.getElementById('toggle-ai-session-btn');
+    const aiLiveStatusText = document.getElementById('ai-live-status-text');
+    const aiLiveIndicator = document.getElementById('ai-live-indicator');
+    const aiVoiceSelect = document.getElementById('ai-voice-select');
+    const aiLiveTranscript = document.getElementById('ai-live-transcript');
+    const sendDocContextBtn = document.getElementById('send-doc-context-btn');
+    const insertAiReplyBtn = document.getElementById('insert-ai-reply-btn');
+
+    let isLiveConnected = false;
+    let activeSession = null;
+    let inputAudioContext = null;
+    let outputAudioContext = null;
+    let mediaStream = null;
+    let nextStartTime = 0;
+    const activeSources = new Set();
+    let lastAiText = '';
+
+    // Base64 エンコード・デコード（手動実装）
+    function encodeBase64(bytes) {
+      let binary = '';
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function decodeBase64(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function decodePcmAudioData(data, ctx, sampleRate, numChannels) {
+      const dataInt16 = new Int16Array(data.buffer);
+      const frameCount = dataInt16.length / numChannels;
+      const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
+      for (let channel = 0; channel < numChannels; channel++) {
+        const channelData = buffer.getChannelData(channel);
+        for (let i = 0; i < frameCount; i++) {
+          channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
+        }
+      }
+      return buffer;
+    }
+
+    function createPcmBlob(float32Data) {
+      const l = float32Data.length;
+      const int16 = new Int16Array(l);
+      for (let i = 0; i < l; i++) {
+        int16[i] = Math.max(-32768, Math.min(32767, float32Data[i] * 32768));
+      }
+      return {
+        data: encodeBase64(new Uint8Array(int16.buffer)),
+        mimeType: 'audio/pcm;rate=16000'
+      };
+    }
+
+    function appendTranscriptLine(speaker, text) {
+      if (!text.trim()) return;
+      if (aiLiveTranscript.querySelector('p.text-center')) {
+        aiLiveTranscript.innerHTML = '';
+      }
+      const div = document.createElement('div');
+      div.className = speaker === 'AI'
+        ? 'bg-purple-100/80 text-purple-950 p-2 rounded-lg'
+        : 'bg-white border border-slate-200 text-slate-700 p-2 rounded-lg';
+      div.innerHTML = `<span class="font-bold">${speaker}:</span> ${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}`;
+      aiLiveTranscript.appendChild(div);
+      aiLiveTranscript.scrollTop = aiLiveTranscript.scrollHeight;
+    }
+
+    function stopLiveSession() {
+      isLiveConnected = false;
+      if (activeSession) {
+        try { activeSession.close(); } catch (e) {}
+        activeSession = null;
+      }
+      for (const src of activeSources.values()) {
+        try { src.stop(); } catch (e) {}
+        activeSources.delete(src);
+      }
+      nextStartTime = 0;
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (inputAudioContext) {
+        try { inputAudioContext.close(); } catch (e) {}
+        inputAudioContext = null;
+      }
+      if (outputAudioContext) {
+        try { outputAudioContext.close(); } catch (e) {}
+        outputAudioContext = null;
+      }
+
+      aiLiveStatusText.textContent = '待機中';
+      aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-purple-300';
+      toggleAiSessionBtn.textContent = '会話開始';
+      toggleAiSessionBtn.className = 'bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors shrink-0';
+    }
+
+    async function startLiveSession() {
+      try {
+        // プレビュー（Canvas iframe）環境ではWebSocket外部接続が制限されるため事前チェック
+        if (window.self !== window.top && !localStorage.getItem('my_wordpad_gemini_api_key')) {
+          aiLiveStatusText.textContent = 'プレビュー環境ではWebSocket通信が制限されています';
+          appendTranscriptLine('AI', '【ご案内】チャット画面内のプレビューではセキュリティ制限によりリアルタイム音声通信がブロックされます。「アプリ化」→「index.html を保存」からGitHub Pagesに配置し、「☁ クラウド」→「⚙ APIキー設定」にGemini APIキーを登録すると音声会話が利用できます！');
+          return;
+        }
+
+        const apiKey = (localStorage.getItem('my_wordpad_gemini_api_key') || '').trim();
+        if (!apiKey) {
+          aiLiveStatusText.textContent = 'Gemini APIキーが未設定です';
+          appendTranscriptLine('AI', '「☁ クラウド」→「⚙ APIキー設定」から Gemini APIキー を入力して保存してください。');
+          return;
+        }
+
+        aiLiveStatusText.textContent = '接続中...';
+        toggleAiSessionBtn.disabled = true;
+
+        const ai = new GoogleGenAI({ apiKey });
+
+        const workletCode = `
+          class RecorderProcessor extends AudioWorkletProcessor {
+            process(inputs) {
+              const input = inputs[0];
+              if (input && input.length > 0) {
+                this.port.postMessage(input[0]);
+              }
+              return true;
+            }
+          }
+          registerProcessor('recorder-processor', RecorderProcessor);
+        `;
+
+        inputAudioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        outputAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
+        const workletUrl = URL.createObjectURL(workletBlob);
+        await inputAudioContext.audioWorklet.addModule(workletUrl);
+
+        const outputNode = outputAudioContext.createGain();
+        outputNode.connect(outputAudioContext.destination);
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        let currentInputText = '';
+        let currentOutputText = '';
+
+        const sessionPromise = ai.live.connect({
+          model: 'gemini-3.1-flash-live-preview',
+          callbacks: {
+            onopen: () => {
+              isLiveConnected = true;
+              aiLiveStatusText.textContent = '会話中（マイクON）';
+              aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+              toggleAiSessionBtn.textContent = '終了する';
+              toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors shrink-0';
+              toggleAiSessionBtn.disabled = false;
+
+              const source = inputAudioContext.createMediaStreamSource(mediaStream);
+              const recorder = new AudioWorkletNode(inputAudioContext, 'recorder-processor');
+
+              recorder.port.onmessage = (event) => {
+                const pcmBlob = createPcmBlob(event.data);
+                sessionPromise.then((session) => {
+                  session.sendRealtimeInput({ audio: pcmBlob });
+                });
+              };
+
+              source.connect(recorder);
+              recorder.connect(inputAudioContext.destination);
+            },
+            onmessage: async (message) => {
+              // 文字起こし処理
+              if (message.serverContent?.outputTranscription) {
+                currentOutputText += message.serverContent.outputTranscription.text;
+              } else if (message.serverContent?.inputTranscription) {
+                currentInputText += message.serverContent.inputTranscription.text;
+              }
+
+              if (message.serverContent?.turnComplete) {
+                if (currentInputText.trim()) {
+                  appendTranscriptLine('あなた', currentInputText);
+                }
+                if (currentOutputText.trim()) {
+                  appendTranscriptLine('AI', currentOutputText);
+                  lastAiText = currentOutputText.trim();
+                  insertAiReplyBtn.disabled = false;
+                }
+                currentInputText = '';
+                currentOutputText = '';
+              }
+
+              // 音声出力処理
+              const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
+              if (base64Audio && outputAudioContext) {
+                nextStartTime = Math.max(nextStartTime, outputAudioContext.currentTime);
+                const audioBuffer = await decodePcmAudioData(
+                  decodeBase64(base64Audio),
+                  outputAudioContext,
+                  24000,
+                  1
+                );
+                const source = outputAudioContext.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(outputNode);
+                source.addEventListener('ended', () => {
+                  activeSources.delete(source);
+                });
+                source.start(nextStartTime);
+                nextStartTime += audioBuffer.duration;
+                activeSources.add(source);
+              }
+
+              // 割り込み発生時の音声停止
+              if (message.serverContent?.interrupted) {
+                for (const src of activeSources.values()) {
+                  try { src.stop(); } catch (e) {}
+                  activeSources.delete(src);
+                }
+                nextStartTime = 0;
+              }
+            },
+            onerror: (err) => {
+              console.debug('Live API error:', err);
+              stopLiveSession();
+            },
+            onclose: () => {
+              stopLiveSession();
+            }
+          },
+          config: {
+            responseModalities: [Modality.AUDIO],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: aiVoiceSelect.value || 'Zephyr' }
+              }
+            },
+            outputAudioTranscription: {},
+            inputAudioTranscription: {},
+            systemInstruction: 'あなたは優秀な日本語の執筆アシスタント兼編集者です。ユーザーの文書作成のアイディア出し、構成案の作成、要約、文章表現の改善などを簡潔で親しみやすい話し言葉でサポートしてください。'
+          }
+        });
+
+        activeSession = await sessionPromise;
+      } catch (err) {
+        console.debug('Live session start error:', err);
+        toggleAiSessionBtn.disabled = false;
+        stopLiveSession();
+        if (err && err.name === 'SecurityError') {
+          aiLiveStatusText.textContent = 'この環境ではWebSocket接続が許可されていません';
+          appendTranscriptLine('AI', 'プレビュー環境では外部WebSocket通信が制限されています。GitHub Pages等の公開URL上でご利用ください。');
+        } else {
+          aiLiveStatusText.textContent = 'マイク許可または接続に失敗しました';
+        }
+      }
+    }
+
+    aiLiveVoiceBtn.addEventListener('click', () => {
+      aiLivePanel.classList.toggle('hidden');
+    });
+
+    closeAiLiveBtn.addEventListener('click', () => {
+      stopLiveSession();
+      aiLivePanel.classList.add('hidden');
+    });
+
+    toggleAiSessionBtn.addEventListener('click', () => {
+      if (isLiveConnected) {
+        stopLiveSession();
+      } else {
+        startLiveSession();
+      }
+    });
+
+    // 現在エディタに書いている内容をAIに送信して相談する
+    sendDocContextBtn.addEventListener('click', () => {
+      if (!activeSession || !isLiveConnected) {
+        alertBoxFallback('先に「会話開始」を押してAIと接続してください');
+        return;
+      }
+      const editorEl = document.getElementById('editor');
+      const titleEl = document.getElementById('doc-title');
+      const docText = `タイトル: ${titleEl ? titleEl.value : ''}\n本文:\n${editorEl ? editorEl.innerText : ''}`;
+      activeSession.sendRealtimeInput({
+        text: `以下が私が今書いている文書です。内容を確認して感想や改善アドバイスをください。\n\n${docText.slice(0, 3000)}`
+      });
+      appendTranscriptLine('あなた', '（現在の文書内容をAIに共有しました）');
+    });
+
+    // AIの最後の返答をエディタのカーソル位置に挿入する
+    insertAiReplyBtn.addEventListener('click', () => {
+      if (!lastAiText) return;
+      const editorEl = document.getElementById('editor');
+      if (editorEl) {
+        editorEl.focus();
+        document.execCommand('insertText', false, lastAiText);
+        editorEl.dispatchEvent(new Event('input'));
+      }
+    });
+
+    function alertBoxFallback(msg) {
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        setTimeout(() => toast.classList.add('opacity-0'), 2800);
+      }
     }
   
 </script>
