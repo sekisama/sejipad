@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="My WordPad">
@@ -243,7 +244,7 @@
         </button>
 
         <!-- 保存メニュー -->
-        <div id="save-dropdown" class="absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs hidden">
+        <div id="save-dropdown" class="hidden absolute right-0 mt-1.5 w-72 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs">
           <!-- 上書き保存（クラウド接続中 or ローカルハンドル保持時） -->
           <button id="quick-overwrite-btn" type="button" class="hidden w-full text-left px-3.5 py-2 bg-emerald-50/70 hover:bg-emerald-100 flex flex-col gap-0.5 border-b border-emerald-200 transition-colors">
             <span id="quick-overwrite-title" class="font-bold text-emerald-800">現在のファイルに上書き保存</span>
@@ -555,7 +556,7 @@
   </div>
 
   <!-- 画面下部通知トースト -->
-  <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg pointer-events-none transition-opacity duration-300 z-50 opacity-0">アプリ本体 (index.html) をダウンロードしました！</div>
+  <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
   <!-- クラウド連携（Googleドライブ / OneDrive）モーダル -->
   <div id="cloud-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-3 sm:p-5">
@@ -643,5 +644,1482 @@
   
 
 
+<script id="main-app-script">
+
+    // ==========================================
+    // 1. DOM要素の取得
+    // ==========================================
+    const docTitleInput = document.getElementById('doc-title');
+    const saveStatusText = document.getElementById('save-status-text');
+    const editor = document.getElementById('editor');
+    const editorScrollArea = document.getElementById('editor-scroll-area');
+    const paperSheet = document.getElementById('paper-sheet');
+    const outlineList = document.getElementById('outline-list');
+    const blockFormatSelect = document.getElementById('block-format');
+    const foreColorPicker = document.getElementById('fore-color-picker');
+    const hiliteColorPicker = document.getElementById('hilite-color-picker');
+    const charCountEl = document.getElementById('char-count');
+    const cursorFormatInfo = document.getElementById('cursor-format-info');
+    const toastEl = document.getElementById('toast');
+
+    // モバイル目次メニュー関連
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+    const outlineSidebar = document.getElementById('outline-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    // ファイル入出力関連
+    const newDocBtn = document.getElementById('new-doc-btn');
+    const confirmBar = document.getElementById('confirm-bar');
+    const confirmNewYes = document.getElementById('confirm-new-yes');
+    const confirmNewNo = document.getElementById('confirm-new-no');
+    const openDocBtn = document.getElementById('open-doc-btn');
+    const fileInput = document.getElementById('file-input');
+    const saveMenuBtn = document.getElementById('save-menu-btn');
+    const saveDropdown = document.getElementById('save-dropdown');
+    const saveHtmlBtn = document.getElementById('save-html-btn');
+    const saveDocxBtn = document.getElementById('save-docx-btn');
+    const savePdfBtn = document.getElementById('save-pdf-btn');
+    const saveMdBtn = document.getElementById('save-md-btn');
+    const saveTxtBtn = document.getElementById('save-txt-btn');
+    const saveLocalDirectBtn = document.getElementById('save-local-direct-btn');
+    const saveGdriveBtn = document.getElementById('save-gdrive-btn');
+    const saveOnedriveBtn = document.getElementById('save-onedrive-btn');
+    const downloadAppSourceMenuBtn = document.getElementById('download-app-source-menu-btn');
+    const downloadAppSourceModalBtn = document.getElementById('download-app-source-modal-btn');
+    const quickOverwriteBtn = document.getElementById('quick-overwrite-btn');
+    const quickOverwriteTitle = document.getElementById('quick-overwrite-title');
+    const quickOverwriteSub = document.getElementById('quick-overwrite-sub');
+    const storageTargetBadge = document.getElementById('storage-target-badge');
+
+    // クラウド連携モーダル関連
+    const cloudHubBtn = document.getElementById('cloud-hub-btn');
+    const cloudModal = document.getElementById('cloud-modal');
+    const closeCloudBtn = document.getElementById('close-cloud-btn');
+    const tabGdrive = document.getElementById('tab-gdrive');
+    const tabOnedrive = document.getElementById('tab-onedrive');
+    const tabCloudSettings = document.getElementById('tab-cloud-settings');
+    const panelGdrive = document.getElementById('panel-gdrive');
+    const panelOnedrive = document.getElementById('panel-onedrive');
+    const panelCloudSettings = document.getElementById('panel-cloud-settings');
+    const inputGoogleClientId = document.getElementById('input-google-client-id');
+    const inputMsClientId = document.getElementById('input-ms-client-id');
+    const saveCloudKeysBtn = document.getElementById('save-cloud-keys-btn');
+
+    const gdriveLoginBtn = document.getElementById('gdrive-login-btn');
+    const gdriveRefreshBtn = document.getElementById('gdrive-refresh-btn');
+    const gdriveStatus = document.getElementById('gdrive-status');
+    const gdriveFileList = document.getElementById('gdrive-file-list');
+
+    const onedriveLoginBtn = document.getElementById('onedrive-login-btn');
+    const onedriveRefreshBtn = document.getElementById('onedrive-refresh-btn');
+    const onedriveStatus = document.getElementById('onedrive-status');
+    const onedriveFileList = document.getElementById('onedrive-file-list');
+
+    // 現在開いているファイルの管理状態（ローカル / Googleドライブ / OneDrive）
+    let activeFileContext = {
+      source: 'local', // 'local' | 'gdrive' | 'onedrive'
+      fileId: null,
+      fileName: null,
+      localHandle: null // File System Access API 用ハンドル
+    };
+
+    // Markdown警告関連
+    const mdWarningBar = document.getElementById('md-warning-bar');
+    const mdUnsupportedCount = document.getElementById('md-unsupported-count');
+    const toggleMdHighlightBtn = document.getElementById('toggle-md-highlight-btn');
+    let isMdHighlightOn = true;
+
+    // プレビュー・印刷・ショートカットモーダル関連
+    const previewBtn = document.getElementById('preview-btn');
+    const previewModal = document.getElementById('preview-modal');
+    const closePreviewBtn = document.getElementById('close-preview-btn');
+    const modalPrintBtn = document.getElementById('modal-print-btn');
+    const printDirectBtn = document.getElementById('print-direct-btn');
+    const previewDocTitle = document.getElementById('preview-doc-title');
+    const previewBody = document.getElementById('preview-body');
+
+    const shortcutHelpBtn = document.getElementById('shortcut-help-btn');
+    const shortcutModal = document.getElementById('shortcut-modal');
+    const closeShortcutBtn = document.getElementById('close-shortcut-btn');
+
+    // PWA（アプリ化）関連要素
+    const pwaInstallBtn = document.getElementById('pwa-install-btn');
+    const pwaModal = document.getElementById('pwa-modal');
+    const closePwaBtn = document.getElementById('close-pwa-btn');
+    const pwaDirectBox = document.getElementById('pwa-direct-box');
+    const triggerNativeInstallBtn = document.getElementById('trigger-native-install-btn');
+    let deferredInstallPrompt = null;
+
+    const expandAllBtn = document.getElementById('expand-all-btn');
+    const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const voiceInputBtn = document.getElementById('voice-input-btn');
+    const voiceBtnLabel = document.getElementById('voice-btn-label');
+
+    // ==========================================
+    // 2. ユーティリティ関数
+    // ==========================================
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function sanitizeFilename(name) {
+      return (name || '無題のドキュメント').replace(/[\\/:*?"<>|]/g, '_').trim();
+    }
+
+    // ==========================================
+    // 3. 書式設定コマンド＆ツールバー操作
+    // ==========================================
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd');
+        document.execCommand(cmd, false, null);
+        editor.focus();
+        onEditorChange();
+      });
+    });
+
+    blockFormatSelect.addEventListener('change', () => {
+      const tag = blockFormatSelect.value;
+      document.execCommand('formatBlock', false, `<${tag}>`);
+      editor.focus();
+      onEditorChange();
+    });
+
+    foreColorPicker.addEventListener('input', (e) => {
+      document.execCommand('foreColor', false, e.target.value);
+      editor.focus();
+      onEditorChange();
+    });
+
+    hiliteColorPicker.addEventListener('input', (e) => {
+      document.execCommand('hiliteColor', false, e.target.value);
+      editor.focus();
+      onEditorChange();
+    });
+
+    // ==========================================
+    // 4. アウトライン（目次）生成＆見出し折りたたみ機能
+    // ==========================================
+    function getHeadingLevel(el) {
+      if (!el || !el.tagName) return 0;
+      const tag = el.tagName.toUpperCase();
+      if (tag === 'H1') return 1;
+      if (tag === 'H2') return 2;
+      if (tag === 'H3') return 3;
+      return 0;
+    }
+
+    function applyFoldingState() {
+      const children = Array.from(editor.children);
+      let collapsedLevel = 0;
+
+      children.forEach(el => {
+        const level = getHeadingLevel(el);
+        if (level > 0) {
+          if (collapsedLevel > 0 && level > collapsedLevel) {
+            el.classList.add('folded-hidden');
+          } else {
+            el.classList.remove('folded-hidden');
+            collapsedLevel = el.classList.contains('collapsed') ? level : 0;
+          }
+        } else {
+          if (collapsedLevel > 0) {
+            el.classList.add('folded-hidden');
+          } else {
+            el.classList.remove('folded-hidden');
+          }
+        }
+      });
+    }
+
+    // 見出しの左端（▼/▶アイコン付近）クリックで折りたたみ切替
+    editor.addEventListener('click', (e) => {
+      const heading = e.target.closest('h1, h2, h3');
+      if (heading && editor.contains(heading)) {
+        const rect = heading.getBoundingClientRect();
+        if (e.clientX - rect.left <= 32) {
+          e.preventDefault();
+          heading.classList.toggle('collapsed');
+          applyFoldingState();
+          updateOutline();
+        }
+      }
+    });
+
+    expandAllBtn.addEventListener('click', () => {
+      editor.querySelectorAll('h1, h2, h3').forEach(h => h.classList.remove('collapsed'));
+      applyFoldingState();
+      updateOutline();
+      showToast('すべての見出しを展開しました');
+    });
+
+    collapseAllBtn.addEventListener('click', () => {
+      editor.querySelectorAll('h1, h2, h3').forEach(h => h.classList.add('collapsed'));
+      applyFoldingState();
+      updateOutline();
+      showToast('すべての見出しを折りたたみました');
+    });
+
+    function updateOutline() {
+      const headings = editor.querySelectorAll('h1, h2, h3');
+      outlineList.innerHTML = '';
+
+      if (headings.length === 0) {
+        outlineList.innerHTML = '<p class="text-slate-400 p-2">見出し（H1〜H3）を設定するとここに目次が自動作成されます。</p>';
+        return;
+      }
+
+      headings.forEach((h, index) => {
+        const level = getHeadingLevel(h);
+        const isCollapsed = h.classList.contains('collapsed');
+        const text = h.textContent.trim() || '(無題の見出し)';
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'w-full text-left py-1.5 px-2 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center gap-1.5 truncate text-slate-700';
+
+        if (level === 1) item.classList.add('font-bold');
+        if (level === 2) item.classList.add('pl-5');
+        if (level === 3) item.classList.add('pl-9', 'text-slate-500');
+
+        const badge = document.createElement('span');
+        badge.className = 'text-[10px] text-slate-400 shrink-0';
+        badge.textContent = isCollapsed ? '▶' : '•';
+
+        const label = document.createElement('span');
+        label.className = 'truncate';
+        label.textContent = text;
+
+        item.appendChild(badge);
+        item.appendChild(label);
+
+        item.addEventListener('click', () => {
+          // 折りたたまれている親見出しがあれば展開する
+          if (h.classList.contains('folded-hidden')) {
+            editor.querySelectorAll('h1, h2, h3').forEach(el => el.classList.remove('collapsed'));
+            applyFoldingState();
+            updateOutline();
+          }
+          h.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          closeMobileSidebar();
+        });
+
+        outlineList.appendChild(item);
+      });
+    }
+
+    // モバイル目次ドロワー制御
+    function openMobileSidebar() {
+      outlineSidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      outlineSidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', openMobileSidebar);
+    closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // ==========================================
+    // 5. Markdown互換チェック＆非対応書式の強調表示
+    // ==========================================
+    function checkMarkdownCompatibility() {
+      // 既存のマーカーをリセット
+      editor.querySelectorAll('.md-unsupported').forEach(el => {
+        el.classList.remove('md-unsupported');
+      });
+
+      let count = 0;
+      const allElements = editor.querySelectorAll('*');
+      allElements.forEach(el => {
+        let unsupported = false;
+        const tag = el.tagName.toUpperCase();
+
+        // 下線タグ
+        if (tag === 'U') unsupported = true;
+
+        // 文字色・背景色・配置などのインラインスタイル
+        if (el.style) {
+          if (el.style.color || el.style.backgroundColor || el.style.textAlign || el.style.fontSize) {
+            unsupported = true;
+          }
+          if (el.style.textDecoration && el.style.textDecoration.includes('underline')) {
+            unsupported = true;
+          }
+        }
+
+        // align属性やfontタグのcolor属性
+        if (el.getAttribute('align') || (tag === 'FONT' && el.getAttribute('color'))) {
+          unsupported = true;
+        }
+
+        if (unsupported) {
+          el.classList.add('md-unsupported');
+          count++;
+        }
+      });
+
+      if (count > 0) {
+        mdUnsupportedCount.textContent = count;
+        mdWarningBar.classList.remove('hidden');
+      } else {
+        mdWarningBar.classList.add('hidden');
+      }
+    }
+
+    toggleMdHighlightBtn.addEventListener('click', () => {
+      isMdHighlightOn = !isMdHighlightOn;
+      if (isMdHighlightOn) {
+        editorScrollArea.classList.add('md-warn-active');
+        toggleMdHighlightBtn.textContent = '該当箇所を強調表示: ON';
+      } else {
+        editorScrollArea.classList.remove('md-warn-active');
+        toggleMdHighlightBtn.textContent = '該当箇所を強調表示: OFF';
+      }
+    });
+
+    // ==========================================
+    // 6. 音声入力（Web Speech API）
+    // ==========================================
+    let recognition = null;
+    let isRecording = false;
+
+    function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('お使いのブラウザは音声入力に対応していません');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ja-JP';
+      recognition.interimResults = false;
+      recognition.continuous = true;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceInputBtn.classList.add('bg-rose-600', 'text-white', 'recording-pulse');
+        voiceInputBtn.classList.remove('bg-rose-50', 'text-rose-700');
+        voiceBtnLabel.textContent = '録音中...';
+        showToast('音声入力を開始しました（話しかけてください）');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        if (transcript) {
+          editor.focus();
+          document.execCommand('insertText', false, transcript);
+          onEditorChange();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        showToast('音声認識エラー: ' + event.error);
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        voiceInputBtn.classList.remove('bg-rose-600', 'text-white', 'recording-pulse');
+        voiceInputBtn.classList.add('bg-rose-50', 'text-rose-700');
+        voiceBtnLabel.textContent = '音声入力';
+      };
+
+      recognition.start();
+    }
+
+    voiceInputBtn.addEventListener('click', toggleVoiceInput);
+
+    // ==========================================
+    // 7. ブラウザ自動保存（localStorage）＆新規作成
+    // ==========================================
+    const STORAGE_KEY_TITLE = 'my_wordpad_title_v1';
+    const STORAGE_KEY_BODY = 'my_wordpad_body_v1';
+
+    function saveToAutoSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TITLE, docTitleInput.value);
+        localStorage.setItem(STORAGE_KEY_BODY, editor.innerHTML);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        saveStatusText.textContent = `ブラウザ自動保存済 (${hh}:${mm}:${ss})`;
+      } catch (e) {
+        console.warn('自動保存スキップ:', e);
+      }
+    }
+
+    function loadFromAutoSave() {
+      try {
+        const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
+        const savedBody = localStorage.getItem(STORAGE_KEY_BODY);
+        if (savedTitle !== null) docTitleInput.value = savedTitle;
+        if (savedBody !== null && savedBody.trim() !== '') {
+          editor.innerHTML = savedBody;
+          saveStatusText.textContent = '前回の作業内容を復元しました';
+        }
+      } catch (e) {
+        console.warn('自動復元スキップ:', e);
+      }
+    }
+
+    newDocBtn.addEventListener('click', () => {
+      confirmBar.classList.remove('hidden');
+    });
+    confirmNewNo.addEventListener('click', () => {
+      confirmBar.classList.add('hidden');
+    });
+    confirmNewYes.addEventListener('click', () => {
+      docTitleInput.value = '無題のドキュメント';
+      editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
+      activeFileContext = { source: 'local', fileId: null, fileName: null, localHandle: null };
+      updateStorageTargetUI();
+      confirmBar.classList.add('hidden');
+      onEditorChange();
+      showToast('新しい文書を作成しました');
+    });
+
+    // 保存先バッジ＆上書きボタンのUI更新
+    function updateStorageTargetUI() {
+      if (activeFileContext.source === 'gdrive' && activeFileContext.fileId) {
+        storageTargetBadge.textContent = 'Googleドライブ';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 border border-indigo-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `Googleドライブに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.fileName || '接続中のファイル';
+      } else if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
+        storageTargetBadge.textContent = 'OneDrive';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 border border-sky-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `OneDriveに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.fileName || '接続中のファイル';
+      } else if (activeFileContext.localHandle) {
+        storageTargetBadge.textContent = 'ローカル直結';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.remove('hidden');
+        quickOverwriteTitle.textContent = `ローカルファイルに上書き保存`;
+        quickOverwriteSub.textContent = activeFileContext.localHandle.name;
+      } else {
+        storageTargetBadge.textContent = 'ローカル';
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
+        quickOverwriteBtn.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // 8. ファイルの保存（HTML / DOCX / PDF / MD / TXT / ローカル直結）＆読み込み
+    // ==========================================
+    saveMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      saveDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      saveDropdown.classList.add('hidden');
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // クリーンなHTML複製を取得（編集用クラスを除去）
+    function getCleanEditorClone() {
+      const clone = editor.cloneNode(true);
+      clone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
+      clone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
+      clone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+      return clone;
+    }
+
+    function buildFullHtmlDocument() {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const cleanBody = getCleanEditorClone().innerHTML;
+      return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  body { font-family: 'BIZ UDGothic', monospace; line-height: 1.8; max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; }
+  h1 { border-bottom: 2px solid #cbd5e1; padding-bottom: 0.3rem; }
+  h2 { border-left: 4px solid #3b82f6; padding-left: 0.6rem; }
+</style>
+</head>
+<body>
+${cleanBody}
+</body>
+</html>`;
+    }
+
+    // (1) HTML形式でダウンロード保存
+    saveHtmlBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const blob = new Blob([buildFullHtmlDocument()], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.html');
+      showToast('HTML形式でダウンロードしました');
+    });
+
+    // (1-B) ローカルフォルダへ直接保存（File System Access API / 非対応環境はダウンロードへフォールバック）
+    async function saveToLocalDirect(useExistingHandle = false) {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const htmlContent = buildFullHtmlDocument();
+
+      if (window.showSaveFilePicker) {
+        try {
+          let handle = useExistingHandle ? activeFileContext.localHandle : null;
+          if (!handle) {
+            handle = await window.showSaveFilePicker({
+              suggestedName: sanitizeFilename(title) + '.html',
+              types: [{ description: 'HTML文書', accept: { 'text/html': ['.html'] } }]
+            });
+          }
+          const writable = await handle.createWritable();
+          await writable.write(htmlContent);
+          await writable.close();
+          activeFileContext = { source: 'local', fileId: null, fileName: handle.name, localHandle: handle };
+          updateStorageTargetUI();
+          showToast(`ローカルファイル「${handle.name}」に保存しました`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('File System Access API フォールバック:', err);
+        }
+      }
+      // Android等非対応ブラウザは通常ダウンロードを実行
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.html');
+      showToast('HTML形式で保存しました');
+    }
+
+    saveLocalDirectBtn.addEventListener('click', () => saveToLocalDirect(false));
+
+    // 上書き保存ボタンの実行分岐
+    quickOverwriteBtn.addEventListener('click', async () => {
+      if (activeFileContext.source === 'gdrive' && activeFileContext.fileId) {
+        await uploadToGoogleDrive(true);
+      } else if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
+        await uploadToOneDrive(true);
+      } else if (activeFileContext.localHandle) {
+        await saveToLocalDirect(true);
+      }
+    });
+
+    // (2) Word形式 (.docx) で保存
+    saveDocxBtn.addEventListener('click', async () => {
+      if (!window.docx) {
+        showToast('Word変換ライブラリの読み込み中です。少し待ってから再度お試しください');
+        return;
+      }
+      try {
+        const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
+        const title = docTitleInput.value.trim() || '無題のドキュメント';
+        const cleanNode = getCleanEditorClone();
+        const paragraphs = [];
+
+        function extractTextRuns(node, styles = {}) {
+          const runs = [];
+          node.childNodes.forEach(child => {
+            if (child.nodeType === Node.TEXT_NODE) {
+              if (child.textContent) {
+                runs.push(new TextRun({
+                  text: child.textContent,
+                  bold: !!styles.bold,
+                  italics: !!styles.italics,
+                  underline: styles.underline ? {} : undefined,
+                  strike: !!styles.strike,
+                  color: styles.color || undefined,
+                  font: 'BIZ UDGothic'
+                }));
+              }
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const tag = child.tagName.toUpperCase();
+              const nextStyles = { ...styles };
+              if (tag === 'B' || tag === 'STRONG') nextStyles.bold = true;
+              if (tag === 'I' || tag === 'EM') nextStyles.italics = true;
+              if (tag === 'U') nextStyles.underline = true;
+              if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') nextStyles.strike = true;
+              if (child.style && child.style.color) {
+                const rgb = child.style.color.match(/\d+/g);
+                if (rgb && rgb.length >= 3) {
+                  nextStyles.color = rgb.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
+                }
+              }
+              runs.push(...extractTextRuns(child, nextStyles));
+            }
+          });
+          return runs;
+        }
+
+        function getAlignment(el) {
+          const align = (el.style && el.style.textAlign) || el.getAttribute('align') || '';
+          if (align === 'center') return AlignmentType.CENTER;
+          if (align === 'right') return AlignmentType.RIGHT;
+          return AlignmentType.LEFT;
+        }
+
+        Array.from(cleanNode.children).forEach(el => {
+          const tag = el.tagName.toUpperCase();
+          if (tag === 'H1') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+          } else if (tag === 'H2') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
+          } else if (tag === 'H3') {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+          } else if (tag === 'UL' || tag === 'OL') {
+            el.querySelectorAll('li').forEach(li => {
+              paragraphs.push(new Paragraph({
+                children: extractTextRuns(li),
+                bullet: tag === 'UL' ? { level: 0 } : undefined,
+                numbering: tag === 'OL' ? { reference: 'default-numbering', level: 0 } : undefined
+              }));
+            });
+          } else {
+            paragraphs.push(new Paragraph({ children: extractTextRuns(el), alignment: getAlignment(el) }));
+          }
+        });
+
+        const doc = new Document({
+          numbering: {
+            config: [{
+              reference: 'default-numbering',
+              levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: AlignmentType.START }]
+            }]
+          },
+          sections: [{ children: paragraphs.length > 0 ? paragraphs : [new Paragraph('')] }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        downloadBlob(blob, sanitizeFilename(title) + '.docx');
+        showToast('Word形式 (.docx) で保存しました');
+      } catch (err) {
+        console.error(err);
+        showToast('Wordファイルの生成に失敗しました');
+      }
+    });
+
+    // (3) PDF形式 (.pdf) で保存
+    savePdfBtn.addEventListener('click', () => {
+      if (!window.html2pdf) {
+        showToast('PDFライブラリの読み込み中です。少し待ってから再度お試しください');
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const wrapper = document.createElement('div');
+      wrapper.style.padding = '20px';
+      wrapper.style.fontFamily = "'BIZ UDGothic', monospace";
+      wrapper.style.color = '#1e293b';
+      wrapper.style.lineHeight = '1.8';
+
+      const titleEl = document.createElement('h1');
+      titleEl.textContent = title;
+      titleEl.style.fontSize = '20px';
+      titleEl.style.borderBottom = '2px solid #1e293b';
+      titleEl.style.paddingBottom = '6px';
+      titleEl.style.marginBottom = '16px';
+      wrapper.appendChild(titleEl);
+
+      const contentClone = getCleanEditorClone();
+      wrapper.appendChild(contentClone);
+
+      showToast('PDFを生成しています...');
+      html2pdf().set({
+        margin: 12,
+        filename: sanitizeFilename(title) + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(wrapper).save().then(() => {
+        showToast('PDF形式で保存しました');
+      });
+    });
+
+    // (4) Markdown形式 (.md) で保存
+    function htmlToMarkdown(container) {
+      function inlineToMd(node) {
+        let out = '';
+        node.childNodes.forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            out += child.textContent;
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            const tag = child.tagName.toUpperCase();
+            const inner = inlineToMd(child);
+            if (tag === 'B' || tag === 'STRONG') out += `**${inner}**`;
+            else if (tag === 'I' || tag === 'EM') out += `*${inner}*`;
+            else if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') out += `~~${inner}~~`;
+            else if (tag === 'BR') out += '\n';
+            else out += inner;
+          }
+        });
+        return out;
+      }
+
+      const lines = [];
+      Array.from(container.children).forEach(el => {
+        const tag = el.tagName.toUpperCase();
+        if (tag === 'H1') lines.push(`# ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'H2') lines.push(`## ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'H3') lines.push(`### ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'UL') {
+          el.querySelectorAll('li').forEach(li => lines.push(`- ${inlineToMd(li).trim()}`));
+          lines.push('');
+        } else if (tag === 'OL') {
+          el.querySelectorAll('li').forEach((li, idx) => lines.push(`${idx + 1}. ${inlineToMd(li).trim()}`));
+          lines.push('');
+        } else {
+          const txt = inlineToMd(el).trim();
+          if (txt) lines.push(`${txt}\n`);
+        }
+      });
+      return lines.join('\n').trim() + '\n';
+    }
+
+    saveMdBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const mdText = htmlToMarkdown(getCleanEditorClone());
+      const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.md');
+      showToast('Markdown形式 (.md) で保存しました');
+    });
+
+    // (5) テキスト形式 (.txt) で保存
+    saveTxtBtn.addEventListener('click', () => {
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const txt = getCleanEditorClone().innerText;
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      downloadBlob(blob, sanitizeFilename(title) + '.txt');
+      showToast('テキスト形式 (.txt) で保存しました');
+    });
+
+    // (6) アプリ本体（index.html）のソースコードを直接ダウンロード
+    async function downloadAppSourceFile() {
+      try {
+        // 1. head内の不要な動的タグを除外してクリーンなheadを構築
+        const headClone = document.head.cloneNode(true);
+        headClone.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
+        headClone.querySelectorAll('style').forEach(el => {
+          if (el.textContent && el.textContent.includes('--tw-border-spacing-x')) {
+            el.remove();
+          }
+        });
+        headClone.querySelectorAll('script[data-bard-client-injected], script[src*="bard-frontend"], script[src*="firebase"]').forEach(el => el.remove());
+
+        // 2. bodyのHTML構造のみを複製（scriptタグは一旦すべて除去する）
+        const bodyClone = document.body.cloneNode(true);
+        bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
+
+        // モーダルやドロップダウンを閉じた状態にする
+        ['save-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop'].forEach(id => {
+          const el = bodyClone.querySelector('#' + id);
+          if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+        });
+
+        const titleInputClone = bodyClone.querySelector('#doc-title');
+        if (titleInputClone) titleInputClone.setAttribute('value', '無題のドキュメント');
+        const statusClone = bodyClone.querySelector('#save-status-text');
+        if (statusClone) statusClone.textContent = 'ブラウザ自動保存: 待機中';
+        const badgeClone = bodyClone.querySelector('#storage-target-badge');
+        if (badgeClone) {
+          badgeClone.textContent = 'ローカル';
+          badgeClone.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
+        }
+
+        const outlineClone = bodyClone.querySelector('#outline-list');
+        if (outlineClone) outlineClone.innerHTML = '';
+
+        bodyClone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
+        bodyClone.querySelectorAll('.collapsed').forEach(el => el.classList.remove('collapsed'));
+        bodyClone.querySelectorAll('.md-unsupported').forEach(el => el.classList.remove('md-unsupported'));
+
+        // 3. メインのJavaScriptコード本体をtextContentから直接取得して末尾に配置する
+        const mainScriptEl = document.getElementById('main-app-script');
+        const scriptCode = mainScriptEl ? mainScriptEl.textContent : '';
+
+        const fullSource = `<!DOCTYPE html>\n<html lang="ja">\n<head>\n${headClone.innerHTML}\n</head>\n<body class="${document.body.className}">\n${bodyClone.innerHTML}\n<script id="main-app-script">\n${scriptCode}\n<\/script>\n</body>\n</html>`;
+
+        const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
+        downloadBlob(blob, 'index.html');
+        showToast('アプリ本体 (index.html) をダウンロードしました！');
+      } catch (err) {
+        console.error(err);
+        showToast('ダウンロード中にエラーが発生しました');
+      }
+    }
+
+    downloadAppSourceMenuBtn.addEventListener('click', downloadAppSourceFile);
+    downloadAppSourceModalBtn.addEventListener('click', downloadAppSourceFile);
+
+    // MarkdownテキストをHTMLに変換する関数
+    function markdownToHtml(mdText) {
+      const lines = mdText.split(/\r?\n/);
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      function parseInline(str) {
+        let s = str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        s = s.replace(/\*(.+?)\*/g, '<i>$1</i>');
+        s = s.replace(/~~(.+?)~~/g, '<s>$1</s>');
+        return s;
+      }
+
+      function closeLists() {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      }
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('### ')) {
+          closeLists();
+          html += `<h3>${parseInline(trimmed.slice(4))}</h3>`;
+        } else if (trimmed.startsWith('## ')) {
+          closeLists();
+          html += `<h2>${parseInline(trimmed.slice(3))}</h2>`;
+        } else if (trimmed.startsWith('# ')) {
+          closeLists();
+          html += `<h1>${parseInline(trimmed.slice(2))}</h1>`;
+        } else if (/^[-*+]\s+/.test(trimmed)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${parseInline(trimmed.replace(/^[-*+]\s+/, ''))}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${parseInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
+        } else if (trimmed === '') {
+          closeLists();
+        } else {
+          closeLists();
+          html += `<p>${parseInline(trimmed)}</p>`;
+        }
+      });
+      closeLists();
+      return html || '<p></p>';
+    }
+
+    // ファイル読み込み処理（.html / .md / .docx / .txt）
+    async function processLoadedFile(file, fileHandle = null) {
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      try {
+        if (ext === 'docx') {
+          if (!window.mammoth) {
+            showToast('Word読込ライブラリの準備中です');
+            return;
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer });
+          docTitleInput.value = baseName;
+          editor.innerHTML = result.value || '<p></p>';
+        } else {
+          const text = await file.text();
+          docTitleInput.value = baseName;
+          if (ext === 'html' || ext === 'htm') {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+          } else if (ext === 'md' || ext === 'markdown') {
+            editor.innerHTML = markdownToHtml(text);
+          } else {
+            const escaped = text.split(/\r?\n/).map(l => `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') || '<br>'}</p>`).join('');
+            editor.innerHTML = escaped;
+          }
+        }
+        activeFileContext = {
+          source: 'local',
+          fileId: null,
+          fileName: file.name,
+          localHandle: (fileHandle && (ext === 'html' || ext === 'htm')) ? fileHandle : null
+        };
+        updateStorageTargetUI();
+        onEditorChange();
+        showToast(`「${file.name}」を読み込みました`);
+      } catch (err) {
+        console.error(err);
+        showToast('ファイルの読み込みに失敗しました');
+      }
+    }
+
+    openDocBtn.addEventListener('click', async () => {
+      // PCブラウザ（File System Access API対応）なら直接上書き可能なハンドル付きで開く
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{
+              description: '対応文書ファイル',
+              accept: {
+                'text/html': ['.html', '.htm'],
+                'text/markdown': ['.md', '.markdown'],
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+                'text/plain': ['.txt']
+              }
+            }]
+          });
+          const file = await handle.getFile();
+          await processLoadedFile(file, handle);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await processLoadedFile(file, null);
+      fileInput.value = '';
+    });
+
+    // エディタへのドラッグ＆ドロップでローカルファイルを開く
+    editorScrollArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      paperSheet.classList.add('ring-2', 'ring-blue-500');
+    });
+    editorScrollArea.addEventListener('dragleave', () => {
+      paperSheet.classList.remove('ring-2', 'ring-blue-500');
+    });
+    editorScrollArea.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      paperSheet.classList.remove('ring-2', 'ring-blue-500');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await processLoadedFile(e.dataTransfer.files[0], null);
+      }
+    });
+
+    // ==========================================
+    // 8.5 クラウド連携（Googleドライブ / OneDrive）
+    // ==========================================
+    const STORAGE_KEY_G_CLIENT = 'my_wordpad_google_client_id';
+    const STORAGE_KEY_M_CLIENT = 'my_wordpad_ms_client_id';
+
+    let googleAccessToken = null;
+    let msalInstance = null;
+    let msAccessToken = null;
+
+    // モーダル開閉＆タブ切替
+    cloudHubBtn.addEventListener('click', () => {
+      inputGoogleClientId.value = localStorage.getItem(STORAGE_KEY_G_CLIENT) || '';
+      inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || '';
+      cloudModal.classList.remove('hidden');
+    });
+    closeCloudBtn.addEventListener('click', () => cloudModal.classList.add('hidden'));
+    cloudModal.addEventListener('click', (e) => {
+      if (e.target === cloudModal) cloudModal.classList.add('hidden');
+    });
+
+    function switchCloudTab(target) {
+      [tabGdrive, tabOnedrive, tabCloudSettings].forEach(t => {
+        t.classList.remove('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        t.classList.add('text-slate-600', 'font-medium');
+      });
+      [panelGdrive, panelOnedrive, panelCloudSettings].forEach(p => p.classList.add('hidden'));
+
+      if (target === 'gdrive') {
+        tabGdrive.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelGdrive.classList.remove('hidden');
+      } else if (target === 'onedrive') {
+        tabOnedrive.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelOnedrive.classList.remove('hidden');
+      } else {
+        tabCloudSettings.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'border-t', 'border-x', 'border-slate-200', '-mb-px');
+        panelCloudSettings.classList.remove('hidden');
+      }
+    }
+
+    tabGdrive.addEventListener('click', () => switchCloudTab('gdrive'));
+    tabOnedrive.addEventListener('click', () => switchCloudTab('onedrive'));
+    tabCloudSettings.addEventListener('click', () => switchCloudTab('settings'));
+
+    saveCloudKeysBtn.addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEY_G_CLIENT, inputGoogleClientId.value.trim());
+      localStorage.setItem(STORAGE_KEY_M_CLIENT, inputMsClientId.value.trim());
+      msalInstance = null; // 再初期化させる
+      showToast('クラウドAPI設定を保存しました');
+      switchCloudTab('gdrive');
+    });
+
+    // --- Googleドライブ連携処理 ---
+    function loginGoogleDrive(callbackAfterLogin = null) {
+      const clientId = localStorage.getItem(STORAGE_KEY_G_CLIENT);
+      if (!clientId) {
+        showToast('先に「⚙ APIキー設定」でGoogleクライアントIDを入力してください');
+        cloudModal.classList.remove('hidden');
+        switchCloudTab('settings');
+        return;
+      }
+      if (!window.google || !window.google.accounts) {
+        showToast('Google認証ライブラリの読み込み中です');
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            googleAccessToken = tokenResponse.access_token;
+            gdriveStatus.textContent = '接続済み';
+            gdriveStatus.className = 'text-emerald-600 font-bold';
+            gdriveRefreshBtn.classList.remove('hidden');
+            showToast('Googleドライブに接続しました');
+            await fetchGoogleDriveFiles();
+            if (callbackAfterLogin) await callbackAfterLogin();
+          }
+        }
+      });
+      tokenClient.requestAccessToken();
+    }
+
+    async function fetchGoogleDriveFiles() {
+      if (!googleAccessToken) return;
+      gdriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">ファイル一覧を取得中...</p>';
+      try {
+        const q = encodeURIComponent("trashed = false and (mimeType = 'text/html' or mimeType = 'text/markdown' or mimeType = 'text/plain')");
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,modifiedTime)&orderBy=modifiedTime desc&pageSize=30`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const data = await res.json();
+        const files = data.files || [];
+        if (files.length === 0) {
+          gdriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">表示できる文書ファイル（.html / .md / .txt）が見つかりませんでした。</p>';
+          return;
+        }
+        gdriveFileList.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center justify-between transition-colors';
+          row.innerHTML = `
+            <div class="truncate pr-3">
+              <div class="font-bold text-slate-800 truncate">${f.name}</div>
+              <div class="text-[10px] text-slate-400">更新: ${new Date(f.modifiedTime).toLocaleString('ja-JP')}</div>
+            </div>
+            <span class="text-indigo-600 font-bold shrink-0">開く →</span>
+          `;
+          row.addEventListener('click', () => openFromGoogleDrive(f));
+          gdriveFileList.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+        gdriveFileList.innerHTML = '<p class="p-6 text-center text-rose-500">ファイル一覧の取得に失敗しました。</p>';
+      }
+    }
+
+    async function openFromGoogleDrive(fileMeta) {
+      if (!googleAccessToken) return;
+      try {
+        showToast(`Googleドライブから「${fileMeta.name}」を読込中...`);
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileMeta.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const text = await res.text();
+        const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
+        const ext = fileMeta.name.split('.').pop().toLowerCase();
+
+        docTitleInput.value = baseName;
+        if (ext === 'html' || ext === 'htm') {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+        } else if (ext === 'md' || ext === 'markdown') {
+          editor.innerHTML = markdownToHtml(text);
+        } else {
+          editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+        }
+
+        activeFileContext = { source: 'gdrive', fileId: fileMeta.id, fileName: fileMeta.name, localHandle: null };
+        updateStorageTargetUI();
+        onEditorChange();
+        cloudModal.classList.add('hidden');
+        showToast(`Googleドライブから「${fileMeta.name}」を開きました`);
+      } catch (err) {
+        console.error(err);
+        showToast('Googleドライブからの読み込みに失敗しました');
+      }
+    }
+
+    async function uploadToGoogleDrive(isOverwrite = false) {
+      if (!googleAccessToken) {
+        loginGoogleDrive(() => uploadToGoogleDrive(isOverwrite));
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const fileName = isOverwrite && activeFileContext.fileName ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
+      const htmlContent = buildFullHtmlDocument();
+
+      try {
+        showToast('Googleドライブに保存中...');
+        const metadata = { name: fileName, mimeType: 'text/html' };
+        const boundary = '-------314159265358979323846';
+        const delimiter = `\r\n--${boundary}\r\n`;
+        const closeDelim = `\r\n--${boundary}--`;
+
+        const body =
+          delimiter + 'Content-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) +
+          delimiter + 'Content-Type: text/html; charset=UTF-8\r\n\r\n' + htmlContent +
+          closeDelim;
+
+        const url = (isOverwrite && activeFileContext.fileId)
+          ? `https://www.googleapis.com/upload/drive/v3/files/${activeFileContext.fileId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const method = (isOverwrite && activeFileContext.fileId) ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            'Content-Type': `multipart/related; boundary="${boundary}"`
+          },
+          body
+        });
+        const savedFile = await res.json();
+        if (savedFile.id) {
+          activeFileContext = { source: 'gdrive', fileId: savedFile.id, fileName: savedFile.name || fileName, localHandle: null };
+          updateStorageTargetUI();
+          showToast(`Googleドライブに「${fileName}」を保存しました`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Googleドライブへの保存に失敗しました');
+      }
+    }
+
+    gdriveLoginBtn.addEventListener('click', () => loginGoogleDrive());
+    gdriveRefreshBtn.addEventListener('click', fetchGoogleDriveFiles);
+    saveGdriveBtn.addEventListener('click', () => uploadToGoogleDrive(false));
+
+    // --- OneDrive連携処理 ---
+    async function loginOneDrive(callbackAfterLogin = null) {
+      const clientId = localStorage.getItem(STORAGE_KEY_M_CLIENT);
+      if (!clientId) {
+        showToast('先に「⚙ APIキー設定」でMicrosoftクライアントIDを入力してください');
+        cloudModal.classList.remove('hidden');
+        switchCloudTab('settings');
+        return;
+      }
+      if (!window.msal) {
+        showToast('Microsoft認証ライブラリの読み込み中です');
+        return;
+      }
+
+      try {
+        if (!msalInstance) {
+          msalInstance = new msal.PublicClientApplication({
+            auth: {
+              clientId: clientId,
+              authority: 'https://login.microsoftonline.com/common',
+              redirectUri: window.location.origin + window.location.pathname
+            }
+          });
+        }
+        const loginRes = await msalInstance.loginPopup({
+          scopes: ['Files.ReadWrite', 'User.Read']
+        });
+        msAccessToken = loginRes.accessToken;
+        onedriveStatus.textContent = `接続済み (${loginRes.account.username})`;
+        onedriveStatus.className = 'text-emerald-600 font-bold';
+        onedriveRefreshBtn.classList.remove('hidden');
+        showToast('OneDriveに接続しました');
+        await fetchOneDriveFiles();
+        if (callbackAfterLogin) await callbackAfterLogin();
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveログインがキャンセルされたか失敗しました');
+      }
+    }
+
+    async function fetchOneDriveFiles() {
+      if (!msAccessToken) return;
+      onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">OneDriveのファイルを取得中...</p>';
+      try {
+        const res = await fetch('https://graph.microsoft.com/v1.0/me/drive/root/children?$top=40&$orderby=lastModifiedDateTime desc', {
+          headers: { Authorization: `Bearer ${msAccessToken}` }
+        });
+        const data = await res.json();
+        const files = (data.value || []).filter(item => item.file && /\.(html|htm|md|markdown|txt)$/i.test(item.name));
+
+        if (files.length === 0) {
+          onedriveFileList.innerHTML = '<p class="p-6 text-center text-slate-400">ルートフォルダに表示できる文書（.html / .md / .txt）がありません。</p>';
+          return;
+        }
+        onedriveFileList.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-center justify-between transition-colors';
+          row.innerHTML = `
+            <div class="truncate pr-3">
+              <div class="font-bold text-slate-800 truncate">${f.name}</div>
+              <div class="text-[10px] text-slate-400">更新: ${new Date(f.lastModifiedDateTime).toLocaleString('ja-JP')}</div>
+            </div>
+            <span class="text-sky-600 font-bold shrink-0">開く →</span>
+          `;
+          row.addEventListener('click', () => openFromOneDrive(f));
+          onedriveFileList.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+        onedriveFileList.innerHTML = '<p class="p-6 text-center text-rose-500">OneDriveのファイル一覧取得に失敗しました。</p>';
+      }
+    }
+
+    async function openFromOneDrive(fileMeta) {
+      if (!msAccessToken) return;
+      try {
+        showToast(`OneDriveから「${fileMeta.name}」を読込中...`);
+        const res = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileMeta.id}/content`, {
+          headers: { Authorization: `Bearer ${msAccessToken}` }
+        });
+        const text = await res.text();
+        const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
+        const ext = fileMeta.name.split('.').pop().toLowerCase();
+
+        docTitleInput.value = baseName;
+        if (ext === 'html' || ext === 'htm') {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          editor.innerHTML = doc.body ? doc.body.innerHTML : text;
+        } else if (ext === 'md' || ext === 'markdown') {
+          editor.innerHTML = markdownToHtml(text);
+        } else {
+          editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
+        }
+
+        activeFileContext = { source: 'onedrive', fileId: fileMeta.id, fileName: fileMeta.name, localHandle: null };
+        updateStorageTargetUI();
+        onEditorChange();
+        cloudModal.classList.add('hidden');
+        showToast(`OneDriveから「${fileMeta.name}」を開きました`);
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveからの読み込みに失敗しました');
+      }
+    }
+
+    async function uploadToOneDrive(isOverwrite = false) {
+      if (!msAccessToken) {
+        await loginOneDrive(() => uploadToOneDrive(isOverwrite));
+        return;
+      }
+      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const fileName = (isOverwrite && activeFileContext.fileName) ? activeFileContext.fileName : sanitizeFilename(title) + '.html';
+      const htmlContent = buildFullHtmlDocument();
+
+      try {
+        showToast('OneDriveに保存中...');
+        const url = (isOverwrite && activeFileContext.fileId)
+          ? `https://graph.microsoft.com/v1.0/me/drive/items/${activeFileContext.fileId}/content`
+          : `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${msAccessToken}`,
+            'Content-Type': 'text/html; charset=UTF-8'
+          },
+          body: htmlContent
+        });
+        const savedFile = await res.json();
+        if (savedFile && savedFile.id) {
+          activeFileContext = { source: 'onedrive', fileId: savedFile.id, fileName: savedFile.name || fileName, localHandle: null };
+          updateStorageTargetUI();
+          showToast(`OneDriveに「${fileName}」を保存しました`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('OneDriveへの保存に失敗しました');
+      }
+    }
+
+    onedriveLoginBtn.addEventListener('click', () => loginOneDrive());
+    onedriveRefreshBtn.addEventListener('click', fetchOneDriveFiles);
+    saveOnedriveBtn.addEventListener('click', () => uploadToOneDrive(false));
+
+    // ==========================================
+    // 9. プレビューウィンドウ＆プリンタ印刷
+    // ==========================================
+    function openPreviewModal() {
+      previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
+      previewBody.innerHTML = getCleanEditorClone().innerHTML;
+      previewModal.classList.remove('hidden');
+    }
+
+    previewBtn.addEventListener('click', openPreviewModal);
+    closePreviewBtn.addEventListener('click', () => previewModal.classList.add('hidden'));
+    previewModal.addEventListener('click', (e) => {
+      if (e.target === previewModal) previewModal.classList.add('hidden');
+    });
+
+    printDirectBtn.addEventListener('click', () => {
+      window.print();
+    });
+    modalPrintBtn.addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+      setTimeout(() => window.print(), 150);
+    });
+
+    // ==========================================
+    // 10. ショートカットキー一覧＆キーボード操作
+    // ==========================================
+    shortcutHelpBtn.addEventListener('click', () => shortcutModal.classList.remove('hidden'));
+    closeShortcutBtn.addEventListener('click', () => shortcutModal.classList.add('hidden'));
+    shortcutModal.addEventListener('click', (e) => {
+      if (e.target === shortcutModal) shortcutModal.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      // Ctrl + Alt + 1 / 2 / 3 / 0（見出し・段落切替）
+      if (e.ctrlKey && e.altKey) {
+        if (e.key === '1') { e.preventDefault(); document.execCommand('formatBlock', false, '<H1>'); onEditorChange(); }
+        if (e.key === '2') { e.preventDefault(); document.execCommand('formatBlock', false, '<H2>'); onEditorChange(); }
+        if (e.key === '3') { e.preventDefault(); document.execCommand('formatBlock', false, '<H3>'); onEditorChange(); }
+        if (e.key === '0') { e.preventDefault(); document.execCommand('formatBlock', false, '<P>'); onEditorChange(); }
+      }
+      // Ctrl + Shift 系のショートカット
+      if (e.ctrlKey && e.shiftKey) {
+        if (e.key.toUpperCase() === 'P') { e.preventDefault(); openPreviewModal(); }
+        if (e.key.toUpperCase() === 'S') { e.preventDefault(); toggleVoiceInput(); }
+        if (e.key === '7' || e.key === '&') { e.preventDefault(); document.execCommand('insertOrderedList'); onEditorChange(); }
+        if (e.key === '8' || e.key === '*') { e.preventDefault(); document.execCommand('insertUnorderedList'); onEditorChange(); }
+      }
+      // Ctrl 単体ショートカット
+      if (e.ctrlKey && !e.shiftKey && !e.altKey) {
+        if (e.key === '\\') { e.preventDefault(); document.execCommand('removeFormat'); onEditorChange(); }
+        if (e.key.toLowerCase() === 's') { e.preventDefault(); saveDropdown.classList.toggle('hidden'); }
+        if (e.key.toLowerCase() === 'o') { e.preventDefault(); fileInput.click(); }
+        if (e.key.toLowerCase() === 'n') { e.preventDefault(); confirmBar.classList.remove('hidden'); }
+        if (e.key.toLowerCase() === 'p') { e.preventDefault(); window.print(); }
+      }
+    });
+
+    // ==========================================
+    // 10.5 PWA（単一ファイル完結型マニフェスト＆インストール制御）
+    // ==========================================
+    function setupSingleFilePWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="monospace" font-weight="bold" font-size="280">W</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: 'My WordPad - 自分専用ワープロ',
+        short_name: 'My WordPad',
+        description: 'シンプルで構造化できる自分専用ワープロソフト',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#2563eb',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      linkEl.href = manifestUrl;
+      document.head.appendChild(linkEl);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      pwaDirectBox.classList.remove('hidden');
+    });
+
+    triggerNativeInstallBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('アプリのインストールを開始しました！');
+        pwaModal.classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    });
+
+    pwaInstallBtn.addEventListener('click', () => pwaModal.classList.remove('hidden'));
+    closePwaBtn.addEventListener('click', () => pwaModal.classList.add('hidden'));
+    pwaModal.addEventListener('click', (e) => {
+      if (e.target === pwaModal) pwaModal.classList.add('hidden');
+    });
+
+    // ==========================================
+    // 11. 文字数カウントとカーソル位置の状態同期
+    // ==========================================
+    function updateStatus() {
+      const text = editor.innerText.replace(/\n/g, '');
+      charCountEl.textContent = `文字数: ${text.length}`;
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        let node = sel.anchorNode;
+        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+        const block = node ? node.closest('h1, h2, h3, p, div, li') : null;
+        if (block && editor.contains(block)) {
+          const tag = block.tagName.toUpperCase();
+          if (tag === 'H1') { blockFormatSelect.value = 'H1'; cursorFormatInfo.textContent = '現在の段落: 大見出し (H1)'; }
+          else if (tag === 'H2') { blockFormatSelect.value = 'H2'; cursorFormatInfo.textContent = '現在の段落: 中見出し (H2)'; }
+          else if (tag === 'H3') { blockFormatSelect.value = 'H3'; cursorFormatInfo.textContent = '現在の段落: 小見出し (H3)'; }
+          else { blockFormatSelect.value = 'P'; cursorFormatInfo.textContent = '現在の段落: 標準テキスト'; }
+        }
+      }
+    }
+
+    function onEditorChange() {
+      applyFoldingState();
+      updateOutline();
+      updateStatus();
+      checkMarkdownCompatibility();
+      saveToAutoSave();
+    }
+
+    editor.addEventListener('input', onEditorChange);
+    editor.addEventListener('keyup', updateStatus);
+    editor.addEventListener('mouseup', updateStatus);
+    docTitleInput.addEventListener('input', saveToAutoSave);
+
+    // 初期化実行（DOMContentLoaded済みでも確実に動くように即時チェック）
+    function initApp() {
+      setupSingleFilePWA();
+      loadFromAutoSave();
+      applyFoldingState();
+      updateOutline();
+      updateStatus();
+      checkMarkdownCompatibility();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  
+</script>
 </body>
 </html>
