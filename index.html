@@ -208,52 +208,39 @@
       </button>
 
       <!-- アプリアイコン -->
-      <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm" title="SejiPad-0.9">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-200 via-indigo-200 to-purple-200 text-indigo-800 border border-indigo-300/70 flex items-center justify-center font-bold text-base shrink-0 shadow-xs" title="SejiPad-0.9">
         S
       </div>
 
       <!-- 文書タイトル入力 -->
-      <div class="flex flex-col min-w-0 flex-1">
+      <div class="flex flex-col min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-1.5 min-w-0">
-          <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent hover:bg-slate-100 focus:bg-white focus:ring-2 focus:ring-blue-500 rounded px-1.5 py-0.5 min-w-0 flex-1 truncate outline-none transition-colors" placeholder="文書タイトルを入力...">
-          <!-- 現在の保存先バッジ -->
+          <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-slate-800 text-sm sm:text-base bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none px-1 py-0.5 truncate w-full" placeholder="文書タイトルを入力...">
           <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル</span>
         </div>
-        <span id="save-status-text" class="text-[11px] text-slate-400 px-1.5 truncate">ブラウザ自動保存: 待機中</span>
+        <span id="save-status-text" class="text-[10px] text-slate-400 px-1 truncate">ブラウザ自動保存: 待機中</span>
       </div>
     </div>
 
-    <!-- 下段（右側）：アクションボタン群（スマホでは横並びバーとして独立） -->
-    <div class="flex items-center justify-between md:justify-end gap-1 sm:gap-1.5 text-xs shrink-0 pt-1.5 md:pt-0 border-t border-slate-100 md:border-t-0 overflow-x-auto md:overflow-visible">
-      <!-- OneDrive連携ボタン -->
-      <button id="cloud-hub-btn" type="button" class="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 px-2.5 py-1.5 rounded-lg font-bold transition-colors border border-sky-200 shrink-0" title="OneDrive 連携">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-        <span class="hidden sm:inline">OneDrive</span>
-      </button>
-
+    <!-- 下段（右側）：アクションボタン群（役割ごとに淡いパステル調で統一） -->
+    <div class="flex items-center justify-between md:justify-end gap-1.5 text-xs shrink-0 pt-1.5 md:pt-0 border-t border-slate-100 md:border-t-0 overflow-x-auto md:overflow-visible">
       <!-- 新規作成 -->
-      <button id="new-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="新規作成 (Ctrl+N)">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+      <button id="new-doc-btn" type="button" class="flex items-center gap-1 bg-teal-50/80 hover:bg-teal-100/80 text-teal-800 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-teal-200/70 shrink-0" title="新規作成 (Ctrl+N)">
+        <svg class="w-3.5 h-3.5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
         <span class="hidden sm:inline">新規</span>
-      </button>
-
-      <!-- 閉じる（変更せず閉じる） -->
-      <button id="close-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="保存せずに文書を閉じる">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        <span class="hidden sm:inline">閉じる</span>
       </button>
 
       <!-- ファイルを開く（ローカル / OneDrive 選択ドロップダウン） -->
       <div class="relative shrink-0">
-        <button id="open-doc-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80" title="ファイルを開く (Ctrl+O)">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path></svg>
+        <button id="open-doc-btn" type="button" class="flex items-center gap-1 bg-amber-50/80 hover:bg-amber-100/80 text-amber-800 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-amber-200/70" title="ファイルを開く (Ctrl+O)">
+          <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"></path></svg>
           <span class="hidden sm:inline">開く</span>
           <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
         </button>
 
         <div id="open-dropdown" class="hidden fixed md:absolute right-3 md:right-0 mt-1.5 w-[calc(100vw-1.5rem)] max-w-xs md:w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
           <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">読み込み元を選択</div>
-          <button id="open-local-btn" type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 transition-colors">
+          <button id="open-local-btn" type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-amber-50/70 flex items-center gap-2.5 transition-colors">
             <span class="text-base">💻</span>
             <div class="flex flex-col">
               <span class="font-bold text-slate-800">ローカル端末から開く</span>
@@ -267,91 +254,99 @@
               <span class="text-[11px] text-slate-500">クラウド上のフォルダ・ファイル一覧</span>
             </div>
           </button>
+          <button id="open-cloud-settings-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100 text-slate-500 transition-colors">
+            <span>⚙</span>
+            <span class="text-[11px]">OneDrive / APIキー設定</span>
+          </button>
         </div>
       </div>
       <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
 
-      <!-- 保存ドロップダウン -->
+      <!-- 保存メニュー（ドロップダウン） -->
       <div class="relative shrink-0">
-        <button id="save-menu-btn" type="button" class="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-medium shadow-sm transition-colors" title="ファイルを保存 (Ctrl+S)">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+        <button id="save-menu-btn" type="button" class="flex items-center gap-1 bg-blue-100/90 hover:bg-blue-200/90 text-blue-900 px-3 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-blue-300/80" title="保存形式・保存先を選択 (Ctrl+S)">
+          <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
           <span>保存</span>
-          <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          <svg class="w-3 h-3 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
         </button>
 
-        <!-- 保存メニュー（スマホでも画面からはみ出さない幅・位置に調整） -->
-        <div id="save-dropdown" class="hidden fixed md:absolute right-3 md:right-0 mt-1.5 w-[calc(100vw-1.5rem)] max-w-xs md:w-72 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs max-h-[75vh] overflow-y-auto">
-          <button id="quick-overwrite-btn" type="button" class="hidden w-full text-left px-3.5 py-2 bg-emerald-50/70 hover:bg-emerald-100 flex flex-col gap-0.5 border-b border-emerald-200 transition-colors">
+        <!-- ドロップダウンメニュー -->
+        <div id="save-dropdown" class="hidden fixed md:absolute right-3 md:right-0 mt-1.5 w-[calc(100vw-1.5rem)] max-w-xs md:w-72 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs max-h-[80vh] overflow-y-auto">
+          <!-- 上書き保存（OneDriveまたはローカル直結時のみ表示） -->
+          <button id="quick-overwrite-btn" type="button" class="hidden w-full text-left px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 border-b border-emerald-200 flex flex-col">
             <span id="quick-overwrite-title" class="font-bold text-emerald-800">現在のファイルに上書き保存</span>
-            <span id="quick-overwrite-sub" class="text-[11px] text-emerald-600">接続中の保存先へ直接反映します</span>
+            <span id="quick-overwrite-sub" class="text-[11px] text-emerald-600 truncate">元の形式のまま直接上書きします</span>
           </button>
 
-          <!-- クラウド直接保存 -->
-          <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">OneDriveへ保存</div>
-          <button id="save-onedrive-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 flex items-center justify-between transition-colors">
-            <div class="flex flex-col">
-              <span class="font-bold text-sky-700">OneDriveに保存 (.html)</span>
-              <span class="text-[11px] text-slate-500">OneDriveルートへ直接保存</span>
+          <div class="px-3 py-1 text-[10px] font-bold text-sky-600 uppercase tracking-wider bg-sky-50/60">OneDrive へ保存</div>
+          <button id="save-onedrive-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sky-700">OneDriveに保存 (.html)</div>
+              <div class="text-[11px] text-slate-400">現在のフォルダへ直接保存</div>
             </div>
             <span class="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded font-bold">OneDrive</span>
           </button>
 
-          <!-- ローカル端末へ保存 -->
-          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-200">ローカル端末に保存</div>
-          <button id="save-local-direct-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 transition-colors">
+          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-100">ローカル端末に保存</div>
+          <button id="save-local-direct-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col">
             <span class="font-bold text-blue-700">場所を指定して保存 / 上書き (.html)</span>
-            <span class="text-[11px] text-slate-500">PCフォルダへ直接保存（対応ブラウザ）</span>
+            <span class="text-[11px] text-slate-400">PCフォルダへ直接保存（対応ブラウザ）</span>
           </button>
-          <button id="save-html-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+          <button id="save-html-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col border-t border-slate-100">
             <span class="font-bold text-slate-800">HTMLダウンロード (.html)</span>
-            <span class="text-[11px] text-slate-500">装飾・見出しを完全保持</span>
+            <span class="text-[11px] text-slate-400">装飾・見出しを完全保持</span>
           </button>
-          <button id="save-docx-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
-            <span class="font-bold text-slate-800">Word形式で保存 (.docx)</span>
-            <span class="text-[11px] text-slate-500">Microsoft Word互換ファイル</span>
+          <button id="save-docx-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col border-t border-slate-100">
+            <span class="font-bold text-indigo-700">Word形式で保存 (.docx)</span>
+            <span class="text-[11px] text-slate-400">Microsoft Word互換ファイル</span>
           </button>
-          <button id="save-pdf-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+          <button id="save-pdf-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col border-t border-slate-100">
             <span class="font-bold text-rose-700">PDF形式で保存 (.pdf)</span>
-            <span class="text-[11px] text-slate-500">配布・閲覧用の固定レイアウト</span>
+            <span class="text-[11px] text-slate-400">配布・閲覧用の固定レイアウト</span>
           </button>
-          <button id="save-md-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+          <button id="save-md-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col border-t border-slate-100">
             <span class="font-bold text-slate-800">Markdown形式で保存 (.md)</span>
-            <span class="text-[11px] text-slate-500">プレーンな構造化テキスト形式</span>
+            <span class="text-[11px] text-slate-400">プレーンな構造化テキスト形式</span>
           </button>
-          <button id="save-txt-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex flex-col gap-0.5 border-t border-slate-100 transition-colors">
+          <button id="save-txt-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex flex-col border-t border-slate-100">
             <span class="font-bold text-slate-800">テキスト形式で保存 (.txt)</span>
-            <span class="text-[11px] text-slate-500">装飾なしの純粋な文字データ</span>
+            <span class="text-[11px] text-slate-400">装飾なしの純粋な文字データ</span>
           </button>
 
-          <!-- アプリ本体のソースコード出力 -->
-          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-200">アプリ設置・バックアップ</div>
-          <button id="download-app-source-menu-btn" type="button" class="w-full text-left px-3.5 py-2 bg-emerald-50/60 hover:bg-emerald-100 flex flex-col gap-0.5 transition-colors">
-            <span class="font-bold text-emerald-800">【GitHub設置用】アプリ本体を保存 (index.html)</span>
-            <span class="text-[11px] text-emerald-700">ボタン・機能一式を含むプログラム全体を出力</span>
+          <div class="px-3 py-1 mt-1 text-[10px] font-bold text-emerald-600 uppercase tracking-wider border-t border-slate-100 bg-emerald-50/50">アプリ設置・バックアップ</div>
+          <button id="download-app-source-menu-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 flex flex-col">
+            <span class="font-bold text-emerald-700">【GitHub設置用】アプリ本体を保存 (index.html)</span>
+            <span class="text-[11px] text-emerald-600">ボタン・機能一式を含むプログラム全体を出力</span>
           </button>
         </div>
       </div>
 
+      <!-- 閉じる（変更せず閉じる） -->
+      <button id="close-doc-btn" type="button" class="flex items-center gap-1 bg-rose-50/80 hover:bg-rose-100/80 text-rose-800 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-rose-200/70 shrink-0" title="保存せずに文書を閉じる">
+        <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <span class="hidden sm:inline">閉じる</span>
+      </button>
+
       <!-- プレビューボタン -->
-      <button id="preview-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="仕上がりプレビュー (Ctrl+Shift+P)">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+      <button id="preview-btn" type="button" class="flex items-center gap-1 bg-indigo-50/80 hover:bg-indigo-100/80 text-indigo-800 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-indigo-200/70 shrink-0" title="仕上がりプレビュー (Ctrl+Shift+P)">
+        <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
         <span class="hidden lg:inline">プレビュー</span>
       </button>
 
       <!-- プリンタ印刷ボタン -->
-      <button id="print-direct-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-slate-200/80 shrink-0" title="プリンタで印刷 (Ctrl+P)">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+      <button id="print-direct-btn" type="button" class="flex items-center gap-1 bg-cyan-50/80 hover:bg-cyan-100/80 text-cyan-800 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-cyan-200/70 shrink-0" title="プリンタで印刷 (Ctrl+P)">
+        <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
         <span class="hidden lg:inline">印刷</span>
       </button>
 
       <!-- アプリ化（PWAインストール）ボタン -->
-      <button id="pwa-install-btn" type="button" class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-lg font-medium transition-colors border border-emerald-200 shrink-0" title="Windows / Android にアプリとしてインストール">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+      <button id="pwa-install-btn" type="button" class="flex items-center gap-1 bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 px-2.5 py-1.5 rounded-xl font-bold transition-all shadow-2xs active:scale-95 border border-emerald-300/70 shrink-0" title="Windows / Android にアプリとしてインストール">
+        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
         <span class="hidden sm:inline">アプリ化</span>
       </button>
 
       <!-- ショートカット一覧ヘルプボタン -->
-      <button id="shortcut-help-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold border border-slate-200/80 shrink-0" title="ショートカットキー一覧">
+      <button id="shortcut-help-btn" type="button" class="w-7 h-7 flex items-center justify-center rounded-xl bg-violet-50/80 hover:bg-violet-100/80 text-violet-800 font-bold border border-violet-200/70 shadow-2xs transition-all active:scale-95 shrink-0" title="ショートカットキー一覧">
         ？
       </button>
     </div>
@@ -378,67 +373,84 @@
   </div>
 
   <!-- 書式設定ツールバー -->
-  <div id="toolbar" class="bg-slate-50 border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 text-xs">
+  <div id="toolbar" class="bg-gradient-to-r from-slate-50 via-blue-50/30 to-purple-50/30 border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 text-xs">
     <!-- 見出し・段落スタイル選択 -->
-    <select id="block-format" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-700 font-medium focus:outline-none focus:border-blue-500 cursor-pointer" title="段落スタイル">
+    <select id="block-format" class="bg-white border border-blue-200 rounded-xl px-2.5 py-1 text-blue-900 font-bold shadow-sm focus:outline-none focus:border-blue-500 cursor-pointer" title="段落スタイル">
       <option value="P">標準テキスト</option>
       <option value="H1">大見出し (H1)</option>
       <option value="H2">中見出し (H2)</option>
       <option value="H3">小見出し (H3)</option>
     </select>
 
-    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
-    <!-- 太字・斜体・下線・取り消し線 -->
-    <button type="button" data-cmd="bold" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 font-bold text-slate-700" title="太字 (Ctrl+B)">B</button>
-    <button type="button" data-cmd="italic" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 italic text-slate-700" title="斜体 (Ctrl+I)">I</button>
-    <button type="button" data-cmd="underline" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 underline text-slate-700" title="下線 (Ctrl+U)">U</button>
-    <button type="button" data-cmd="strikeThrough" class="fmt-btn px-2.5 py-1 rounded hover:bg-slate-200 line-through text-slate-700" title="取り消し線">S</button>
+    <!-- 文字色・蛍光マーカー（代表的な色パレット＋カスタムRGB選択） -->
+    <div class="relative shrink-0">
+      <div class="flex items-center rounded-lg bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+        <button id="fore-color-apply-btn" type="button" class="flex items-center gap-1 px-2 py-1 hover:bg-rose-50/70 text-slate-700 transition-colors" title="選択中の文字色を適用">
+          <span id="fore-color-indicator" class="font-bold border-b-2 leading-none" style="color: #dc2626; border-color: #dc2626;">A</span>
+        </button>
+        <button id="fore-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 text-slate-500 border-l border-slate-100 transition-colors" title="文字色のパレットを開く">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+      </div>
+    </div>
 
-    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+    <div class="relative shrink-0">
+      <div class="flex items-center rounded-lg bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+        <button id="hilite-color-apply-btn" type="button" class="flex items-center gap-1 px-2 py-1 hover:bg-amber-50/70 text-slate-700 transition-colors" title="選択中の背景マーカーを適用">
+          <span id="hilite-color-indicator" class="px-1.5 rounded text-[11px] font-bold text-slate-800" style="background-color: #fef08a;">黄</span>
+        </button>
+        <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 text-slate-500 border-l border-slate-100 transition-colors" title="背景マーカーのパレットを開く">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 文字色・蛍光マーカー -->
-    <label class="flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 cursor-pointer text-slate-700" title="文字色">
-      <span class="font-bold border-b-2 border-red-500 leading-none">A</span>
+    <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200/80 shadow-2xs cursor-pointer text-slate-700 transition-all" title="文字色">
+      <span class="font-bold border-b-2 border-red-500 leading-none text-red-600">A</span>
       <input id="fore-color-picker" type="color" value="#ef4444" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
     </label>
-    <label class="flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 cursor-pointer text-slate-700" title="背景マーカー">
-      <span class="bg-yellow-200 px-1 rounded text-[11px] font-bold">黄</span>
+    <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200/80 shadow-2xs cursor-pointer text-slate-700 transition-all" title="背景マーカー">
+      <span class="bg-amber-200 text-amber-900 px-1.5 rounded text-[11px] font-bold">黄</span>
       <input id="hilite-color-picker" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
     </label>
 
-    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 箇条書き・番号付きリスト -->
-    <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="箇条書きリスト (Ctrl+Shift+8)">・リスト</button>
-    <button type="button" data-cmd="insertOrderedList" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="番号付きリスト (Ctrl+Shift+7)">1.リスト</button>
+    <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95" title="箇条書きリスト (Ctrl+Shift+8)">・リスト</button>
+    <button type="button" data-cmd="insertOrderedList" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 hover:text-teal-700 border border-slate-200/80 shadow-2xs text-slate-700 font-medium transition-all active:scale-95" title="番号付きリスト (Ctrl+Shift+7)">1.リスト</button>
 
-    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 文字配置（左寄せ・中央寄せ・右寄せ） -->
-    <button type="button" data-cmd="justifyLeft" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="左寄せ">左寄</button>
-    <button type="button" data-cmd="justifyCenter" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="中央寄せ">中央</button>
-    <button type="button" data-cmd="justifyRight" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-700" title="右寄せ">右寄</button>
+    <button type="button" data-cmd="justifyLeft" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="左寄せ">左寄</button>
+    <button type="button" data-cmd="justifyCenter" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="中央寄せ">中央</button>
+    <button type="button" data-cmd="justifyRight" class="fmt-btn px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 shadow-2xs text-slate-700 transition-all active:scale-95" title="右寄せ">右寄</button>
 
-    <div class="h-5 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+    <div class="h-5 w-px bg-slate-300/70 mx-0.5 shrink-0"></div>
 
     <!-- 書式クリア -->
-    <button type="button" data-cmd="removeFormat" class="fmt-btn px-2 py-1 rounded hover:bg-slate-200 text-slate-600" title="書式をクリア (Ctrl+\)">書式解除</button>
+    <button type="button" data-cmd="removeFormat" class="fmt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 hover:text-orange-700 border border-slate-200/80 shadow-2xs text-slate-600 transition-all active:scale-95" title="書式をクリア (Ctrl+\)">書式解除</button>
 
     <!-- 右寄せユーティリティ（全展開・全折畳・音声入力） -->
     <div class="ml-auto flex items-center gap-1.5 shrink-0">
-      <button id="expand-all-btn" type="button" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-slate-600" title="すべての見出しを展開">全展開</button>
-      <button id="collapse-all-btn" type="button" class="px-2 py-1 rounded bg-white hover:bg-slate-200 border border-slate-300 text-slate-600" title="すべての見出しを折りたたみ">全折畳</button>
+      <button id="expand-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95" title="すべての見出しを展開">全展開</button>
+      <button id="collapse-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 text-sky-800 font-medium transition-all active:scale-95" title="すべての見出しを折りたたみ">全折畳</button>
 
       <!-- 音声入力ボタン -->
-      <button id="voice-input-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium transition-colors" title="マイクから音声入力 (Ctrl+Shift+S)">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+      <button id="voice-input-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-100/80 hover:bg-rose-200/80 text-rose-900 font-bold border border-rose-200/80 shadow-2xs transition-all active:scale-95" title="マイクから音声入力 (Ctrl+Shift+S)">
+        <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
         <span id="voice-btn-label">音声入力</span>
       </button>
 
       <!-- AIリアルタイム音声会話ボタン -->
-      <button id="ai-live-voice-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold transition-colors" title="AIとリアルタイム音声会話で執筆相談">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+      <button id="ai-live-voice-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-100/80 hover:bg-purple-200/80 text-purple-900 font-bold border border-purple-200/80 shadow-2xs transition-all active:scale-95" title="AIとリアルタイム音声会話で執筆相談">
+        <svg class="w-3.5 h-3.5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
         <span id="ai-live-btn-label">AI音声会話</span>
       </button>
     </div>
@@ -592,6 +604,38 @@
   <!-- 画面下部通知トースト -->
   <div id="toast" class="fixed bottom-8 right-5 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
 
+  <!-- 文字色パレットポップアップ -->
+  <div id="fore-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-60 text-xs space-y-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-bold text-slate-700">文字色を選択</span>
+      <button id="fore-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded">標準色 (黒)</button>
+    </div>
+    <div id="fore-color-swatches" class="grid grid-cols-6 gap-1.5"><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ダークグレー（標準）" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="グレー" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="レッド" style="background-color: rgb(220, 38, 38);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="オレンジ" style="background-color: rgb(234, 88, 12);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="アンバー" style="background-color: rgb(217, 119, 6);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="グリーン" style="background-color: rgb(22, 163, 74);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ティール" style="background-color: rgb(13, 148, 136);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ブルー" style="background-color: rgb(37, 99, 235);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="インディゴ" style="background-color: rgb(79, 70, 229);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パープル" style="background-color: rgb(124, 58, 237);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ピンク" style="background-color: rgb(219, 39, 119);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ブラウン" style="background-color: rgb(133, 77, 14);"></button></div>
+    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+      <span class="text-[11px] text-slate-500">カスタム色 (RGB):</span>
+      <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg">
+        <input id="fore-color-picker" type="color" value="#dc2626" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+        <span class="text-[11px] font-medium text-slate-700">詳細選択</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 背景マーカーパレットポップアップ -->
+  <div id="hilite-color-popover" class="hidden fixed bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 w-60 text-xs space-y-2.5">
+    <div class="flex items-center justify-between">
+      <span class="font-bold text-slate-700">背景マーカーを選択</span>
+      <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded">マーカーなし</button>
+    </div>
+    <div id="hilite-color-swatches" class="grid grid-cols-6 gap-1.5"><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルイエロー" style="background-color: rgb(254, 240, 138);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルオレンジ" style="background-color: rgb(254, 215, 170);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルピンク" style="background-color: rgb(254, 205, 211);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルパープル" style="background-color: rgb(233, 213, 255);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルブルー" style="background-color: rgb(191, 219, 254);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルミント" style="background-color: rgb(167, 243, 208);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="パステルグリーン" style="background-color: rgb(187, 247, 208);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="スカイブルー" style="background-color: rgb(186, 230, 253);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="クリーム" style="background-color: rgb(253, 230, 138);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ラベンダー" style="background-color: rgb(245, 208, 254);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ライトグレー" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs" title="ホワイト" style="background-color: rgb(255, 255, 255);"></button></div>
+    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+      <span class="text-[11px] text-slate-500">カスタム色 (RGB):</span>
+      <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg">
+        <input id="hilite-color-picker" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+        <span class="text-[11px] font-medium text-slate-700">詳細選択</span>
+      </label>
+    </div>
+  </div>
+
   <!-- AIリアルタイム音声会話フローティングパネル -->
   <div id="ai-live-panel" class="fixed bottom-10 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 bg-white rounded-2xl shadow-2xl border border-purple-200 z-50 hidden flex flex-col overflow-hidden">
     <div class="px-4 py-3 bg-purple-600 text-white flex items-center justify-between">
@@ -737,6 +781,18 @@
     const blockFormatSelect = document.getElementById('block-format');
     const foreColorPicker = document.getElementById('fore-color-picker');
     const hiliteColorPicker = document.getElementById('hilite-color-picker');
+    const foreColorApplyBtn = document.getElementById('fore-color-apply-btn');
+    const foreColorMenuBtn = document.getElementById('fore-color-menu-btn');
+    const foreColorIndicator = document.getElementById('fore-color-indicator');
+    const foreColorPopover = document.getElementById('fore-color-popover');
+    const foreColorSwatches = document.getElementById('fore-color-swatches');
+    const foreColorResetBtn = document.getElementById('fore-color-reset-btn');
+    const hiliteColorApplyBtn = document.getElementById('hilite-color-apply-btn');
+    const hiliteColorMenuBtn = document.getElementById('hilite-color-menu-btn');
+    const hiliteColorIndicator = document.getElementById('hilite-color-indicator');
+    const hiliteColorPopover = document.getElementById('hilite-color-popover');
+    const hiliteColorSwatches = document.getElementById('hilite-color-swatches');
+    const hiliteColorResetBtn = document.getElementById('hilite-color-reset-btn');
     const charCountEl = document.getElementById('char-count');
     const cursorFormatInfo = document.getElementById('cursor-format-info');
     const toastEl = document.getElementById('toast');
@@ -776,9 +832,9 @@
     const storageTargetBadge = document.getElementById('storage-target-badge');
 
     // クラウド連携モーダル関連
-    const cloudHubBtn = document.getElementById('cloud-hub-btn');
     const cloudModal = document.getElementById('cloud-modal');
     const closeCloudBtn = document.getElementById('close-cloud-btn');
+    const openCloudSettingsBtn = document.getElementById('open-cloud-settings-btn');
     const tabOnedrive = document.getElementById('tab-onedrive');
     const tabCloudSettings = document.getElementById('tab-cloud-settings');
     const panelOnedrive = document.getElementById('panel-onedrive');
@@ -873,17 +929,128 @@
       onEditorChange();
     });
 
-    foreColorPicker.addEventListener('input', (e) => {
-      document.execCommand('foreColor', false, e.target.value);
+    // 代表的なカラーパレット定義（文字色用・マーカー用）
+    const FORE_COLOR_PRESETS = [
+      { hex: '#1e293b', name: 'ダークグレー（標準）' },
+      { hex: '#64748b', name: 'グレー' },
+      { hex: '#dc2626', name: 'レッド' },
+      { hex: '#ea580c', name: 'オレンジ' },
+      { hex: '#d97706', name: 'アンバー' },
+      { hex: '#16a34a', name: 'グリーン' },
+      { hex: '#0d9488', name: 'ティール' },
+      { hex: '#2563eb', name: 'ブルー' },
+      { hex: '#4f46e5', name: 'インディゴ' },
+      { hex: '#7c3aed', name: 'パープル' },
+      { hex: '#db2777', name: 'ピンク' },
+      { hex: '#854d0e', name: 'ブラウン' }
+    ];
+
+    const HILITE_COLOR_PRESETS = [
+      { hex: '#fef08a', name: 'パステルイエロー' },
+      { hex: '#fed7aa', name: 'パステルオレンジ' },
+      { hex: '#fecdd3', name: 'パステルピンク' },
+      { hex: '#e9d5ff', name: 'パステルパープル' },
+      { hex: '#bfdbfe', name: 'パステルブルー' },
+      { hex: '#a7f3d0', name: 'パステルミント' },
+      { hex: '#bbf7d0', name: 'パステルグリーン' },
+      { hex: '#bae6fd', name: 'スカイブルー' },
+      { hex: '#fde68a', name: 'クリーム' },
+      { hex: '#f5d0fe', name: 'ラベンダー' },
+      { hex: '#e2e8f0', name: 'ライトグレー' },
+      { hex: '#ffffff', name: 'ホワイト' }
+    ];
+
+    let currentForeColor = '#dc2626';
+    let currentHiliteColor = '#fef08a';
+
+    function applyForeColor(hex) {
+      currentForeColor = hex;
+      foreColorPicker.value = hex;
+      foreColorIndicator.style.color = hex;
+      foreColorIndicator.style.borderColor = hex;
       editor.focus();
+      document.execCommand('foreColor', false, hex);
       onEditorChange();
+    }
+
+    function applyHiliteColor(hex) {
+      currentHiliteColor = hex;
+      hiliteColorPicker.value = hex;
+      hiliteColorIndicator.style.backgroundColor = hex;
+      editor.focus();
+      document.execCommand('hiliteColor', false, hex);
+      onEditorChange();
+    }
+
+    // パレットスウォッチの生成
+    FORE_COLOR_PRESETS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+      btn.style.backgroundColor = item.hex;
+      btn.title = item.name;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyForeColor(item.hex);
+        foreColorPopover.classList.add('hidden');
+      });
+      foreColorSwatches.appendChild(btn);
     });
 
-    hiliteColorPicker.addEventListener('input', (e) => {
-      document.execCommand('hiliteColor', false, e.target.value);
-      editor.focus();
-      onEditorChange();
+    HILITE_COLOR_PRESETS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-7 h-7 rounded-lg border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+      btn.style.backgroundColor = item.hex;
+      btn.title = item.name;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyHiliteColor(item.hex);
+        hiliteColorPopover.classList.add('hidden');
+      });
+      hiliteColorSwatches.appendChild(btn);
     });
+
+    function openColorPopover(anchorEl, popoverEl, otherPopoverEl) {
+      otherPopoverEl.classList.add('hidden');
+      const isHidden = popoverEl.classList.contains('hidden');
+      if (!isHidden) {
+        popoverEl.classList.add('hidden');
+        return;
+      }
+      const rect = anchorEl.getBoundingClientRect();
+      popoverEl.style.top = `${rect.bottom + 6}px`;
+      popoverEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 250, rect.left))}px`;
+      popoverEl.classList.remove('hidden');
+    }
+
+    foreColorApplyBtn.addEventListener('click', () => applyForeColor(currentForeColor));
+    foreColorMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openColorPopover(foreColorMenuBtn, foreColorPopover, hiliteColorPopover);
+    });
+    foreColorResetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyForeColor('#1e293b');
+      foreColorPopover.classList.add('hidden');
+    });
+    foreColorPopover.addEventListener('click', (e) => e.stopPropagation());
+    foreColorPicker.addEventListener('input', (e) => applyForeColor(e.target.value));
+
+    hiliteColorApplyBtn.addEventListener('click', () => applyHiliteColor(currentHiliteColor));
+    hiliteColorMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openColorPopover(hiliteColorMenuBtn, hiliteColorPopover, foreColorPopover);
+    });
+    hiliteColorResetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      editor.focus();
+      document.execCommand('hiliteColor', false, 'transparent');
+      onEditorChange();
+      hiliteColorPopover.classList.add('hidden');
+    });
+    hiliteColorPopover.addEventListener('click', (e) => e.stopPropagation());
+    hiliteColorPicker.addEventListener('input', (e) => applyHiliteColor(e.target.value));
 
     // ==========================================
     // 4. アウトライン（目次）生成＆見出し折りたたみ機能
@@ -1228,6 +1395,8 @@
     document.addEventListener('click', () => {
       saveDropdown.classList.add('hidden');
       openDropdown.classList.add('hidden');
+      foreColorPopover.classList.add('hidden');
+      hiliteColorPopover.classList.add('hidden');
     });
 
     function downloadBlob(blob, filename) {
@@ -1871,9 +2040,11 @@ ${cleanBody}
     let onedriveFolderStack = [{ id: 'root', name: 'ルート' }]; // フォルダ階層履歴
 
     // モーダル開閉＆タブ切替
-    cloudHubBtn.addEventListener('click', () => {
+    openCloudSettingsBtn.addEventListener('click', () => {
+      openDropdown.classList.add('hidden');
       inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || DEFAULT_MS_CLIENT_ID;
       if (inputGeminiApiKey) inputGeminiApiKey.value = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
+      switchCloudTab('settings');
       cloudModal.classList.remove('hidden');
     });
     closeCloudBtn.addEventListener('click', () => cloudModal.classList.add('hidden'));
