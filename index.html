@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.925</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.926</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -280,7 +280,7 @@
         <button id="open-doc-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition-colors">
           <span>📂</span><span class="hidden sm:inline">開く</span><span class="text-[10px]">▼</span>
         </button>
-        <div id="open-dropdown" class="absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs hidden">
+        <div id="open-dropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs">
           <button id="open-local-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 font-medium">
             <span>💻</span><span>ローカル端末から開く (.html/.md/.docx/.txt)</span>
           </button>
@@ -292,9 +292,7 @@
             <span>🕒 最近開いたファイル（最大20件）</span>
             <button id="clear-recent-files-btn" type="button" class="text-slate-400 hover:text-rose-600 underline">履歴クリア</button>
           </div>
-          <div id="recent-files-list" class="max-h-56 overflow-y-auto divide-y divide-slate-100">
-            <p class="px-3.5 py-3 text-[11px] text-slate-400 text-center">履歴はまだありません</p>
-          </div>
+          <div id="recent-files-list" class="max-h-56 overflow-y-auto divide-y divide-slate-100"><p class="px-3.5 py-3 text-[11px] text-slate-400 text-center">履歴はまだありません</p></div>
           <div class="my-1 border-t border-slate-100"></div>
           <button id="open-cloud-settings-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-600 flex items-center gap-2">
             <span>⚙</span><span>OneDrive / Gemini APIキー設定</span>
@@ -546,7 +544,7 @@
       <span id="cursor-format-info">現在の段落: 標準テキスト</span>
       <span id="page-count-info" class="text-slate-400">ページ: 1 / 1</span>
     </div>
-    <div id="char-count">文字数: 12</div>
+    <div id="char-count">文字数: 5</div>
   </footer>
 
   <!-- トースト通知 -->
@@ -558,7 +556,7 @@
   <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
 
   <!-- 保存形式・保存先指定モーダル -->
-  <div id="save-options-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden">
+  <div id="save-options-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <span class="font-bold text-sm text-slate-800">📥 文書の保存設定（保存形式・保存先）</span>
@@ -790,7 +788,7 @@
         <input id="header-date-input" type="date" class="flex-1 px-2 py-1 rounded border border-slate-300 text-slate-800 focus:outline-none focus:border-sky-500">
         <button id="header-today-btn" type="button" class="px-2 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold shrink-0">今日</button>
       </div>
-      <div id="header-date-preview" class="text-[11px] text-sky-700 font-bold pt-0.5">表示プレビュー: </div>
+      <div id="header-date-preview" class="text-[11px] text-sky-700 font-bold pt-0.5">表示プレビュー: 2026/12/11(金)</div>
     </div>
     <div class="space-y-1 pt-1 border-t border-slate-100">
       <label class="block text-[11px] text-slate-500">表紙（1ページ目）の表示</label>
@@ -1046,7 +1044,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.925';
+    const APP_VERSION = 'v0.926';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1062,6 +1060,403 @@
       ext: 'html',
       localHandle: null
     };
+
+    function updateStorageTargetUI() {
+      if (!storageTargetBadge) return;
+      if (activeFileContext.source === 'onedrive' && activeFileContext.fileName) {
+        storageTargetBadge.textContent = `OneDrive (${activeFileContext.fileName}) ${APP_VERSION}`;
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 shrink-0 font-bold max-w-[200px] truncate';
+        if (quickOverwriteBtn) quickOverwriteBtn.classList.remove('hidden');
+      } else if (activeFileContext.localHandle && activeFileContext.fileName) {
+        storageTargetBadge.textContent = `ローカル (${activeFileContext.fileName}) ${APP_VERSION}`;
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 shrink-0 font-bold max-w-[200px] truncate';
+        if (quickOverwriteBtn) quickOverwriteBtn.classList.remove('hidden');
+      } else {
+        storageTargetBadge.textContent = `ローカル ${APP_VERSION}`;
+        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
+        if (quickOverwriteBtn) quickOverwriteBtn.classList.add('hidden');
+      }
+    }
+
+    // 自動ヘッダー・自動フッター状態管理
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatJapaneseHeaderDate(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return isoStr;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}/${m}/${d}(${days[dt.getDay()]})`;
+    }
+
+    const headerConfig = {
+      enabled: true,
+      dateIso: getTodayIsoDate(),
+      includeCover: true
+    };
+    const footerConfig = {
+      enabled: true,
+      includeCover: true
+    };
+
+    function formatPageLabel(rawPageNum, rawTotalPages) {
+      if (!footerConfig.enabled) return '';
+      if (footerConfig.includeCover) {
+        return `- ${rawPageNum} / ${rawTotalPages} -`;
+      } else {
+        if (rawPageNum === 1) return '';
+        const adjTotal = Math.max(1, rawTotalPages - 1);
+        return `- ${rawPageNum - 1} / ${adjTotal} -`;
+      }
+    }
+
+    function computeDocumentPages() {
+      const sheetHeight = paperSheet ? paperSheet.offsetHeight : 900;
+      const pageUnitPx = 960;
+      const rawPages = Math.max(1, Math.ceil(sheetHeight / pageUnitPx));
+      return { rawPages, pageUnitPx };
+    }
+
+    function renderHeaderAndFooterOverlay() {
+      if (!paperHfOverlay) return;
+      paperHfOverlay.innerHTML = '';
+      const { rawPages, pageUnitPx } = computeDocumentPages();
+      const dateStr = formatJapaneseHeaderDate(headerConfig.dateIso);
+
+      if (pageCountInfo) {
+        if (footerConfig.enabled && !footerConfig.includeCover) {
+          pageCountInfo.textContent = rawPages > 1 ? `ページ: 1〜${rawPages - 1} (表紙除く)` : 'ページ: 表紙のみ';
+        } else {
+          pageCountInfo.textContent = `ページ: 1 / ${rawPages}`;
+        }
+      }
+
+      for (let p = 1; p <= rawPages; p++) {
+        const pageTopPx = (p - 1) * pageUnitPx;
+        if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
+          const hLine = document.createElement('div');
+          hLine.className = 'paper-header-line';
+          hLine.style.top = `${pageTopPx + 14}px`;
+          hLine.textContent = dateStr;
+          paperHfOverlay.appendChild(hLine);
+        }
+        if (footerConfig.enabled) {
+          const label = formatPageLabel(p, rawPages);
+          if (label) {
+            const fLine = document.createElement('div');
+            fLine.className = 'paper-footer-line';
+            const footerTop = p === rawPages
+              ? Math.max(pageTopPx + 40, (paperSheet ? paperSheet.offsetHeight : 900) - 34)
+              : pageTopPx + pageUnitPx - 34;
+            fLine.style.top = `${footerTop}px`;
+            fLine.textContent = label;
+            paperHfOverlay.appendChild(fLine);
+          }
+        }
+      }
+    }
+
+    function updateHeaderFooterUI() {
+      if (headerToggleLabel) {
+        headerToggleLabel.textContent = headerConfig.enabled ? 'ヘッダー: ON' : 'ヘッダー: OFF';
+      }
+      if (headerToggleBtn) {
+        headerToggleBtn.className = headerConfig.enabled
+          ? 'px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold flex items-center gap-1 transition-colors'
+          : 'px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 font-medium flex items-center gap-1 transition-colors';
+      }
+      if (headerDateInput) headerDateInput.value = headerConfig.dateIso;
+      if (headerDatePreview) {
+        headerDatePreview.textContent = `表示プレビュー: ${formatJapaneseHeaderDate(headerConfig.dateIso)}`;
+      }
+      if (headerCoverSelect) {
+        headerCoverSelect.value = headerConfig.includeCover ? 'include' : 'exclude';
+      }
+
+      if (footerToggleLabel) {
+        footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
+      }
+      if (footerToggleBtn) {
+        footerToggleBtn.className = footerConfig.enabled
+          ? 'px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold flex items-center gap-1 transition-colors'
+          : 'px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 font-medium flex items-center gap-1 transition-colors';
+      }
+      if (footerCoverSelect) {
+        footerCoverSelect.value = footerConfig.includeCover ? 'include' : 'exclude';
+      }
+      renderHeaderAndFooterOverlay();
+    }
+
+    if (headerToggleBtn) {
+      headerToggleBtn.addEventListener('click', () => {
+        headerConfig.enabled = !headerConfig.enabled;
+        updateHeaderFooterUI();
+        showToast(headerConfig.enabled ? '自動ヘッダー（日付）をオンにしました' : '自動ヘッダーをオフにしました');
+      });
+    }
+    if (headerMenuBtn) {
+      headerMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = headerMenuBtn.getBoundingClientRect();
+        headerPopover.style.top = (rect.bottom + 4) + 'px';
+        headerPopover.style.left = Math.min(rect.left - 180, window.innerWidth - 270) + 'px';
+        footerPopover.classList.add('hidden');
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        headerPopover.classList.toggle('hidden');
+      });
+    }
+    if (headerDateInput) {
+      headerDateInput.addEventListener('change', () => {
+        headerConfig.dateIso = headerDateInput.value || getTodayIsoDate();
+        updateHeaderFooterUI();
+      });
+    }
+    if (headerTodayBtn) {
+      headerTodayBtn.addEventListener('click', () => {
+        headerConfig.dateIso = getTodayIsoDate();
+        updateHeaderFooterUI();
+      });
+    }
+    if (headerCoverSelect) {
+      headerCoverSelect.addEventListener('change', () => {
+        headerConfig.includeCover = headerCoverSelect.value === 'include';
+        updateHeaderFooterUI();
+      });
+    }
+
+    if (footerToggleBtn) {
+      footerToggleBtn.addEventListener('click', () => {
+        footerConfig.enabled = !footerConfig.enabled;
+        updateHeaderFooterUI();
+        showToast(footerConfig.enabled ? '自動フッター（ページ番号）をオンにしました' : '自動フッターをオフにしました');
+      });
+    }
+    if (footerMenuBtn) {
+      footerMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = footerMenuBtn.getBoundingClientRect();
+        footerPopover.style.top = (rect.bottom + 4) + 'px';
+        footerPopover.style.left = Math.min(rect.left - 180, window.innerWidth - 260) + 'px';
+        headerPopover.classList.add('hidden');
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        footerPopover.classList.toggle('hidden');
+      });
+    }
+    if (footerCoverSelect) {
+      footerCoverSelect.addEventListener('change', () => {
+        footerConfig.includeCover = footerCoverSelect.value === 'include';
+        updateHeaderFooterUI();
+      });
+    }
+
+    // ==========================================
+    // 3. 新規文書リセット・閉じる・自動保存・サイドバー開閉
+    // ==========================================
+    const AUTOSAVE_STORAGE_KEY = 'sejipad_autosave_doc_v1';
+    let autoSaveTimer = null;
+
+    function saveToAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        try {
+          const payload = {
+            title: docTitleInput.value,
+            html: getCleanEditorClone().innerHTML,
+            fontFamily: editor.style.fontFamily || '',
+            savedAt: new Date().toLocaleTimeString('ja-JP')
+          };
+          localStorage.setItem(AUTOSAVE_STORAGE_KEY, JSON.stringify(payload));
+          if (saveStatusText) {
+            saveStatusText.textContent = `ブラウザ自動保存済み (${payload.savedAt})`;
+          }
+        } catch (e) {}
+      }, 600);
+    }
+
+    function clearInitialPlaceholder(isAfterInput = false) {
+      const ph = document.getElementById('initial-placeholder');
+      if (!ph) return;
+      if (isAfterInput) {
+        const text = ph.textContent.replace('ここに本文を入力してください...', '');
+        const p = ph.parentElement;
+        ph.remove();
+        if (p && text) {
+          p.appendChild(document.createTextNode(text));
+        }
+      } else {
+        const p = ph.parentElement;
+        ph.remove();
+        if (p && !p.textContent.trim()) {
+          p.innerHTML = '<br>';
+          const range = document.createRange();
+          range.setStart(p, 0);
+          range.collapse(true);
+          const sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+      }
+    }
+
+    let pendingResetAction = 'new';
+
+    function resetToInitialDocument(actionType = 'new') {
+      docTitleInput.value = '無題のドキュメント';
+      editor.style.fontFamily = '';
+      fontFamilySelect.value = 'KEEP';
+      editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
+      headerConfig.enabled = true;
+      headerConfig.dateIso = getTodayIsoDate();
+      headerConfig.includeCover = true;
+      footerConfig.enabled = true;
+      footerConfig.includeCover = true;
+      updateHeaderFooterUI();
+
+      activeFileContext = {
+        source: 'local',
+        fileId: null,
+        fileName: null,
+        ext: 'html',
+        localHandle: null
+      };
+      updateStorageTargetUI();
+      try { localStorage.removeItem(AUTOSAVE_STORAGE_KEY); } catch (e) {}
+      applyFoldingState();
+      updateOutline();
+      updateStatus();
+      checkMarkdownCompatibility();
+      renderHeaderAndFooterOverlay();
+      if (saveStatusText) {
+        saveStatusText.textContent = actionType === 'close' ? '文書を閉じました（新規待機中）' : '新規ドキュメント（自動保存待機中）';
+      }
+    }
+
+    if (newDocBtn) {
+      newDocBtn.addEventListener('click', () => {
+        pendingResetAction = 'new';
+        const msgSpan = confirmBar.querySelector('span');
+        if (msgSpan) msgSpan.textContent = '現在の編集内容をクリアして新しい文書を作成しますか？（未保存の変更は失われます）';
+        confirmBar.classList.remove('hidden');
+      });
+    }
+
+    if (closeDocBtn) {
+      closeDocBtn.addEventListener('click', () => {
+        pendingResetAction = 'close';
+        const msgSpan = confirmBar.querySelector('span');
+        if (msgSpan) msgSpan.textContent = '現在開いているファイルを閉じて初期画面に戻りますか？（未保存の変更は失われます）';
+        confirmBar.classList.remove('hidden');
+      });
+    }
+
+    if (confirmYesBtn) {
+      confirmYesBtn.addEventListener('click', () => {
+        confirmBar.classList.add('hidden');
+        if (isDictating) stopDictationSession();
+        resetToInitialDocument(pendingResetAction);
+        showToast(pendingResetAction === 'close' ? 'ファイルを閉じました' : '新規ドキュメントを作成しました');
+      });
+    }
+
+    if (confirmNoBtn) {
+      confirmNoBtn.addEventListener('click', () => {
+        confirmBar.classList.add('hidden');
+      });
+    }
+
+    // アウトライン（目次）サイドパネル開閉制御
+    let isSidebarOpen = window.innerWidth >= 768;
+
+    function toggleOutlineSidebar(forceState = null) {
+      isSidebarOpen = forceState !== null ? forceState : !isSidebarOpen;
+      if (isSidebarOpen) {
+        outlineSidebar.classList.remove('-translate-x-full', 'md:hidden');
+        outlineSidebar.classList.add('translate-x-0');
+        if (window.innerWidth < 768) {
+          sidebarBackdrop.classList.remove('hidden');
+        }
+        if (expandSidebarEdgeBtn) expandSidebarEdgeBtn.classList.add('hidden');
+        if (toggleSidebarLabel) toggleSidebarLabel.textContent = '目次';
+        toggleSidebarBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors shrink-0';
+      } else {
+        outlineSidebar.classList.add('-translate-x-full', 'md:hidden');
+        outlineSidebar.classList.remove('translate-x-0');
+        sidebarBackdrop.classList.add('hidden');
+        if (expandSidebarEdgeBtn) expandSidebarEdgeBtn.classList.remove('hidden');
+        if (toggleSidebarLabel) toggleSidebarLabel.textContent = '目次を開く';
+        toggleSidebarBtn.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1 transition-colors shrink-0';
+      }
+      setTimeout(() => {
+        renderHeaderAndFooterOverlay();
+        checkMarkdownCompatibility();
+      }, 220);
+    }
+
+    if (toggleSidebarBtn) toggleSidebarBtn.addEventListener('click', () => toggleOutlineSidebar());
+    if (collapseSidebarInnerBtn) collapseSidebarInnerBtn.addEventListener('click', () => toggleOutlineSidebar(false));
+    if (expandSidebarEdgeBtn) expandSidebarEdgeBtn.addEventListener('click', () => toggleOutlineSidebar(true));
+    if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => toggleOutlineSidebar(false));
+
+    // ==========================================
+    // 4. 書式ツールバー操作
+    // ==========================================
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd');
+        if (!cmd) return;
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand(cmd, false, null);
+        onEditorChange();
+      });
+    });
+
+    if (blockFormatSelect) {
+      blockFormatSelect.addEventListener('change', () => {
+        const val = blockFormatSelect.value;
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand('formatBlock', false, `<${val}>`);
+        onEditorChange();
+      });
+    }
+
+    if (fontFamilySelect) {
+      fontFamilySelect.addEventListener('change', () => {
+        const val = fontFamilySelect.value;
+        if (val === 'KEEP') return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
+          document.execCommand('fontName', false, val);
+        } else {
+          editor.style.fontFamily = val;
+        }
+        onEditorChange();
+      });
+    }
+
+    if (insertHrBtn) {
+      insertHrBtn.addEventListener('click', () => {
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand('insertHorizontalRule', false, null);
+        onEditorChange();
+      });
+    }
 
     // 最近開いたファイル履歴管理（最大20件）
     const RECENT_FILES_KEY = 'sejipad_recent_files_v1';
