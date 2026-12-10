@@ -74,35 +74,46 @@
       padding-left: 1.75rem;
       margin-bottom: 0.75rem;
     }
+    .editor-content hr, .preview-content hr {
+      border: 0;
+      border-top: 2px solid #cbd5e1;
+      margin: 1.25rem 0;
+    }
 
     /* 見出しの折りたたみアイコン（CSS疑似要素で本文データに混入させない） */
-    .editor-content h1::before,
-    .editor-content h2::before,
-    .editor-content h3::before {
-      content: '▼';
-      display: inline-block;
-      font-size: 0.72em;
-      margin-right: 0.45rem;
-      color: #64748b;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-      vertical-align: middle;
-    }
-    .editor-content h1.collapsed::before,
-    .editor-content h2.collapsed::before,
-    .editor-content h3.collapsed::before {
-      content: '▶';
-      color: #2563eb;
-    }
-    .folded-hidden {
-      display: none !important;
-    }
-
-    /* Markdown非対応書式のハイライト警告 */
+    /* Markdown非対応書式のハイライト警告＆理由バッジ */
     body:not(.hide-md-highlights) .md-unsupported {
       background-color: rgba(251, 191, 36, 0.28) !important;
       outline: 1.5px dashed #d97706;
       border-radius: 3px;
+    }
+    #paper-md-reasons-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: inherit;
+      z-index: 20;
+    }
+    body.hide-md-highlights #paper-md-reasons-overlay {
+      display: none !important;
+    }
+    .md-reason-badge {
+      position: absolute;
+      right: 1rem;
+      transform: translateY(-50%);
+      background-color: #fffbeb;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      border-radius: 9999px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* 音声入力中のカーソル位置マーカー＆現在段落ハイライト */
@@ -231,6 +242,9 @@
         background-color: transparent !important;
         outline: none !important;
       }
+      #paper-md-reasons-overlay {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -249,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.903</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.907</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -353,11 +367,11 @@
 
   <!-- Markdown非対応書式警告バー -->
   <div id="md-warning-bar" class="hidden bg-amber-50/95 border-b border-amber-200 px-4 py-1.5 flex items-center justify-between gap-2 text-xs text-amber-900 shrink-0 z-10">
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="shrink-0">⚠️</span>
-      <span id="md-warning-text" class="truncate">Markdown形式 (.md) では保存されない装飾が含まれています（該当箇所を強調表示中）。</span>
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span>⚠️</span>
+      <span id="md-warning-text" class="truncate font-medium">Markdown形式 (.md) では保存されない装飾が含まれています。</span>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="flex items-center gap-2 shrink-0">
       <button id="toggle-md-highlight-btn" type="button" class="px-2.5 py-0.5 rounded bg-amber-600 text-white hover:bg-amber-700 font-bold text-[11px] transition-colors">🔍 強調表示: ON</button>
       <button id="dismiss-md-warn-btn" type="button" class="text-amber-700 hover:text-amber-950 font-bold px-2">閉じる</button>
     </div>
@@ -401,48 +415,110 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
-    <!-- 文字色パレット -->
+    <!-- 文字色パレット（モダンパレット＋RGB指定） -->
     <div class="relative">
       <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
         <button id="fore-color-apply-btn" type="button" class="px-2 py-1 hover:bg-slate-50 font-bold flex flex-col items-center leading-none" title="文字色を適用">
           <span>A</span>
-          <span id="fore-color-bar" class="w-3.5 h-1 bg-rose-600 mt-0.5 rounded-xs"></span>
+          <span id="fore-color-bar" class="w-3.5 h-1 bg-[#E11D48] mt-0.5 rounded-xs"></span>
         </button>
         <button id="fore-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="fore-color-popover" class="fixed mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50 hidden" style="top: 95px; left: 446.167px;">
-        <div class="text-[10px] font-bold text-slate-400 mb-1">テーマの色</div>
-        <div id="fore-theme-swatches" class="grid grid-cols-8 gap-1 mb-2"></div>
-        <div class="text-[10px] font-bold text-slate-400 mb-1">標準の色</div>
-        <div id="fore-standard-swatches" class="grid grid-cols-8 gap-1 mb-2"></div>
-        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
-          <button id="fore-color-reset-btn" type="button" class="text-[11px] text-slate-600 hover:underline">自動（黒）に戻す</button>
-          <input id="fore-color-custom" type="color" value="#dc2626" class="w-6 h-5 cursor-pointer border-0 bg-transparent">
+      <div id="fore-color-popover" class="fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 446.167px;">
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 mb-1">モダンカラーパレット（濃淡3段階）</div>
+          <div id="fore-theme-swatches" class="grid grid-cols-10 gap-1 mb-2"></div>
+          <div class="text-[10px] font-bold text-slate-400 mb-1">ビビッドアクセント</div>
+          <div id="fore-standard-swatches" class="grid grid-cols-10 gap-1"></div>
+        </div>
+        <!-- RGB / HEX カスタム指定 -->
+        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-500">RGB / HEX 指定</span>
+            <div class="flex items-center gap-1.5">
+              <span id="fore-rgb-preview" class="w-4 h-4 rounded border border-slate-300 inline-block" style="background-color:#E11D48;"></span>
+              <input id="fore-hex-input" type="text" value="#E11D48" maxlength="7" class="w-16 px-1.5 py-0.5 text-[11px] font-mono border border-slate-300 rounded uppercase focus:outline-none focus:border-indigo-500">
+              <input id="fore-color-custom" type="color" value="#E11D48" class="w-6 h-5 cursor-pointer border-0 bg-transparent" title="カラーピッカー">
+            </div>
+          </div>
+          <div class="space-y-1 text-[10px]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-rose-600">R</span>
+              <input id="fore-r-range" type="range" min="0" max="255" value="225" class="flex-1 h-1.5 accent-rose-600 cursor-pointer">
+              <input id="fore-r-num" type="number" min="0" max="255" value="225" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-emerald-600">G</span>
+              <input id="fore-g-range" type="range" min="0" max="255" value="29" class="flex-1 h-1.5 accent-emerald-600 cursor-pointer">
+              <input id="fore-g-num" type="number" min="0" max="255" value="29" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-sky-600">B</span>
+              <input id="fore-b-range" type="range" min="0" max="255" value="72" class="flex-1 h-1.5 accent-sky-600 cursor-pointer">
+              <input id="fore-b-num" type="number" min="0" max="255" value="72" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button id="fore-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:underline">デフォルト（黒）に戻す</button>
+            <button id="fore-rgb-apply-btn" type="button" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">この色を適用</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 蛍光ペン（背景色）パレット -->
+    <!-- 蛍光ペン・背景色パレット（モダンパレット＋RGB指定） -->
     <div class="relative">
       <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
-        <button id="hilite-color-apply-btn" type="button" class="px-2 py-1 hover:bg-slate-50 font-bold flex items-center gap-1" title="マーカー色を適用">
-          <span id="hilite-color-badge" class="px-1 rounded bg-amber-200 text-slate-900">黄</span>
+        <button id="hilite-color-apply-btn" type="button" class="px-2 py-1 hover:bg-slate-50 font-bold flex items-center gap-1" title="蛍光ペン・背景色を適用">
+          <span id="hilite-color-badge" class="px-1 rounded bg-[#FEF08A] text-slate-900">黄</span>
         </button>
         <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="hilite-color-popover" class="fixed mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50 hidden" style="top: 95px; left: 508.167px;">
-        <div class="text-[10px] font-bold text-slate-400 mb-1">蛍光ペンカラー</div>
-        <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1.5 mb-2"></div>
-        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
-          <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-600 hover:underline">色なし</button>
-          <input id="hilite-color-custom" type="color" value="#fef08a" class="w-6 h-5 cursor-pointer border-0 bg-transparent">
+      <div id="hilite-color-popover" class="fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 508.167px;">
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 mb-1">モダンマーカー（ソフトパステル）</div>
+          <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1.5 mb-2"></div>
+          <div class="text-[10px] font-bold text-slate-400 mb-1">モダンアクセント（背景）</div>
+          <div id="hilite-standard-swatches" class="grid grid-cols-10 gap-1"></div>
+        </div>
+        <!-- RGB / HEX カスタム指定 -->
+        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-500">RGB / HEX 指定</span>
+            <div class="flex items-center gap-1.5">
+              <span id="hilite-rgb-preview" class="w-4 h-4 rounded border border-slate-300 inline-block" style="background-color:#FEF08A;"></span>
+              <input id="hilite-hex-input" type="text" value="#FEF08A" maxlength="7" class="w-16 px-1.5 py-0.5 text-[11px] font-mono border border-slate-300 rounded uppercase focus:outline-none focus:border-indigo-500">
+              <input id="hilite-color-custom" type="color" value="#FEF08A" class="w-6 h-5 cursor-pointer border-0 bg-transparent" title="カラーピッカー">
+            </div>
+          </div>
+          <div class="space-y-1 text-[10px]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-rose-600">R</span>
+              <input id="hilite-r-range" type="range" min="0" max="255" value="254" class="flex-1 h-1.5 accent-rose-600 cursor-pointer">
+              <input id="hilite-r-num" type="number" min="0" max="255" value="254" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-emerald-600">G</span>
+              <input id="hilite-g-range" type="range" min="0" max="255" value="240" class="flex-1 h-1.5 accent-emerald-600 cursor-pointer">
+              <input id="hilite-g-num" type="number" min="0" max="255" value="240" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 font-bold text-sky-600">B</span>
+              <input id="hilite-b-range" type="range" min="0" max="255" value="138" class="flex-1 h-1.5 accent-sky-600 cursor-pointer">
+              <input id="hilite-b-num" type="number" min="0" max="255" value="138" class="w-11 px-1 py-0.5 border border-slate-200 rounded text-right">
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button id="hilite-color-reset-btn" type="button" class="text-[11px] text-slate-500 hover:underline">背景なしに戻す</button>
+            <button id="hilite-rgb-apply-btn" type="button" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">この色を適用</button>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
-    <!-- リスト・配置・書式解除（アイコン表示） -->
+    <!-- リスト・配置・書式解除・区切り線（アイコン表示） -->
     <button data-cmd="insertUnorderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="箇条書きリスト (Ctrl+Shift+8)">
       <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="4" cy="5" r="1.2" fill="currentColor" stroke="none"></circle><line x1="8" y1="5" x2="17" y2="5"></line><circle cx="4" cy="10" r="1.2" fill="currentColor" stroke="none"></circle><line x1="8" y1="10" x2="17" y2="10"></line><circle cx="4" cy="15" r="1.2" fill="currentColor" stroke="none"></circle><line x1="8" y1="15" x2="17" y2="15"></line></svg>
     </button>
@@ -460,6 +536,10 @@
     </button>
     <button data-cmd="removeFormat" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-500 shrink-0" title="書式解除 (Ctrl+\)">
       <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4h10M11 4l-3 12M4 16l12-12"></path></svg>
+    </button>
+    <button id="insert-hr-btn" type="button" class="px-2 py-1 rounded hover:bg-slate-100 text-slate-700 font-bold flex items-center gap-1 shrink-0" title="水平線・区切り線を挿入（Markdown --- 対応）">
+      <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="10" x2="18" y2="10"></line></svg>
+      <span class="text-[11px]">区切り線</span>
     </button>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
@@ -556,6 +636,7 @@
     <main id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center">
       <div id="paper-sheet" class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[85vh] p-6 sm:p-10 md:p-12 transition-all">
         <div id="paper-hf-overlay" aria-hidden="true"></div>
+        <div id="paper-md-reasons-overlay" aria-hidden="true"></div>
         <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base relative z-10" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
       </div>
     </main>
@@ -775,6 +856,7 @@
     const editorScrollArea = document.getElementById('editor-scroll-area');
     const paperSheet = document.getElementById('paper-sheet');
     const paperHfOverlay = document.getElementById('paper-hf-overlay');
+    const paperMdReasonsOverlay = document.getElementById('paper-md-reasons-overlay');
     const outlineSidebar = document.getElementById('outline-sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
@@ -851,8 +933,10 @@
     const hiliteColorMenuBtn = document.getElementById('hilite-color-menu-btn');
     const hiliteColorPopover = document.getElementById('hilite-color-popover');
     const hiliteColorSwatches = document.getElementById('hilite-color-swatches');
+    const hiliteStandardSwatches = document.getElementById('hilite-standard-swatches');
     const hiliteColorResetBtn = document.getElementById('hilite-color-reset-btn');
     const hiliteColorCustom = document.getElementById('hilite-color-custom');
+    const insertHrBtn = document.getElementById('insert-hr-btn');
 
     const toFullwidthBtn = document.getElementById('to-fullwidth-btn');
     const toggleWidthBtn = document.getElementById('toggle-width-btn');
@@ -902,7 +986,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.903';
+    const APP_VERSION = 'v0.907';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1243,17 +1327,21 @@
       editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
       editor.style.fontFamily = '';
       fontFamilySelect.value = 'KEEP';
-      headerConfig = { enabled: true, dateIso: getTodayIsoString(), includeCover: true };
-      footerConfig = { enabled: true, includeCover: true };
-      updateHeaderFooterUI();
+      headerConfig.enabled = true;
+      headerConfig.dateIso = getTodayIsoString();
+      headerConfig.includeCover = true;
+      footerConfig.enabled = true;
+      footerConfig.includeCover = true;
+      initialSinglePageHeight = 0;
       activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
+      updateHeaderFooterUI();
       onEditorChange();
       setTimeout(setCursorToPlaceholderStart, 30);
     }
 
     // ==========================================
-    // 4. 書式ツールバー＆カラーパレット
+    // 4. 書式ツールバー＆モダンカラーパレット（RGB対応）
     // ==========================================
     document.querySelectorAll('.fmt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1262,6 +1350,16 @@
         onEditorChange();
       });
     });
+
+    if (insertHrBtn) {
+      insertHrBtn.addEventListener('click', () => {
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand('insertHorizontalRule', false, null);
+        onEditorChange();
+        showToast('区切り線（---）を挿入しました');
+      });
+    }
 
     blockFormatSelect.addEventListener('change', () => {
       editor.focus();
@@ -1272,46 +1370,196 @@
     fontFamilySelect.addEventListener('change', () => {
       if (fontFamilySelect.value === 'KEEP') return;
       editor.style.fontFamily = fontFamilySelect.value;
-      onEditorChange();
+      saveToAutoSave();
     });
 
-    let currentForeColor = '#dc2626';
-    let currentHiliteColor = '#fef08a';
-    const themeColors = ['#0f172a', '#334155', '#64748b', '#94a3b8', '#1d4ed8', '#0369a1', '#047857', '#b45309'];
-    const standardColors = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0284c7', '#4f46e5', '#9333ea', '#db2777'];
-    const hiliteColors = ['#fef08a', '#bbf7d0', '#bae6fd', '#fbcfe8', '#fed7aa'];
+    // モダンカラーパレット＆RGB・HEXカスタム選択
+    let currentForeColor = '#E11D48';
+    let currentHiliteColor = '#FEF08A';
+
+    const modernPaletteColors = [
+      // 上段：標準モダン10色
+      { hex: '#0F172A', name: 'スレートブラック' },
+      { hex: '#475569', name: 'クールグレー' },
+      { hex: '#E11D48', name: 'ローズレッド' },
+      { hex: '#EA580C', name: 'サンセットオレンジ' },
+      { hex: '#D97706', name: 'アンバーゴールド' },
+      { hex: '#059669', name: 'エメラルドグリーン' },
+      { hex: '#0D9488', name: 'ティール' },
+      { hex: '#0284C7', name: 'オーシャンスカイ' },
+      { hex: '#4F46E5', name: 'インディゴブルー' },
+      { hex: '#7C3AED', name: 'ロイヤルバイオレット' },
+      // 中段：ソフトトーン（明るめ）
+      { hex: '#F8FAFC', name: 'スノーホワイト' },
+      { hex: '#CBD5E1', name: 'シルバーミスト' },
+      { hex: '#FDA4AF', name: 'ソフトローズ' },
+      { hex: '#FDBA74', name: 'ピーチオレンジ' },
+      { hex: '#FDE047', name: 'サンライトイエロー' },
+      { hex: '#6EE7B7', name: 'ミントグリーン' },
+      { hex: '#5EEAD4', name: 'アクアティール' },
+      { hex: '#7DD3FC', name: 'スカイブルー' },
+      { hex: '#A5B4FC', name: 'ペリウィンクル' },
+      { hex: '#C4B5FD', name: 'ラベンダー' },
+      // 下段：ディープトーン（濃いめ）
+      { hex: '#020617', name: 'ミッドナイト' },
+      { hex: '#1E293B', name: 'チャコールスレート' },
+      { hex: '#9F1239', name: 'ディープローズ' },
+      { hex: '#9A3412', name: 'テラコッタ' },
+      { hex: '#92400E', name: 'ブロンズアンバー' },
+      { hex: '#065F46', name: 'フォレストグリーン' },
+      { hex: '#115E59', name: 'ディープティール' },
+      { hex: '#075985', name: 'ディープスカイ' },
+      { hex: '#3730A3', name: 'ディープインディゴ' },
+      { hex: '#5B21B6', name: 'ディープバイオレット' }
+    ];
+
+    const modernVividColors = [
+      { hex: '#EF4444', name: 'コーラルレッド' },
+      { hex: '#F97316', name: 'タンジェリン' },
+      { hex: '#F59E0B', name: 'マリーゴールド' },
+      { hex: '#84CC16', name: 'ライムグリーン' },
+      { hex: '#10B981', name: 'ジェイド' },
+      { hex: '#06B6D4', name: 'シアン' },
+      { hex: '#3B82F6', name: 'コバルトブルー' },
+      { hex: '#6366F1', name: 'アイリス' },
+      { hex: '#A855F7', name: 'オーキッド' },
+      { hex: '#EC4899', name: 'マゼンタピンク' }
+    ];
+
+    const modernPastelMarkers = [
+      { hex: '#FEF08A', name: 'シトラスイエロー' },
+      { hex: '#FDE68A', name: 'ハニーアンバー' },
+      { hex: '#FED7AA', name: 'アプリコット' },
+      { hex: '#FECDD3', name: 'ブラッシュローズ' },
+      { hex: '#FBCFE8', name: 'サクラピンク' },
+      { hex: '#DDD6FE', name: 'ライラック' },
+      { hex: '#C7D2FE', name: 'アイスインディゴ' },
+      { hex: '#BAE6FD', name: 'クリアスカイ' },
+      { hex: '#A7F3D0', name: 'フレッシュミント' },
+      { hex: '#E2E8F0', name: 'クラウドグレー' }
+    ];
 
     function buildColorSwatches() {
-      themeColors.forEach(c => {
+      modernPaletteColors.forEach(item => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'w-5 h-5 rounded border border-slate-200 hover:scale-110 transition-transform';
-        b.style.backgroundColor = c;
-        b.addEventListener('click', () => applyForeColor(c));
+        b.className = 'w-5 h-5 rounded-md border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+        b.style.backgroundColor = item.hex;
+        b.title = `${item.name} (${item.hex})`;
+        b.addEventListener('click', () => applyForeColor(item.hex));
         foreThemeSwatches.appendChild(b);
       });
-      standardColors.forEach(c => {
+      modernVividColors.forEach(item => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'w-5 h-5 rounded border border-slate-200 hover:scale-110 transition-transform';
-        b.style.backgroundColor = c;
-        b.addEventListener('click', () => applyForeColor(c));
+        b.className = 'w-5 h-5 rounded-md border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+        b.style.backgroundColor = item.hex;
+        b.title = `${item.name} (${item.hex})`;
+        b.addEventListener('click', () => applyForeColor(item.hex));
         foreStandardSwatches.appendChild(b);
       });
-      hiliteColors.forEach(c => {
+      modernPastelMarkers.forEach(item => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'w-7 h-5 rounded border border-slate-200 hover:scale-110 transition-transform';
-        b.style.backgroundColor = c;
-        b.addEventListener('click', () => applyHiliteColor(c));
+        b.className = 'w-full h-5 rounded-md border border-slate-200 hover:scale-105 transition-transform shadow-2xs';
+        b.style.backgroundColor = item.hex;
+        b.title = `${item.name} (${item.hex})`;
+        b.addEventListener('click', () => applyHiliteColor(item.hex));
         hiliteColorSwatches.appendChild(b);
       });
+      if (hiliteStandardSwatches) {
+        modernVividColors.forEach(item => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-5 h-5 rounded-md border border-slate-200 hover:scale-110 transition-transform shadow-2xs';
+          b.style.backgroundColor = item.hex;
+          b.title = `${item.name} (${item.hex})`;
+          b.addEventListener('click', () => applyHiliteColor(item.hex));
+          hiliteStandardSwatches.appendChild(b);
+        });
+      }
     }
     buildColorSwatches();
+
+    function hexToRgbObj(hex) {
+      const clean = (hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function rgbToHexStr(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function setupRgbController(prefix, initialHex, onApplyCallback) {
+      const rRange = document.getElementById(`${prefix}-r-range`);
+      const gRange = document.getElementById(`${prefix}-g-range`);
+      const bRange = document.getElementById(`${prefix}-b-range`);
+      const rNum = document.getElementById(`${prefix}-r-num`);
+      const gNum = document.getElementById(`${prefix}-g-num`);
+      const bNum = document.getElementById(`${prefix}-b-num`);
+      const hexInput = document.getElementById(`${prefix}-hex-input`);
+      const preview = document.getElementById(`${prefix}-rgb-preview`);
+      const picker = document.getElementById(`${prefix}-color-custom`);
+      const applyBtn = document.getElementById(`${prefix}-rgb-apply-btn`);
+
+      let currentHex = initialHex;
+
+      function syncFromHex(hex) {
+        const rgb = hexToRgbObj(hex);
+        if (!rgb) return;
+        currentHex = rgbToHexStr(rgb.r, rgb.g, rgb.b);
+        if (rRange) rRange.value = rgb.r;
+        if (gRange) gRange.value = rgb.g;
+        if (bRange) bRange.value = rgb.b;
+        if (rNum) rNum.value = rgb.r;
+        if (gNum) gNum.value = rgb.g;
+        if (bNum) bNum.value = rgb.b;
+        if (hexInput) hexInput.value = currentHex;
+        if (preview) preview.style.backgroundColor = currentHex;
+        if (picker) picker.value = currentHex.toLowerCase();
+      }
+
+      function syncFromRgbInputs(rVal, gVal, bVal) {
+        const hex = rgbToHexStr(rVal, gVal, bVal);
+        syncFromHex(hex);
+      }
+
+      if (rRange) rRange.addEventListener('input', () => syncFromRgbInputs(rRange.value, gRange.value, bRange.value));
+      if (gRange) gRange.addEventListener('input', () => syncFromRgbInputs(rRange.value, gRange.value, bRange.value));
+      if (bRange) bRange.addEventListener('input', () => syncFromRgbInputs(rRange.value, gRange.value, bRange.value));
+      if (rNum) rNum.addEventListener('input', () => syncFromRgbInputs(rNum.value, gNum.value, bNum.value));
+      if (gNum) gNum.addEventListener('input', () => syncFromRgbInputs(rNum.value, gNum.value, bNum.value));
+      if (bNum) bNum.addEventListener('input', () => syncFromRgbInputs(rNum.value, gNum.value, bNum.value));
+      if (hexInput) {
+        hexInput.addEventListener('input', () => {
+          const val = hexInput.value.startsWith('#') ? hexInput.value : '#' + hexInput.value;
+          if (/^#[0-9a-fA-F]{6}$/.test(val)) syncFromHex(val);
+        });
+      }
+      if (picker) {
+        picker.addEventListener('input', () => syncFromHex(picker.value));
+      }
+      if (applyBtn) {
+        applyBtn.addEventListener('click', () => onApplyCallback(currentHex));
+      }
+
+      syncFromHex(initialHex);
+      return { syncFromHex };
+    }
+
+    const foreRgbCtrl = setupRgbController('fore', currentForeColor, (hex) => applyForeColor(hex));
+    const hiliteRgbCtrl = setupRgbController('hilite', currentHiliteColor, (hex) => applyHiliteColor(hex));
 
     function applyForeColor(color) {
       currentForeColor = color;
       foreColorBar.style.backgroundColor = color;
+      if (foreRgbCtrl && color.startsWith('#')) foreRgbCtrl.syncFromHex(color);
       foreColorPopover.classList.add('hidden');
       editor.focus();
       document.execCommand('foreColor', false, color);
@@ -1319,7 +1567,15 @@
     }
     function applyHiliteColor(color) {
       currentHiliteColor = color;
-      hiliteColorBadge.style.backgroundColor = color;
+      hiliteColorBadge.style.backgroundColor = color === 'transparent' ? '#f1f5f9' : color;
+      const rgb = hexToRgbObj(color);
+      if (rgb) {
+        const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+        hiliteColorBadge.style.color = brightness < 140 ? '#ffffff' : '#0f172a';
+        if (hiliteRgbCtrl) hiliteRgbCtrl.syncFromHex(color);
+      } else {
+        hiliteColorBadge.style.color = '#0f172a';
+      }
       hiliteColorPopover.classList.add('hidden');
       editor.focus();
       document.execCommand('hiliteColor', false, color);
@@ -1331,21 +1587,20 @@
       e.stopPropagation();
       const rect = foreColorMenuBtn.getBoundingClientRect();
       foreColorPopover.style.top = (rect.bottom + 4) + 'px';
-      foreColorPopover.style.left = Math.min(rect.left, window.innerWidth - 240) + 'px';
+      foreColorPopover.style.left = Math.min(rect.left, window.innerWidth - 300) + 'px';
       hiliteColorPopover.classList.add('hidden');
       headerPopover.classList.add('hidden');
       footerPopover.classList.add('hidden');
       foreColorPopover.classList.toggle('hidden');
     });
     foreColorResetBtn.addEventListener('click', () => applyForeColor('#1e293b'));
-    foreColorCustom.addEventListener('input', (e) => applyForeColor(e.target.value));
 
     hiliteColorApplyBtn.addEventListener('click', () => applyHiliteColor(currentHiliteColor));
     hiliteColorMenuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const rect = hiliteColorMenuBtn.getBoundingClientRect();
       hiliteColorPopover.style.top = (rect.bottom + 4) + 'px';
-      hiliteColorPopover.style.left = Math.min(rect.left, window.innerWidth - 220) + 'px';
+      hiliteColorPopover.style.left = Math.min(rect.left, window.innerWidth - 300) + 'px';
       foreColorPopover.classList.add('hidden');
       headerPopover.classList.add('hidden');
       footerPopover.classList.add('hidden');
@@ -1717,8 +1972,10 @@
         el.classList.remove('md-unsupported');
         el.removeAttribute('title');
       });
+      if (paperMdReasonsOverlay) paperMdReasonsOverlay.innerHTML = '';
 
       const foundReasons = new Set();
+      const unsupportedItems = [];
       const allEls = editor.querySelectorAll('*');
 
       allEls.forEach(el => {
@@ -1746,14 +2003,37 @@
 
         if (reasons.length > 0) {
           el.classList.add('md-unsupported');
-          el.setAttribute('title', `Markdown(.md)非対応: ${reasons.join('・')}`);
+          const reasonText = reasons.join('・');
+          el.setAttribute('title', `Markdown(.md)非対応の理由: ${reasonText}`);
           reasons.forEach(r => foundReasons.add(r));
+          unsupportedItems.push({ el, reasonText });
         }
       });
 
+      // 各非対応箇所の右端に理由バッジを直接表示（同一行の重なりを防止）
+      if (paperMdReasonsOverlay && unsupportedItems.length > 0) {
+        const paperRect = paperSheet.getBoundingClientRect();
+        const usedTops = [];
+        unsupportedItems.forEach(({ el, reasonText }) => {
+          if (el.closest('.folded-hidden')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.height === 0 && rect.width === 0) return;
+          let relTop = (rect.top - paperRect.top) + (rect.height / 2);
+          while (usedTops.some(t => Math.abs(t - relTop) < 20)) {
+            relTop += 20;
+          }
+          usedTops.push(relTop);
+          const badge = document.createElement('div');
+          badge.className = 'md-reason-badge';
+          badge.style.top = `${relTop}px`;
+          badge.textContent = `MD非対応: ${reasonText}`;
+          paperMdReasonsOverlay.appendChild(badge);
+        });
+      }
+
       if (foundReasons.size > 0) {
         if (mdWarningText) {
-          mdWarningText.textContent = `Markdown (.md) では保存されない装飾が含まれています: 【${Array.from(foundReasons).join(' / ')}】`;
+          mdWarningText.textContent = `Markdown (.md) 非対応の装飾があります【理由: ${Array.from(foundReasons).join(' / ')}】`;
         }
         mdWarningBar.classList.remove('hidden');
       } else {
@@ -1970,10 +2250,12 @@
       }
 
       Array.from(cleanNode.children).forEach(el => {
-        const tag = el.tagName.toUpperCase();
+        const tag = el.tagName ? el.tagName.toUpperCase() : '';
+        if (!tag) return;
         if (tag === 'H1') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
         else if (tag === 'H2') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
         else if (tag === 'H3') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+        else if (tag === 'HR') paragraphs.push(new Paragraph({ text: '────────────────────────────────────────', alignment: AlignmentType.CENTER }));
         else if (tag === 'UL' || tag === 'OL') {
           el.querySelectorAll('li').forEach(li => {
             paragraphs.push(new Paragraph({
@@ -2088,6 +2370,7 @@
         if (tag === 'H1') lines.push(`# ${inlineToMd(el).trim()}\n`);
         else if (tag === 'H2') lines.push(`## ${inlineToMd(el).trim()}\n`);
         else if (tag === 'H3') lines.push(`### ${inlineToMd(el).trim()}\n`);
+        else if (tag === 'HR') lines.push(`---\n`);
         else if (tag === 'UL') {
           el.querySelectorAll('li').forEach(li => lines.push(`- ${inlineToMd(li).trim()}`));
           lines.push('');
@@ -2136,6 +2419,8 @@
 
         const hfOverlayClone = bodyClone.querySelector('#paper-hf-overlay');
         if (hfOverlayClone) hfOverlayClone.innerHTML = '';
+        const mdOverlayClone = bodyClone.querySelector('#paper-md-reasons-overlay');
+        if (mdOverlayClone) mdOverlayClone.innerHTML = '';
 
         const titleInputClone = bodyClone.querySelector('#doc-title');
         if (titleInputClone) titleInputClone.setAttribute('value', '無題のドキュメント');
@@ -2148,7 +2433,7 @@
         }
         const outlineClone = bodyClone.querySelector('#outline-list');
         if (outlineClone) outlineClone.innerHTML = '';
-        ['#fore-theme-swatches', '#fore-standard-swatches', '#hilite-color-swatches'].forEach(sel => {
+        ['#fore-theme-swatches', '#fore-standard-swatches', '#hilite-color-swatches', '#hilite-standard-swatches'].forEach(sel => {
           const swatchBox = bodyClone.querySelector(sel);
           if (swatchBox) swatchBox.innerHTML = '';
         });
@@ -2191,7 +2476,11 @@
 
       lines.forEach(line => {
         const trimmed = line.trim();
-        if (/^###\s+/.test(trimmed)) {
+        if (/^(?:---|\*\*\*|___)$/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          html += '<hr>';
+        } else if (/^###\s+/.test(trimmed)) {
           if (inUl) { html += '</ul>'; inUl = false; }
           if (inOl) { html += '</ol>'; inOl = false; }
           html += `<h3>${formatInline(trimmed.replace(/^###\s+/, ''))}</h3>`;
@@ -2722,7 +3011,10 @@
     editor.addEventListener('keyup', () => { updateStatus(); syncVoiceCursorPosition(); });
     editor.addEventListener('mouseup', () => { updateStatus(); syncVoiceCursorPosition(); });
     docTitleInput.addEventListener('input', saveToAutoSave);
-    window.addEventListener('resize', renderHeaderAndFooterOverlay);
+    window.addEventListener('resize', () => {
+      renderHeaderAndFooterOverlay();
+      checkMarkdownCompatibility();
+    });
 
     window.addEventListener('beforeunload', (e) => {
       e.preventDefault();
