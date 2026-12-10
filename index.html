@@ -425,30 +425,11 @@
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
     <!-- フッター（ページ番号）設定 -->
-    <div class="relative shrink-0">
-      <div class="flex items-center rounded-lg border border-emerald-200 bg-emerald-50 overflow-hidden">
-        <button id="footer-toggle-btn" type="button" class="px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors" title="フッター（現在のページ/全体のページ数）のON/OFF">
-          <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
-        </button>
-        <button id="footer-settings-btn" type="button" class="px-1.5 py-1 text-emerald-700 hover:bg-emerald-100 border-l border-emerald-200 text-[10px]" title="フッター詳細設定">▼</button>
-      </div>
-      <div id="footer-popover" class="hidden fixed mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 text-xs space-y-2.5">
-        <div class="font-bold text-slate-800 flex items-center justify-between">
-          <span>📄 ページ番号フッター設定</span>
-          <span class="text-[10px] text-slate-400">現在 / 全体</span>
-        </div>
-        <label class="flex items-center gap-2 cursor-pointer select-none py-1 px-2 rounded-lg hover:bg-slate-50 border border-slate-100">
-          <input id="footer-enable-checkbox" type="checkbox" checked="" class="accent-emerald-600 w-3.5 h-3.5 cursor-pointer">
-          <span class="font-bold text-slate-700">フッターを表示する</span>
-        </label>
-        <label class="flex items-start gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50 border border-slate-100">
-          <input id="footer-count-cover-checkbox" type="checkbox" checked="" class="accent-indigo-600 w-3.5 h-3.5 mt-0.5 cursor-pointer">
-          <div>
-            <div class="font-bold text-slate-700">表紙（1ページ目）をカウントする</div>
-            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">OFFにすると1ページ目は番号を非表示にし、2ページ目から「1 / 全体」で開始します。</div>
-          </div>
-        </label>
-      </div>
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="footer-toggle-btn" type="button" class="px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors" title="フッター（現在のページ/全体のページ数）のON/OFF">
+        <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
+      </button>
+      <button id="footer-cover-toggle-btn" type="button" class="px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-bold transition-colors" title="表紙（1ページ目）をページ数にカウントするかどうか切り替えます">表紙: カウント</button>
     </div>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
@@ -602,7 +583,7 @@
   </div>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
 
   <!-- 5. AI音声会話アシスタント（フローティングパネル） -->
   <div id="ai-live-panel" class="hidden fixed bottom-10 right-4 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-purple-200 overflow-hidden z-40 flex flex-col">
@@ -761,10 +742,7 @@
     const collapseAllBtn = document.getElementById('collapse-all-btn');
     const footerToggleBtn = document.getElementById('footer-toggle-btn');
     const footerToggleLabel = document.getElementById('footer-toggle-label');
-    const footerSettingsBtn = document.getElementById('footer-settings-btn');
-    const footerPopover = document.getElementById('footer-popover');
-    const footerEnableCheckbox = document.getElementById('footer-enable-checkbox');
-    const footerCountCoverCheckbox = document.getElementById('footer-count-cover-checkbox');
+    const footerCoverToggleBtn = document.getElementById('footer-cover-toggle-btn');
     const paperFooterOverlay = document.getElementById('paper-footer-overlay');
     const pageCountInfoEl = document.getElementById('page-count-info');
     const voiceInputBtn = document.getElementById('voice-input-btn');
@@ -830,11 +808,18 @@
     // ==========================================
     // 2.5 自動フッター（ページ番号：現在のページ / 全体のページ数）管理
     // ==========================================
-    const A4_PAGE_HEIGHT_PX = 960; // A4縦1ページあたりの目安高さ(px)
+    let baseSinglePageHeightPx = 0; // 初期1ページ分の用紙高さ（解像度に応じて自動基準化）
     let footerConfig = {
       enabled: true,
       countCover: true
     };
+
+    function getEffectivePageHeightPx() {
+      if (!baseSinglePageHeightPx && paperSheet) {
+        baseSinglePageHeightPx = Math.max(960, paperSheet.offsetHeight || 960);
+      }
+      return baseSinglePageHeightPx || 960;
+    }
 
     function formatPageNumberLabel(rawPageNum, rawTotalPages) {
       if (!footerConfig.countCover) {
@@ -847,26 +832,29 @@
     }
 
     function updateFooterUIControls() {
-      if (footerEnableCheckbox) footerEnableCheckbox.checked = footerConfig.enabled;
-      if (footerCountCoverCheckbox) footerCountCoverCheckbox.checked = footerConfig.countCover;
       if (footerToggleLabel) {
         footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
       }
-      if (footerToggleBtn && footerToggleBtn.parentElement) {
-        if (footerConfig.enabled) {
-          footerToggleBtn.parentElement.className = 'flex items-center rounded-lg border border-emerald-200 bg-emerald-50 overflow-hidden';
-          footerToggleBtn.className = 'px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors';
-        } else {
-          footerToggleBtn.parentElement.className = 'flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden';
-          footerToggleBtn.className = 'px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
-        }
+      if (footerToggleBtn) {
+        footerToggleBtn.className = footerConfig.enabled
+          ? 'px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors'
+          : 'px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
+      }
+      if (footerCoverToggleBtn) {
+        footerCoverToggleBtn.textContent = footerConfig.countCover ? '表紙: カウント' : '表紙: 除外';
+        footerCoverToggleBtn.className = footerConfig.countCover
+          ? 'px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-bold transition-colors'
+          : 'px-2 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold transition-colors';
       }
     }
 
     function renderPaperFooters() {
       if (!paperSheet || !paperFooterOverlay) return;
-      const sheetHeight = Math.max(paperSheet.scrollHeight, A4_PAGE_HEIGHT_PX);
-      const totalPages = Math.max(1, Math.ceil((sheetHeight - 24) / A4_PAGE_HEIGHT_PX));
+      const pageHeight = getEffectivePageHeightPx();
+      const sheetHeight = paperSheet.scrollHeight;
+      // 初期1ページ分の高さを30px以上超えた場合のみ2ページ目以降としてカウント
+      const overflowPx = Math.max(0, sheetHeight - pageHeight - 30);
+      const totalPages = 1 + Math.ceil(overflowPx / pageHeight);
 
       // カーソル位置から現在のページ番号を算出
       let currentPage = 1;
@@ -877,7 +865,7 @@
         const sheetRect = paperSheet.getBoundingClientRect();
         if (rect && rect.top > 0) {
           const offsetY = Math.max(0, rect.top - sheetRect.top);
-          currentPage = Math.min(totalPages, Math.max(1, Math.floor(offsetY / A4_PAGE_HEIGHT_PX) + 1));
+          currentPage = Math.min(totalPages, Math.max(1, Math.floor(offsetY / pageHeight) + 1));
         }
       }
 
@@ -900,7 +888,7 @@
         const label = formatPageNumberLabel(p, totalPages);
         const line = document.createElement('div');
         line.className = 'paper-footer-line' + (p === totalPages ? ' is-last-page' : '');
-        const topPx = p === totalPages ? (sheetHeight - 16) : (p * A4_PAGE_HEIGHT_PX);
+        const topPx = p === totalPages ? (Math.max(sheetHeight, pageHeight) - 16) : (p * pageHeight);
         line.style.top = `${topPx}px`;
         line.textContent = label || (p === 1 && !footerConfig.countCover ? '（表紙：ページ番号なし）' : '');
         paperFooterOverlay.appendChild(line);
@@ -916,31 +904,13 @@
         showToast(footerConfig.enabled ? '自動フッターを ON にしました' : '自動フッターを OFF にしました');
       });
     }
-    if (footerSettingsBtn) {
-      footerSettingsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const rect = footerSettingsBtn.getBoundingClientRect();
-        footerPopover.style.top = (rect.bottom + 4) + 'px';
-        footerPopover.style.left = Math.min(rect.left - 120, window.innerWidth - 270) + 'px';
-        foreColorPopover.classList.add('hidden');
-        hiliteColorPopover.classList.add('hidden');
-        footerPopover.classList.toggle('hidden');
-      });
-    }
-    if (footerEnableCheckbox) {
-      footerEnableCheckbox.addEventListener('change', () => {
-        footerConfig.enabled = footerEnableCheckbox.checked;
+    if (footerCoverToggleBtn) {
+      footerCoverToggleBtn.addEventListener('click', () => {
+        footerConfig.countCover = !footerConfig.countCover;
         updateFooterUIControls();
         renderPaperFooters();
         saveToAutoSave();
-      });
-    }
-    if (footerCountCoverCheckbox) {
-      footerCountCoverCheckbox.addEventListener('change', () => {
-        footerConfig.countCover = footerCountCoverCheckbox.checked;
-        updateFooterUIControls();
-        renderPaperFooters();
-        saveToAutoSave();
+        showToast(footerConfig.countCover ? '表紙（1ページ目）をページ数にカウントします' : '表紙（1ページ目）を除外し、2ページ目から 1 としてカウントします');
       });
     }
 
@@ -1176,7 +1146,6 @@
     document.addEventListener('click', (e) => {
       if (!foreColorPopover.contains(e.target)) foreColorPopover.classList.add('hidden');
       if (!hiliteColorPopover.contains(e.target)) hiliteColorPopover.classList.add('hidden');
-      if (footerPopover && !footerPopover.contains(e.target) && e.target !== footerSettingsBtn) footerPopover.classList.add('hidden');
       if (!openDropdown.contains(e.target) && e.target !== openDocBtn) openDropdown.classList.add('hidden');
       if (!saveDropdown.contains(e.target) && e.target !== saveDocBtn) saveDropdown.classList.add('hidden');
     });
@@ -1552,7 +1521,9 @@
       const printPageStyle = footerConfig.enabled
         ? `@page{margin:20mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:10pt;color:#64748b;}}`
         : '';
-      const totalPagesEst = Math.max(1, Math.ceil((paperSheet.scrollHeight - 24) / A4_PAGE_HEIGHT_PX));
+      const pageHeight = getEffectivePageHeightPx();
+      const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
+      const totalPagesEst = 1 + Math.ceil(overflowPx / pageHeight);
       const footerNoteHtml = footerConfig.enabled
         ? `\n<footer style="margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
         : '';
@@ -1577,15 +1548,8 @@
         }
       }
 
-      // 既存ファイルに保存されていたフッターメタ情報があればそれに従い、無ければ自動適用しない（OFF）
-      const metaEnabled = doc.querySelector('meta[name="sejipad-footer-enabled"]');
-      const metaCover = doc.querySelector('meta[name="sejipad-footer-count-cover"]');
-      if (metaEnabled) {
-        footerConfig.enabled = metaEnabled.getAttribute('content') === '1';
-        footerConfig.countCover = metaCover ? metaCover.getAttribute('content') === '1' : true;
-      } else {
-        footerConfig.enabled = false;
-      }
+      // 既存ファイルを開いたときは自動的にフッターを適用しない（常にOFFで開く）
+      footerConfig.enabled = false;
       updateFooterUIControls();
 
       // 書き出し時に付与された末尾の自動フッター要素があれば除去して二重化を防ぐ
@@ -1865,7 +1829,7 @@
         const bodyClone = document.body.cloneNode(true);
         bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
 
-        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'footer-popover'].forEach(id => {
+        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel'].forEach(id => {
           const el = bodyClone.querySelector('#' + id);
           if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
@@ -2315,7 +2279,9 @@
       previewBody.style.fontFamily = editor.style.fontFamily || '';
       previewBody.innerHTML = getCleanEditorClone().innerHTML;
       if (footerConfig.enabled) {
-        const totalPages = Math.max(1, Math.ceil((paperSheet.scrollHeight - 24) / A4_PAGE_HEIGHT_PX));
+        const pageHeight = getEffectivePageHeightPx();
+        const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
+        const totalPages = 1 + Math.ceil(overflowPx / pageHeight);
         const footerPreview = document.createElement('div');
         footerPreview.className = 'mt-8 pt-3 border-t border-slate-200 text-center text-xs text-slate-500';
         footerPreview.textContent = footerConfig.countCover
