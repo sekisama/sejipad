@@ -128,21 +128,11 @@
     .voice-interim-span {
       background-color: #fef3c7;
       color: #92400e;
-      border-bottom: 2px dotted #f59e0b;
-      padding: 0 2px;
-      border-radius: 2px;
-    }
-    .voice-active-block {
-      background-color: rgba(255, 228, 230, 0.35);
-      box-shadow: -3px 0 0 #f43f5e;
-      border-radius: 4px;
-      transition: background-color 0.15s ease;
-    }
-
-    /* 用紙上のページ区切り＆自動フッター表示 */
+    /* 用紙上のページ区切り＆自動ヘッダー・フッター表示 */
     #paper-sheet {
       position: relative;
     }
+    .paper-header-overlay,
     .paper-footer-overlay {
       position: absolute;
       left: 0;
@@ -152,15 +142,24 @@
       user-select: none;
       z-index: 5;
     }
+    .paper-header-line {
+      position: absolute;
+      left: 2rem;
+      right: 2rem;
+      text-align: right;
+      font-size: 11px;
+      color: #64748b;
+      padding-top: 10px;
+    }
     .paper-footer-line {
       position: absolute;
-      left: 1.5rem;
-      right: 1.5rem;
+      left: 2rem;
+      right: 2rem;
       transform: translateY(-100%);
       text-align: center;
       font-size: 11px;
       color: #64748b;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px dashed #cbd5e1;
     }
     .paper-footer-line.is-last-page {
@@ -193,6 +192,7 @@
       .folded-hidden {
         display: block !important;
       }
+      .paper-header-overlay,
       .paper-footer-overlay {
         display: none !important;
       }
@@ -424,12 +424,52 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
+    <!-- ヘッダー（日付）設定 -->
+    <div class="relative shrink-0">
+      <div class="flex items-center border border-sky-200 rounded-lg overflow-hidden bg-sky-50">
+        <button id="header-toggle-btn" type="button" class="px-2 py-1 text-sky-800 hover:bg-sky-100 font-bold flex items-center gap-1 transition-colors" title="ヘッダー（日付: yyyy/mm/dd(aaa)）のON/OFF">
+          <span>📅</span><span id="header-toggle-label">ヘッダー: ON</span>
+        </button>
+        <button id="header-menu-btn" type="button" class="px-1.5 py-1 text-sky-800 hover:bg-sky-100 border-l border-sky-200 text-[10px] font-bold" title="ヘッダーの日付・表紙設定">▼</button>
+      </div>
+      <div id="header-popover" class="hidden fixed mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 text-xs text-slate-700">
+        <div class="font-bold text-slate-800 border-b border-slate-100 pb-1">📅 ヘッダー日付設定</div>
+        <div class="space-y-1">
+          <label for="header-date-input" class="block text-[11px] font-bold text-slate-500">表示する日付（カレンダー選択）</label>
+          <div class="flex items-center gap-1.5">
+            <input id="header-date-input" type="date" class="flex-1 px-2 py-1 rounded-lg border border-slate-300 text-xs text-slate-800 focus:border-sky-500 focus:outline-none">
+            <button id="header-today-btn" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">今日</button>
+          </div>
+          <div id="header-date-preview" class="text-[11px] text-sky-700 font-bold">表示形式: 2026/12/10(木)</div>
+        </div>
+        <div class="space-y-1 pt-1 border-t border-slate-100">
+          <label for="header-cover-select" class="block text-[11px] font-bold text-slate-500">表紙（1ページ目）の表示</label>
+          <select id="header-cover-select" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:border-sky-500 focus:outline-none">
+            <option value="include">表紙にも日付を入れる</option>
+            <option value="exclude">表紙には入れない（2ページ目〜）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <!-- フッター（ページ番号）設定 -->
-    <div class="flex items-center gap-1 shrink-0">
-      <button id="footer-toggle-btn" type="button" class="px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors" title="フッター（現在のページ/全体のページ数）のON/OFF">
-        <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
-      </button>
-      <button id="footer-cover-toggle-btn" type="button" class="px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-bold transition-colors" title="表紙（1ページ目）をページ数にカウントするかどうか切り替えます">表紙: カウント</button>
+    <div class="relative shrink-0">
+      <div class="flex items-center border border-emerald-200 rounded-lg overflow-hidden bg-emerald-50">
+        <button id="footer-toggle-btn" type="button" class="px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors" title="フッター（現在のページ/全体のページ数）のON/OFF">
+          <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
+        </button>
+        <button id="footer-menu-btn" type="button" class="px-1.5 py-1 text-emerald-800 hover:bg-emerald-100 border-l border-emerald-200 text-[10px] font-bold" title="フッターの表紙カウント設定">▼</button>
+      </div>
+      <div id="footer-popover" class="hidden fixed mt-1 w-60 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2 text-xs text-slate-700">
+        <div class="font-bold text-slate-800 border-b border-slate-100 pb-1">📄 フッターページ設定</div>
+        <div class="space-y-1">
+          <label for="footer-cover-select" class="block text-[11px] font-bold text-slate-500">表紙（1ページ目）のカウント</label>
+          <select id="footer-cover-select" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none">
+            <option value="count">表紙をカウントする</option>
+            <option value="exclude">表紙をカウントしない（除外）</option>
+          </select>
+        </div>
+      </div>
     </div>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
@@ -459,6 +499,7 @@
     <!-- 右メイン：用紙スクロール領域 -->
     <main id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center">
       <div id="paper-sheet" class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[85vh] p-6 sm:p-10 md:p-12 transition-all">
+        <div id="paper-header-overlay" class="paper-header-overlay" aria-hidden="true"></div>
         <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
         <div id="paper-footer-overlay" class="paper-footer-overlay" aria-hidden="true"></div>
       </div>
@@ -583,7 +624,7 @@
   </div>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
+  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <!-- 5. AI音声会話アシスタント（フローティングパネル） -->
   <div id="ai-live-panel" class="hidden fixed bottom-10 right-4 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-purple-200 overflow-hidden z-40 flex flex-col">
@@ -740,9 +781,21 @@
     const toggleWidthBtn = document.getElementById('toggle-width-btn');
     const expandAllBtn = document.getElementById('expand-all-btn');
     const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const headerToggleBtn = document.getElementById('header-toggle-btn');
+    const headerToggleLabel = document.getElementById('header-toggle-label');
+    const headerMenuBtn = document.getElementById('header-menu-btn');
+    const headerPopover = document.getElementById('header-popover');
+    const headerDateInput = document.getElementById('header-date-input');
+    const headerTodayBtn = document.getElementById('header-today-btn');
+    const headerDatePreview = document.getElementById('header-date-preview');
+    const headerCoverSelect = document.getElementById('header-cover-select');
+    const paperHeaderOverlay = document.getElementById('paper-header-overlay');
+
     const footerToggleBtn = document.getElementById('footer-toggle-btn');
     const footerToggleLabel = document.getElementById('footer-toggle-label');
-    const footerCoverToggleBtn = document.getElementById('footer-cover-toggle-btn');
+    const footerMenuBtn = document.getElementById('footer-menu-btn');
+    const footerPopover = document.getElementById('footer-popover');
+    const footerCoverSelect = document.getElementById('footer-cover-select');
     const paperFooterOverlay = document.getElementById('paper-footer-overlay');
     const pageCountInfoEl = document.getElementById('page-count-info');
     const voiceInputBtn = document.getElementById('voice-input-btn');
@@ -791,6 +844,7 @@
     // ==========================================
     let toastTimer = null;
     function showToast(msg) {
+      if (!toastEl) return;
       toastEl.textContent = msg;
       toastEl.classList.remove('opacity-0');
       clearTimeout(toastTimer);
@@ -806,9 +860,38 @@
     };
 
     // ==========================================
-    // 2.5 自動フッター（ページ番号：現在のページ / 全体のページ数）管理
+    // 2.5 自動ヘッダー（日付）＆自動フッター（ページ番号）管理
     // ==========================================
     let baseSinglePageHeightPx = 0; // 初期1ページ分の用紙高さ（解像度に応じて自動基準化）
+    const WEEKDAY_NAMES_JA = ['日', '月', '火', '水', '木', '金', '土'];
+
+    function getTodayIsoString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateYyyyMmDdAaa(isoStr) {
+      const fallback = getTodayIsoString();
+      const target = isoStr || fallback;
+      const parts = target.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return '';
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const aaa = WEEKDAY_NAMES_JA[dt.getDay()] || '';
+      return `${y}/${m}/${d}(${aaa})`;
+    }
+
+    let headerConfig = {
+      enabled: true,
+      dateIso: getTodayIsoString(),
+      includeCover: true
+    };
+
     let footerConfig = {
       enabled: true,
       countCover: true
@@ -821,6 +904,12 @@
       return baseSinglePageHeightPx || 960;
     }
 
+    function formatHeaderDateForPage(rawPageNum) {
+      if (!headerConfig.enabled) return '';
+      if (!headerConfig.includeCover && rawPageNum === 1) return '';
+      return formatDateYyyyMmDdAaa(headerConfig.dateIso);
+    }
+
     function formatPageNumberLabel(rawPageNum, rawTotalPages) {
       if (!footerConfig.countCover) {
         if (rawPageNum === 1) return ''; // 1ページ目（表紙）は番号非表示
@@ -831,24 +920,48 @@
       return `- ${rawPageNum} / ${rawTotalPages} -`;
     }
 
-    function updateFooterUIControls() {
+    function updateHeaderFooterUIControls() {
+      const formattedDate = formatDateYyyyMmDdAaa(headerConfig.dateIso);
+      if (headerToggleLabel) {
+        headerToggleLabel.textContent = headerConfig.enabled ? 'ヘッダー: ON' : 'ヘッダー: OFF';
+      }
+      if (headerToggleBtn && headerMenuBtn) {
+        const wrapper = headerToggleBtn.parentElement;
+        if (headerConfig.enabled) {
+          wrapper.className = 'flex items-center border border-sky-200 rounded-lg overflow-hidden bg-sky-50';
+          headerToggleBtn.className = 'px-2 py-1 text-sky-800 hover:bg-sky-100 font-bold flex items-center gap-1 transition-colors';
+          headerMenuBtn.className = 'px-1.5 py-1 text-sky-800 hover:bg-sky-100 border-l border-sky-200 text-[10px] font-bold';
+        } else {
+          wrapper.className = 'flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50';
+          headerToggleBtn.className = 'px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
+          headerMenuBtn.className = 'px-1.5 py-1 text-slate-600 hover:bg-slate-100 border-l border-slate-200 text-[10px] font-bold';
+        }
+      }
+      if (headerDateInput) headerDateInput.value = headerConfig.dateIso;
+      if (headerDatePreview) headerDatePreview.textContent = `表示形式: ${formattedDate}`;
+      if (headerCoverSelect) headerCoverSelect.value = headerConfig.includeCover ? 'include' : 'exclude';
+
       if (footerToggleLabel) {
         footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
       }
-      if (footerToggleBtn) {
-        footerToggleBtn.className = footerConfig.enabled
-          ? 'px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors'
-          : 'px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
+      if (footerToggleBtn && footerMenuBtn) {
+        const wrapper = footerToggleBtn.parentElement;
+        if (footerConfig.enabled) {
+          wrapper.className = 'flex items-center border border-emerald-200 rounded-lg overflow-hidden bg-emerald-50';
+          footerToggleBtn.className = 'px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors';
+          footerMenuBtn.className = 'px-1.5 py-1 text-emerald-800 hover:bg-emerald-100 border-l border-emerald-200 text-[10px] font-bold';
+        } else {
+          wrapper.className = 'flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50';
+          footerToggleBtn.className = 'px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
+          footerMenuBtn.className = 'px-1.5 py-1 text-slate-600 hover:bg-slate-100 border-l border-slate-200 text-[10px] font-bold';
+        }
       }
-      if (footerCoverToggleBtn) {
-        footerCoverToggleBtn.textContent = footerConfig.countCover ? '表紙: カウント' : '表紙: 除外';
-        footerCoverToggleBtn.className = footerConfig.countCover
-          ? 'px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-bold transition-colors'
-          : 'px-2 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold transition-colors';
+      if (footerCoverSelect) {
+        footerCoverSelect.value = footerConfig.countCover ? 'count' : 'exclude';
       }
     }
 
-    function renderPaperFooters() {
+    function renderPaperHeadersAndFooters() {
       if (!paperSheet || !paperFooterOverlay) return;
       const pageHeight = getEffectivePageHeightPx();
       const sheetHeight = paperSheet.scrollHeight;
@@ -881,6 +994,23 @@
         }
       }
 
+      // ヘッダー描画
+      if (paperHeaderOverlay) {
+        paperHeaderOverlay.innerHTML = '';
+        if (headerConfig.enabled) {
+          for (let p = 1; p <= totalPages; p++) {
+            const dateLabel = formatHeaderDateForPage(p);
+            if (!dateLabel) continue;
+            const hLine = document.createElement('div');
+            hLine.className = 'paper-header-line';
+            hLine.style.top = `${(p - 1) * pageHeight + 6}px`;
+            hLine.textContent = dateLabel;
+            paperHeaderOverlay.appendChild(hLine);
+          }
+        }
+      }
+
+      // フッター描画
       paperFooterOverlay.innerHTML = '';
       if (!footerConfig.enabled) return;
 
@@ -895,20 +1025,80 @@
       }
     }
 
+    if (headerToggleBtn) {
+      headerToggleBtn.addEventListener('click', () => {
+        headerConfig.enabled = !headerConfig.enabled;
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
+        saveToAutoSave();
+        showToast(headerConfig.enabled ? 'ヘッダー（日付）を ON にしました' : 'ヘッダー（日付）を OFF にしました');
+      });
+    }
+    if (headerMenuBtn && headerPopover) {
+      headerMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = headerMenuBtn.getBoundingClientRect();
+        headerPopover.style.top = (rect.bottom + 4) + 'px';
+        headerPopover.style.left = Math.min(rect.left - 120, window.innerWidth - 270) + 'px';
+        if (footerPopover) footerPopover.classList.add('hidden');
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        headerPopover.classList.toggle('hidden');
+      });
+    }
+    if (headerDateInput) {
+      headerDateInput.addEventListener('change', () => {
+        headerConfig.dateIso = headerDateInput.value || getTodayIsoString();
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
+        saveToAutoSave();
+      });
+    }
+    if (headerTodayBtn) {
+      headerTodayBtn.addEventListener('click', () => {
+        headerConfig.dateIso = getTodayIsoString();
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
+        saveToAutoSave();
+        showToast(`ヘッダー日付を本日（${formatDateYyyyMmDdAaa(headerConfig.dateIso)}）に戻しました`);
+      });
+    }
+    if (headerCoverSelect) {
+      headerCoverSelect.addEventListener('change', () => {
+        headerConfig.includeCover = headerCoverSelect.value === 'include';
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
+        saveToAutoSave();
+        showToast(headerConfig.includeCover ? '表紙（1ページ目）にも日付を表示します' : '表紙（1ページ目）には日付を入れず、2ページ目から表示します');
+      });
+    }
+
     if (footerToggleBtn) {
       footerToggleBtn.addEventListener('click', () => {
         footerConfig.enabled = !footerConfig.enabled;
-        updateFooterUIControls();
-        renderPaperFooters();
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
         saveToAutoSave();
         showToast(footerConfig.enabled ? '自動フッターを ON にしました' : '自動フッターを OFF にしました');
       });
     }
-    if (footerCoverToggleBtn) {
-      footerCoverToggleBtn.addEventListener('click', () => {
-        footerConfig.countCover = !footerConfig.countCover;
-        updateFooterUIControls();
-        renderPaperFooters();
+    if (footerMenuBtn && footerPopover) {
+      footerMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = footerMenuBtn.getBoundingClientRect();
+        footerPopover.style.top = (rect.bottom + 4) + 'px';
+        footerPopover.style.left = Math.min(rect.left - 120, window.innerWidth - 260) + 'px';
+        if (headerPopover) headerPopover.classList.add('hidden');
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        footerPopover.classList.toggle('hidden');
+      });
+    }
+    if (footerCoverSelect) {
+      footerCoverSelect.addEventListener('change', () => {
+        footerConfig.countCover = footerCoverSelect.value === 'count';
+        updateHeaderFooterUIControls();
+        renderPaperHeadersAndFooters();
         saveToAutoSave();
         showToast(footerConfig.countCover ? '表紙（1ページ目）をページ数にカウントします' : '表紙（1ページ目）を除外し、2ページ目から 1 としてカウントします');
       });
@@ -950,6 +1140,9 @@
           title: docTitleInput.value,
           html: editor.innerHTML,
           fontFamily: editor.style.fontFamily || '',
+          headerEnabled: headerConfig.enabled,
+          headerDateIso: headerConfig.dateIso,
+          headerIncludeCover: headerConfig.includeCover,
           footerEnabled: footerConfig.enabled,
           footerCountCover: footerConfig.countCover,
           updatedAt: new Date().toLocaleTimeString('ja-JP')
@@ -967,9 +1160,12 @@
         if (payload.title) docTitleInput.value = payload.title;
         if (payload.html) editor.innerHTML = payload.html;
         if (payload.fontFamily) editor.style.fontFamily = payload.fontFamily;
+        if (typeof payload.headerEnabled === 'boolean') headerConfig.enabled = payload.headerEnabled;
+        if (typeof payload.headerDateIso === 'string' && payload.headerDateIso) headerConfig.dateIso = payload.headerDateIso;
+        if (typeof payload.headerIncludeCover === 'boolean') headerConfig.includeCover = payload.headerIncludeCover;
         if (typeof payload.footerEnabled === 'boolean') footerConfig.enabled = payload.footerEnabled;
         if (typeof payload.footerCountCover === 'boolean') footerConfig.countCover = payload.footerCountCover;
-        updateFooterUIControls();
+        updateHeaderFooterUIControls();
         saveStatusText.textContent = `前回の作業内容を復元しました`;
       } catch (e) {}
     }
@@ -1035,9 +1231,12 @@
       editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
       editor.style.fontFamily = '';
       fontFamilySelect.value = 'KEEP';
+      headerConfig.enabled = true;
+      headerConfig.dateIso = getTodayIsoString();
+      headerConfig.includeCover = true;
       footerConfig.enabled = true;
       footerConfig.countCover = true;
-      updateFooterUIControls();
+      updateHeaderFooterUIControls();
       activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
       onEditorChange();
@@ -1146,6 +1345,8 @@
     document.addEventListener('click', (e) => {
       if (!foreColorPopover.contains(e.target)) foreColorPopover.classList.add('hidden');
       if (!hiliteColorPopover.contains(e.target)) hiliteColorPopover.classList.add('hidden');
+      if (headerPopover && !headerPopover.contains(e.target) && e.target !== headerMenuBtn) headerPopover.classList.add('hidden');
+      if (footerPopover && !footerPopover.contains(e.target) && e.target !== footerMenuBtn) footerPopover.classList.add('hidden');
       if (!openDropdown.contains(e.target) && e.target !== openDocBtn) openDropdown.classList.add('hidden');
       if (!saveDropdown.contains(e.target) && e.target !== saveDocBtn) saveDropdown.classList.add('hidden');
     });
@@ -1517,17 +1718,22 @@
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const cleanBody = getCleanEditorClone().innerHTML;
       const font = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
+      const headerDateText = formatDateYyyyMmDdAaa(headerConfig.dateIso);
+      const headerMeta = `<meta name="sejipad-header-enabled" content="${headerConfig.enabled ? '1' : '0'}">\n<meta name="sejipad-header-date" content="${headerConfig.dateIso}">\n<meta name="sejipad-header-include-cover" content="${headerConfig.includeCover ? '1' : '0'}">`;
       const footerMeta = `<meta name="sejipad-footer-enabled" content="${footerConfig.enabled ? '1' : '0'}">\n<meta name="sejipad-footer-count-cover" content="${footerConfig.countCover ? '1' : '0'}">`;
-      const printPageStyle = footerConfig.enabled
-        ? `@page{margin:20mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:10pt;color:#64748b;}}`
+      const printPageStyle = (headerConfig.enabled || footerConfig.enabled)
+        ? `@page{margin:20mm 16mm;${headerConfig.enabled ? `@top-right{content:"${headerDateText}";font-size:10pt;color:#64748b;}` : ''}${footerConfig.enabled ? `@bottom-center{content:"- " counter(page) " / " counter(pages) " -";font-size:10pt;color:#64748b;}` : ''}}`
         : '';
       const pageHeight = getEffectivePageHeightPx();
       const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
       const totalPagesEst = 1 + Math.ceil(overflowPx / pageHeight);
-      const footerNoteHtml = footerConfig.enabled
-        ? `\n<footer style="margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
+      const headerNoteHtml = headerConfig.enabled
+        ? `<header data-sejipad-auto="header" style="width:100%;text-align:right;font-size:12px;color:#64748b;margin-bottom:0.75rem;">${headerDateText}</header>\n`
         : '';
-      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n${footerMeta}\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${printPageStyle}</style>\n</head>\n<body>\n${cleanBody}${footerNoteHtml}\n</body>\n</html>`;
+      const footerNoteHtml = footerConfig.enabled
+        ? `\n<footer data-sejipad-auto="footer" style="width:100%;margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
+        : '';
+      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n${headerMeta}\n${footerMeta}\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${printPageStyle}</style>\n</head>\n<body>\n${headerNoteHtml}${cleanBody}${footerNoteHtml}\n</body>\n</html>`;
     }
 
     // HTML文書から元のフォント設定と本文を抽出してエディタに適用
@@ -1548,14 +1754,18 @@
         }
       }
 
-      // 既存ファイルを開いたときは自動的にフッターを適用しない（常にOFFで開く）
+      // 既存ファイルを開いたときは自動的にヘッダー・フッターを適用しない（常にOFFで開く）
+      headerConfig.enabled = false;
       footerConfig.enabled = false;
-      updateFooterUIControls();
+      updateHeaderFooterUIControls();
 
-      // 書き出し時に付与された末尾の自動フッター要素があれば除去して二重化を防ぐ
-      const trailingFooter = doc.body ? doc.body.querySelector(':scope > footer:last-child') : null;
-      if (trailingFooter && /^-\s*\d+\s*\/\s*\d+\s*-$/.test(trailingFooter.textContent.trim())) {
-        trailingFooter.remove();
+      // 書き出し時に付与された自動ヘッダー・フッター要素があれば除去して二重化を防ぐ
+      if (doc.body) {
+        doc.body.querySelectorAll('[data-sejipad-auto="header"], [data-sejipad-auto="footer"]').forEach(el => el.remove());
+        const trailingFooter = doc.body.querySelector(':scope > footer:last-child');
+        if (trailingFooter && /^-\s*\d+\s*\/\s*\d+\s*-$/.test(trailingFooter.textContent.trim())) {
+          trailingFooter.remove();
+        }
       }
 
       editor.style.fontFamily = detectedFont || '';
@@ -1740,23 +1950,32 @@
 
       showToast('PDFを生成しています...');
       const worker = html2pdf().set({
-        margin: [12, 12, footerConfig.enabled ? 18 : 12, 12],
+        margin: [headerConfig.enabled ? 18 : 12, 12, footerConfig.enabled ? 18 : 12, 12],
         filename: sanitizeFilename(title) + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       }).from(wrapper);
 
-      if (footerConfig.enabled) {
+      if (headerConfig.enabled || footerConfig.enabled) {
         worker.toPdf().get('pdf').then((pdf) => {
           const pageTotal = pdf.internal.getNumberOfPages();
           for (let i = 1; i <= pageTotal; i++) {
-            const label = formatPageNumberLabel(i, pageTotal);
-            if (!label) continue;
             pdf.setPage(i);
             pdf.setFontSize(9);
             pdf.setTextColor(100, 116, 139);
-            pdf.text(label, pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 8, { align: 'center' });
+            if (headerConfig.enabled) {
+              const hLabel = formatHeaderDateForPage(i);
+              if (hLabel) {
+                pdf.text(hLabel, pdf.internal.pageSize.getWidth() - 14, 10, { align: 'right' });
+              }
+            }
+            if (footerConfig.enabled) {
+              const fLabel = formatPageNumberLabel(i, pageTotal);
+              if (fLabel) {
+                pdf.text(fLabel, pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 8, { align: 'center' });
+              }
+            }
           }
         }).save().then(() => showToast('PDF形式で保存しました'));
       } else {
@@ -1854,6 +2073,8 @@
         if (editorClone) {
           editorClone.innerHTML = `<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>`;
         }
+        const headerOverlayClone = bodyClone.querySelector('#paper-header-overlay');
+        if (headerOverlayClone) headerOverlayClone.innerHTML = '';
         const footerOverlayClone = bodyClone.querySelector('#paper-footer-overlay');
         if (footerOverlayClone) footerOverlayClone.innerHTML = '';
 
@@ -1926,9 +2147,10 @@
       const baseName = file.name.replace(/\.[^.]+$/, '');
       const ext = file.name.split('.').pop().toLowerCase();
       try {
-        // 既存ファイルを開いたときは自動的にフッターを適用しない
+        // 既存ファイルを開いたときは自動的にヘッダー・フッターを適用しない
+        headerConfig.enabled = false;
         footerConfig.enabled = false;
-        updateFooterUIControls();
+        updateHeaderFooterUIControls();
 
         if (ext === 'docx') {
           if (!window.mammoth) { showToast('Word読込ライブラリの準備中です'); return; }
@@ -2186,9 +2408,10 @@
         });
         const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
         const ext = fileMeta.name.split('.').pop().toLowerCase();
-        // 既存ファイルを開いたときは自動的にフッターを適用しない
+        // 既存ファイルを開いたときは自動的にヘッダー・フッターを適用しない
+        headerConfig.enabled = false;
         footerConfig.enabled = false;
-        updateFooterUIControls();
+        updateHeaderFooterUIControls();
 
         if (ext === 'docx') {
           const arrayBuffer = await res.arrayBuffer();
@@ -2277,16 +2500,39 @@
     function openPreviewModal() {
       previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
       previewBody.style.fontFamily = editor.style.fontFamily || '';
-      previewBody.innerHTML = getCleanEditorClone().innerHTML;
+      previewBody.innerHTML = '';
+      previewBody.className = 'preview-content p-6 sm:p-10 overflow-y-auto flex-1 leading-relaxed text-slate-800 flex flex-col justify-between min-h-[65vh]';
+
+      const topArea = document.createElement('div');
+      topArea.style.width = '100%';
+      if (headerConfig.enabled) {
+        const headerPreview = document.createElement('div');
+        headerPreview.style.cssText = 'width:100%;display:flex;justify-content:flex-end;align-items:center;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid #f1f5f9;font-size:0.75rem;color:#64748b;';
+        const headerSpan = document.createElement('span');
+        headerSpan.style.marginLeft = 'auto';
+        headerSpan.textContent = headerConfig.includeCover
+          ? `${formatDateYyyyMmDdAaa(headerConfig.dateIso)}`
+          : `${formatDateYyyyMmDdAaa(headerConfig.dateIso)}（表紙は非表示・2ページ目から表示）`;
+        headerPreview.appendChild(headerSpan);
+        topArea.appendChild(headerPreview);
+      }
+      const contentWrap = document.createElement('div');
+      contentWrap.style.width = '100%';
+      contentWrap.innerHTML = getCleanEditorClone().innerHTML;
+      topArea.appendChild(contentWrap);
+      previewBody.appendChild(topArea);
+
       if (footerConfig.enabled) {
         const pageHeight = getEffectivePageHeightPx();
         const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
         const totalPages = 1 + Math.ceil(overflowPx / pageHeight);
         const footerPreview = document.createElement('div');
-        footerPreview.className = 'mt-8 pt-3 border-t border-slate-200 text-center text-xs text-slate-500';
-        footerPreview.textContent = footerConfig.countCover
-          ? `フッター表示: ON（例: - 1 / ${totalPages} - / 表紙カウント: あり）`
-          : `フッター表示: ON（表紙は非表示、2ページ目から - 1 / ${Math.max(1, totalPages - 1)} -）`;
+        footerPreview.style.cssText = 'width:100%;display:flex;justify-content:center;align-items:center;margin-top:2.5rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;font-size:0.75rem;color:#64748b;text-align:center;';
+        const footerSpan = document.createElement('span');
+        footerSpan.textContent = footerConfig.countCover
+          ? `- 1 / ${totalPages} -`
+          : `（表紙は番号なし / 2ページ目から - 1 / ${Math.max(1, totalPages - 1)} -）`;
+        footerPreview.appendChild(footerSpan);
         previewBody.appendChild(footerPreview);
       }
       previewModal.classList.remove('hidden');
@@ -2380,7 +2626,7 @@
       applyFoldingState();
       updateOutline();
       updateStatus();
-      renderPaperFooters();
+      renderPaperHeadersAndFooters();
       checkMarkdownCompatibility();
       saveToAutoSave();
     }
@@ -2403,8 +2649,8 @@
       }
       onEditorChange();
     });
-    editor.addEventListener('keyup', () => { updateStatus(); renderPaperFooters(); syncVoiceCursorPosition(); });
-    editor.addEventListener('mouseup', () => { updateStatus(); renderPaperFooters(); syncVoiceCursorPosition(); });
+    editor.addEventListener('keyup', () => { updateStatus(); renderPaperHeadersAndFooters(); syncVoiceCursorPosition(); });
+    editor.addEventListener('mouseup', () => { updateStatus(); renderPaperHeadersAndFooters(); syncVoiceCursorPosition(); });
     docTitleInput.addEventListener('input', saveToAutoSave);
 
     // アプリ（タブ・ウィンドウ）を閉じるときに必ず確認ダイアログを表示
