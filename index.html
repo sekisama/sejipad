@@ -80,6 +80,32 @@
       margin: 1.25rem 0;
     }
 
+    /* 改ページ（Page Break）表示・印刷・プレビュー制御 */
+    .sejipad-page-break {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 1.75rem 0;
+      padding: 0.35rem 0;
+      color: #0284c7;
+      font-size: 11px;
+      font-weight: 700;
+      user-select: none;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sejipad-page-break::before,
+    .sejipad-page-break::after {
+      content: '';
+      flex: 1;
+      border-top: 1.5px dashed #38bdf8;
+    }
+    .preview-content .sejipad-page-break {
+      margin: 2rem 0;
+      color: #94a3b8;
+    }
+
     /* 見出しの折りたたみアイコン（CSS疑似要素で本文データに混入させない） */
     /* Markdown非対応書式のハイライト警告＆理由バッジ */
     body:not(.hide-md-highlights) .md-unsupported {
@@ -205,45 +231,54 @@
       display: flex !important;
       justify-content: center !important;
       text-align: center !important;
-      font-size: 1rem !important;
-      color: #64748b;
+    /* 改ページ（Page Break）表示・印刷・プレビュー制御（次の用紙へ移動したように見せる） */
+    .sejipad-page-break {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      position: relative;
+      height: 54px;
+      margin: 2.75rem -1.5rem 2.5rem -1.5rem;
+      background-color: #f1f5f9;
       border-top: 1px solid #cbd5e1;
-      padding-top: 0.65rem;
-      margin-top: 2.5rem;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: inset 0 6px 8px -6px rgba(15, 23, 42, 0.14), inset 0 -6px 8px -6px rgba(15, 23, 42, 0.08);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      user-select: none;
+      page-break-after: always;
+      break-after: page;
     }
-
-    /* スクロールバー調整 */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* 印刷専用スタイル */
-    @media print {
-      body * { visibility: hidden; }
-      #paper-sheet, #paper-sheet * { visibility: visible; }
-      #paper-sheet {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
+    @media (min-width: 640px) {
+      .sejipad-page-break {
+        margin-left: -2.5rem;
+        margin-right: -2.5rem;
       }
-      .editor-content h1::before,
-      .editor-content h2::before,
-      .editor-content h3::before {
-        display: none !important;
+    }
+    @media (min-width: 768px) {
+      .sejipad-page-break {
+        margin-left: -3rem;
+        margin-right: -3rem;
       }
-      .folded-hidden {
-        display: block !important;
-      }
-      .md-unsupported {
-        background-color: transparent !important;
-        outline: none !important;
-      }
-      #paper-md-reasons-overlay {
-        display: none !important;
+    }
+    .sejipad-page-break::before,
+    .sejipad-page-break::after {
+      content: '──────────';
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: -1px;
+    }
+    .preview-content .sejipad-page-break {
+      margin: 2.25rem -1.5rem;
+      height: 44px;
+      color: #64748b;
+    }
+    @media (min-width: 640px) {
+      .preview-content .sejipad-page-break {
+        margin-left: -2.5rem;
+        margin-right: -2.5rem;
       }
     }
   </style>
@@ -263,7 +298,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.930</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.933</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -368,10 +403,10 @@
   </div>
 
   <!-- Markdown非対応書式警告バー -->
-  <div id="md-warning-bar" class="hidden bg-amber-50/95 border-b border-amber-200 px-4 py-1.5 flex items-center justify-between gap-2 text-xs text-amber-900 shrink-0 z-10">
+  <div id="md-warning-bar" class="bg-amber-50/95 border-b border-amber-200 px-4 py-1.5 flex items-center justify-between gap-2 text-xs text-amber-900 shrink-0 z-10 hidden">
     <div class="flex items-center gap-2 min-w-0 flex-1">
       <span>⚠️</span>
-      <span id="md-warning-text" class="truncate font-medium">Markdown形式 (.md) では保存されない装飾が含まれています。</span>
+      <span id="md-warning-text" class="truncate font-medium">Markdown (.md) 非対応の装飾があります【理由: 改ページ】</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button id="toggle-md-highlight-btn" type="button" class="px-2.5 py-0.5 rounded bg-amber-600 text-white hover:bg-amber-700 font-bold text-[11px] transition-colors">🔍 強調表示: ON</button>
@@ -392,7 +427,7 @@
   <div class="bg-white border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 z-10 text-xs">
     <!-- アンドゥ・リドゥ（最大20回） -->
     <div class="flex items-center gap-0.5 shrink-0">
-      <button id="undo-btn" type="button" disabled="" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-opacity" title="元に戻す (Ctrl+Z / 残り0回・最大20回)">
+      <button id="undo-btn" type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-opacity" title="元に戻す (Ctrl+Z / 残り4回・最大20回)">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
       </button>
       <button id="redo-btn" type="button" disabled="" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-opacity" title="やり直し (Ctrl+Y / 残り0回・最大20回)">
@@ -473,6 +508,7 @@
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="11" y1="10" x2="21" y2="10"></line><line x1="11" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line><polyline points="7 9 3 12 7 15"></polyline></svg>
     </button>
     <button id="insert-hr-btn" type="button" class="px-2 py-1 rounded hover:bg-slate-100 text-slate-700 font-bold" title="Markdown対応の水平区切り線を挿入 (---)">― 区切り線</button>
+    <button id="insert-pagebreak-btn" type="button" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold" title="改ページを挿入 (Ctrl+Enter)">📄 改ページ</button>
     <button data-cmd="removeFormat" type="button" class="fmt-btn px-2 py-1 rounded hover:bg-slate-100 text-slate-500" title="書式解除 (Ctrl+\)">書式解除</button>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
@@ -559,15 +595,13 @@
   <footer class="bg-white border-t border-slate-200 px-4 py-1 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
     <div class="flex items-center gap-3">
       <span id="cursor-format-info">現在の段落: 標準テキスト</span>
-      <span id="page-count-info" class="text-slate-400">ページ: 1 / 1</span>
+      <span id="page-count-info" class="text-slate-400">ページ: 1 / 2</span>
     </div>
-    <div id="char-count">文字数: 5</div>
+    <div id="char-count">文字数: 18</div>
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-200 z-50">
-    通知メッセージ
-  </div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- 非表示のファイル選択input -->
   <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
@@ -637,16 +671,16 @@
   </div>
 
   <!-- 5. プレビューモーダル -->
-  <div id="preview-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+  <div id="preview-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <span id="preview-doc-title" class="font-bold text-sm text-slate-800 truncate">プレビュー</span>
+        <span id="preview-doc-title" class="font-bold text-sm text-slate-800 truncate">無題のドキュメント</span>
         <div class="flex items-center gap-2">
           <button id="modal-print-btn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🖨 印刷する</button>
           <button id="close-preview-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">✕ 閉じる</button>
         </div>
       </div>
-      <div id="preview-body" class="p-6 sm:p-10 overflow-y-auto preview-content text-sm sm:text-base leading-relaxed select-text"></div>
+      <div id="preview-body" class="p-6 sm:p-10 overflow-y-auto preview-content text-sm sm:text-base leading-relaxed select-text"><div class="preview-header-bar">2026/12/11(金)</div><div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p>123</p><p><br></p><div class="sejipad-page-break" contenteditable="false" data-page-break="true">📄 改ページ</div><p>123</p></div><div class="preview-footer-bar">- 1 / 2 -</div></div>
     </div>
   </div>
 
@@ -663,13 +697,13 @@
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>太字</span><kbd class="font-bold">Ctrl + B</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>斜体</span><kbd class="font-bold">Ctrl + I</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>下線</span><kbd class="font-bold">Ctrl + U</kbd></div>
+        <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>改ページを挿入</span><kbd class="font-bold">Ctrl + Enter</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>大見出し (H1)</span><kbd class="font-bold">Ctrl + Alt + 1</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>中見出し (H2)</span><kbd class="font-bold">Ctrl + Alt + 2</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>小見出し (H3)</span><kbd class="font-bold">Ctrl + Alt + 3</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>標準テキスト</span><kbd class="font-bold">Ctrl + Alt + 0</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>音声入力切替</span><kbd class="font-bold">Ctrl + Shift + S</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>保存設定を開く</span><kbd class="font-bold">Ctrl + S</kbd></div>
-        <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>開くメニュー</span><kbd class="font-bold">Ctrl + O</kbd></div>
       </div>
     </div>
   </div>
@@ -1073,6 +1107,7 @@
     const hiliteColorResetBtn = document.getElementById('hilite-color-reset-btn');
     const hiliteColorCustom = document.getElementById('hilite-color-custom');
     const insertHrBtn = document.getElementById('insert-hr-btn');
+    const insertPagebreakBtn = document.getElementById('insert-pagebreak-btn');
 
     const toFullwidthBtn = document.getElementById('to-fullwidth-btn');
     const toggleWidthBtn = document.getElementById('toggle-width-btn');
@@ -1122,7 +1157,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.930';
+    const APP_VERSION = 'v0.933';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1199,16 +1234,49 @@
     }
 
     function computeDocumentPages() {
-      const sheetHeight = paperSheet ? paperSheet.offsetHeight : 900;
-      const pageUnitPx = 960;
-      const rawPages = Math.max(1, Math.ceil(sheetHeight / pageUnitPx));
-      return { rawPages, pageUnitPx };
+      const pageUnitPx = 980;
+      const explicitBreaks = editor ? Array.from(editor.querySelectorAll('.sejipad-page-break')).filter(b => !b.closest('.folded-hidden')) : [];
+
+      if (explicitBreaks.length > 0) {
+        const paperRect = paperSheet ? paperSheet.getBoundingClientRect() : { top: 0, height: 900 };
+        const pageTops = [0];
+        const breakTops = [];
+        explicitBreaks.forEach(br => {
+          const r = br.getBoundingClientRect();
+          const relTop = Math.max(0, r.top - paperRect.top);
+          const relBottom = Math.max(0, r.bottom - paperRect.top);
+          breakTops.push(relTop);
+          pageTops.push(relBottom);
+        });
+        return { rawPages: pageTops.length, pageUnitPx, pageTops, breakTops };
+      }
+
+      // 実際のコンテンツ末尾位置を測定（min-h-[85vh]の空余白で2ページ目扱いになる不具合を防止）
+      let contentHeight = 0;
+      if (editor) {
+        const editorRect = editor.getBoundingClientRect();
+        const visibleChildren = Array.from(editor.children).filter(el => !el.classList.contains('folded-hidden'));
+        if (visibleChildren.length > 0) {
+          const lastEl = visibleChildren[visibleChildren.length - 1];
+          const lastRect = lastEl.getBoundingClientRect();
+          contentHeight = Math.max(0, lastRect.bottom - editorRect.top);
+        }
+      }
+
+      const rawPages = contentHeight <= pageUnitPx ? 1 : Math.ceil(contentHeight / pageUnitPx);
+      const pageTops = [];
+      const breakTops = [];
+      for (let i = 0; i < rawPages; i++) {
+        pageTops.push(i * pageUnitPx);
+        if (i > 0) breakTops.push(i * pageUnitPx);
+      }
+      return { rawPages, pageUnitPx, pageTops, breakTops };
     }
 
     function renderHeaderAndFooterOverlay() {
       if (!paperHfOverlay) return;
       paperHfOverlay.innerHTML = '';
-      const { rawPages, pageUnitPx } = computeDocumentPages();
+      const { rawPages, pageUnitPx, pageTops, breakTops } = computeDocumentPages();
       const dateStr = formatJapaneseHeaderDate(headerConfig.dateIso);
 
       if (pageCountInfo) {
@@ -1219,12 +1287,18 @@
         }
       }
 
+      const sheetHeight = paperSheet ? paperSheet.offsetHeight : 900;
+
       for (let p = 1; p <= rawPages; p++) {
-        const pageTopPx = (p - 1) * pageUnitPx;
+        const pageTopPx = pageTops[p - 1] !== undefined ? pageTops[p - 1] : (p - 1) * pageUnitPx;
+        const pageBottomBoundary = p < rawPages
+          ? (breakTops && breakTops[p - 1] !== undefined ? breakTops[p - 1] : p * pageUnitPx)
+          : sheetHeight;
+
         if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
           const hLine = document.createElement('div');
           hLine.className = 'paper-header-line';
-          hLine.style.top = `${pageTopPx + 14}px`;
+          hLine.style.top = `${pageTopPx + 10}px`;
           hLine.textContent = dateStr;
           paperHfOverlay.appendChild(hLine);
         }
@@ -1234,8 +1308,8 @@
             const fLine = document.createElement('div');
             fLine.className = 'paper-footer-line';
             const footerTop = p === rawPages
-              ? Math.max(pageTopPx + 40, (paperSheet ? paperSheet.offsetHeight : 900) - 34)
-              : pageTopPx + pageUnitPx - 34;
+              ? Math.max(pageTopPx + 40, sheetHeight - 34)
+              : Math.max(pageTopPx + 40, pageBottomBoundary - 32);
             fLine.style.top = `${footerTop}px`;
             fLine.textContent = label;
             paperHfOverlay.appendChild(fLine);
@@ -1669,18 +1743,71 @@
       });
     }
 
-    // 最近開いたファイル履歴管理（最大20件）
+    function insertPageBreakAtCursor() {
+      clearInitialPlaceholder(false);
+      editor.focus();
+
+      const pb = document.createElement('div');
+      pb.className = 'sejipad-page-break';
+      pb.contentEditable = 'false';
+      pb.setAttribute('data-page-break', 'true');
+      pb.textContent = '📄 改ページ';
+
+      const nextP = document.createElement('p');
+      nextP.innerHTML = '<br>';
+
+      const sel = window.getSelection();
+      let targetBlock = null;
+      if (sel && sel.rangeCount > 0) {
+        let node = sel.anchorNode;
+        while (node && node !== editor) {
+          if (node.parentNode === editor) {
+            targetBlock = node;
+            break;
+          }
+          node = node.parentNode;
+        }
+      }
+
+      if (targetBlock && targetBlock.parentNode === editor) {
+        targetBlock.parentNode.insertBefore(pb, targetBlock.nextSibling);
+        pb.parentNode.insertBefore(nextP, pb.nextSibling);
+      } else {
+        editor.appendChild(pb);
+        editor.appendChild(nextP);
+      }
+
+      const range = document.createRange();
+      range.setStart(nextP, 0);
+      range.collapse(true);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      onEditorChange();
+      scheduleHistoryCommit(true);
+      showToast('改ページを挿入しました');
+    }
+
+    if (insertPagebreakBtn) {
+      insertPagebreakBtn.addEventListener('click', insertPageBreakAtCursor);
+    }
+
+    // 最近開いたファイル履歴（最大20件・IndexedDBハンドル保持対応）
     const RECENT_FILES_KEY = 'sejipad_recent_files_v1';
-    const RECENT_HANDLES_DB = 'sejipad_handles_db';
     const recentFilesListEl = document.getElementById('recent-files-list');
     const clearRecentFilesBtn = document.getElementById('clear-recent-files-btn');
 
     function openHandlesDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return resolve(null);
-        const req = indexedDB.open(RECENT_HANDLES_DB, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open('SejiPadHandlesDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
           if (!db.objectStoreNames.contains('handles')) {
             db.createObjectStore('handles');
           }
@@ -2525,6 +2652,10 @@
           reasons.push(`文字配置(${align === 'center' ? '中央' : align === 'right' ? '右揃え' : '両端揃え'})`);
         }
 
+        if (el.classList && el.classList.contains('sejipad-page-break')) {
+          reasons.push('改ページ');
+        }
+
         if ((el.style && el.style.fontFamily) || (tag === 'FONT' && el.getAttribute('face'))) {
           reasons.push('個別フォント指定');
         }
@@ -2998,7 +3129,9 @@
       Array.from(cleanNode.children).forEach(el => {
         const tag = el.tagName ? el.tagName.toUpperCase() : '';
         if (!tag) return;
-        if (tag === 'H1') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+        if (el.classList && el.classList.contains('sejipad-page-break')) {
+          paragraphs.push(new Paragraph({ children: [], pageBreakBefore: true }));
+        } else if (tag === 'H1') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
         else if (tag === 'H2') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
         else if (tag === 'H3') paragraphs.push(new Paragraph({ children: extractTextRuns(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
         else if (tag === 'HR') paragraphs.push(new Paragraph({ text: '────────────────────────────────────────', alignment: AlignmentType.CENTER }));
@@ -3113,7 +3246,8 @@
       const lines = [];
       Array.from(container.children).forEach(el => {
         const tag = el.tagName.toUpperCase();
-        if (tag === 'H1') lines.push(`# ${inlineToMd(el).trim()}\n`);
+        if (el.classList && el.classList.contains('sejipad-page-break')) lines.push(`---\n`);
+        else if (tag === 'H1') lines.push(`# ${inlineToMd(el).trim()}\n`);
         else if (tag === 'H2') lines.push(`## ${inlineToMd(el).trim()}\n`);
         else if (tag === 'H3') lines.push(`### ${inlineToMd(el).trim()}\n`);
         else if (tag === 'HR') lines.push(`---\n`);
@@ -3751,6 +3885,7 @@
         if (e.key === '8' || e.key === '*') { e.preventDefault(); document.execCommand('insertUnorderedList'); onEditorChange(); }
       }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        if (e.key === 'Enter') { e.preventDefault(); insertPageBreakAtCursor(); }
         if (e.key.toLowerCase() === 'z') { e.preventDefault(); performUndo(); }
         if (e.key.toLowerCase() === 'y') { e.preventDefault(); performRedo(); }
         if (e.key === '\\') { e.preventDefault(); document.execCommand('removeFormat'); onEditorChange(); }
