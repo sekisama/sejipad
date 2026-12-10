@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.908</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.911</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -299,7 +299,7 @@
         <span>💾</span><span class="hidden sm:inline">上書き保存</span>
       </button>
 
-      <!-- 保存ドロップダウン -->
+      <!-- 保存ボタン（保存形式・保存先指定モーダルを開く） -->
       <div class="relative">
         <button id="save-doc-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold flex items-center gap-1 transition-colors">
           <span>📥</span><span class="hidden sm:inline">保存</span><span class="text-[10px]">▼</span>
@@ -326,10 +326,6 @@
           </button>
           <button id="save-txt-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2">
             <span>📄</span><span>テキスト形式で保存 (.txt)</span>
-          </button>
-          <div class="my-1 border-t border-slate-100"></div>
-          <button id="download-app-source-menu-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-700 font-bold flex items-center gap-2">
-            <span>📦</span><span>アプリ本体 (index.html) を保存</span>
           </button>
         </div>
       </div>
@@ -652,6 +648,66 @@
 
   <!-- 隠しファイル入力 -->
   <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
+
+  <!-- 保存形式・保存先指定モーダル -->
+  <div id="save-options-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-sky-50">
+        <span class="font-bold text-sm text-sky-900">📥 保存形式と保存先の指定</span>
+        <button id="close-save-options-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <!-- ファイル名 -->
+        <div class="space-y-1">
+          <label class="block font-bold text-slate-700">ファイル名</label>
+          <input id="save-modal-filename" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-slate-800" placeholder="文書タイトルを入力">
+        </div>
+
+        <!-- 保存先選択 -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700">1. 保存先を選択</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/70">
+              <input type="radio" name="save-dest-radio" value="local" checked="" class="accent-indigo-600">
+              <div>
+                <div class="font-bold text-slate-800">💻 ローカル (PC)</div>
+                <div class="text-[10px] text-slate-500">フォルダ指定 / ダウンロード</div>
+              </div>
+            </label>
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/70">
+              <input type="radio" name="save-dest-radio" value="onedrive" class="accent-sky-600">
+              <div>
+                <div class="font-bold text-slate-800">☁️ OneDrive</div>
+                <div class="text-[10px] text-slate-500">クラウドへ直接保存</div>
+              </div>
+            </label>
+          </div>
+          <div id="save-onedrive-folder-box" class="hidden pt-1 flex items-center justify-between bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 text-[11px]">
+            <span id="save-onedrive-folder-label" class="text-sky-900 font-bold truncate">保存先フォルダ: ルート</span>
+            <button id="save-choose-onedrive-folder-btn" type="button" class="text-sky-700 underline font-bold shrink-0 ml-2">フォルダ変更</button>
+          </div>
+        </div>
+
+        <!-- 保存形式選択 -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700">2. 保存形式を選択</label>
+          <select id="save-modal-format" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-800 focus:border-sky-500 focus:outline-none">
+            <option value="html">🌐 HTML形式 (.html) ― 書式・レイアウトを完全保持</option>
+            <option value="docx">📘 Word形式 (.docx) ― Microsoft Wordで編集可能</option>
+            <option value="pdf">📕 PDF形式 (.pdf) ― 印刷・配布用レイアウト固定</option>
+            <option value="md">📝 Markdown形式 (.md) ― プレーンテキスト構造化</option>
+            <option value="txt">📄 テキスト形式 (.txt) ― 文字データのみ</option>
+          </select>
+        </div>
+
+        <!-- 実行ボタン -->
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button id="cancel-save-options-btn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">キャンセル</button>
+          <button id="execute-save-options-btn" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-xs">保存を実行する</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- プレビューモーダル -->
   <div id="preview-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -984,7 +1040,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.908';
+    const APP_VERSION = 'v0.911';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -2137,41 +2193,211 @@
     }
 
     saveHtmlBtn.addEventListener('click', () => {
+      saveDropdown.classList.add('hidden');
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const blob = new Blob([buildFullHtmlDocument()], { type: 'text/html;charset=utf-8' });
       downloadBlob(blob, sanitizeFilename(title) + '.html');
       showToast('HTML形式でダウンロードしました');
     });
 
+    // 保存形式・保存先指定モーダル制御
+    const saveOptionsModal = document.getElementById('save-options-modal');
+    const closeSaveOptionsBtn = document.getElementById('close-save-options-btn');
+    const cancelSaveOptionsBtn = document.getElementById('cancel-save-options-btn');
+    const executeSaveOptionsBtn = document.getElementById('execute-save-options-btn');
+    const saveModalFilename = document.getElementById('save-modal-filename');
+    const saveModalFormat = document.getElementById('save-modal-format');
+    const saveOnedriveFolderBox = document.getElementById('save-onedrive-folder-box');
+    const saveOnedriveFolderLabel = document.getElementById('save-onedrive-folder-label');
+    const saveChooseOnedriveFolderBtn = document.getElementById('save-choose-onedrive-folder-btn');
+    const saveModalAppSourceBtn = document.getElementById('save-modal-app-source-btn');
+
+    function updateSaveModalDestUI() {
+      const dest = document.querySelector('input[name="save-dest-radio"]:checked')?.value || 'local';
+      if (dest === 'onedrive') {
+        saveOnedriveFolderBox.classList.remove('hidden');
+        const folderPath = onedriveFolderStack.map(f => f.name).join(' / ');
+        saveOnedriveFolderLabel.textContent = `保存先フォルダ: ${folderPath}`;
+      } else {
+        saveOnedriveFolderBox.classList.add('hidden');
+      }
+    }
+
+    function openSaveOptionsModal() {
+      openDropdown.classList.add('hidden');
+      saveDropdown.classList.add('hidden');
+      saveModalFilename.value = docTitleInput.value.trim() || '無題のドキュメント';
+      const defaultDest = activeFileContext.source === 'onedrive' ? 'onedrive' : 'local';
+      const radio = document.querySelector(`input[name="save-dest-radio"][value="${defaultDest}"]`);
+      if (radio) radio.checked = true;
+      const validExts = ['html', 'docx', 'pdf', 'md', 'txt'];
+      saveModalFormat.value = validExts.includes(activeFileContext.ext) ? activeFileContext.ext : 'html';
+      updateSaveModalDestUI();
+      saveOptionsModal.classList.remove('hidden');
+    }
+
+    if (saveDocBtn) {
+      saveDocBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSaveOptionsModal();
+      });
+    }
+    document.querySelectorAll('input[name="save-dest-radio"]').forEach(r => {
+      r.addEventListener('change', updateSaveModalDestUI);
+    });
+    if (closeSaveOptionsBtn) closeSaveOptionsBtn.addEventListener('click', () => saveOptionsModal.classList.add('hidden'));
+    if (cancelSaveOptionsBtn) cancelSaveOptionsBtn.addEventListener('click', () => saveOptionsModal.classList.add('hidden'));
+    if (saveOptionsModal) saveOptionsModal.addEventListener('click', (e) => { if (e.target === saveOptionsModal) saveOptionsModal.classList.add('hidden'); });
+    if (saveModalAppSourceBtn) {
+      saveModalAppSourceBtn.addEventListener('click', () => {
+        saveOptionsModal.classList.add('hidden');
+        downloadAppSourceFile();
+      });
+    }
+    if (saveChooseOnedriveFolderBtn) {
+      saveChooseOnedriveFolderBtn.addEventListener('click', () => {
+        saveOptionsModal.classList.add('hidden');
+        inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || DEFAULT_MS_CLIENT_ID;
+        if (inputGeminiApiKey) inputGeminiApiKey.value = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
+        switchCloudTab('onedrive');
+        cloudModal.classList.remove('hidden');
+        if (!msAccessToken) loginOneDrive();
+        else fetchOneDriveFiles();
+      });
+    }
+
+    async function generatePdfBlob(title) {
+      if (!window.html2pdf) throw new Error('PDFライブラリの読み込み中です');
+      const wrapper = document.createElement('div');
+      wrapper.style.padding = '20px';
+      wrapper.style.fontFamily = "'BIZ UDGothic', monospace";
+      wrapper.style.color = '#1e293b';
+      wrapper.style.lineHeight = '1.8';
+
+      const titleEl = document.createElement('h1');
+      titleEl.textContent = title;
+      titleEl.style.fontSize = '20px';
+      titleEl.style.borderBottom = '2px solid #1e293b';
+      titleEl.style.paddingBottom = '6px';
+      titleEl.style.marginBottom = '16px';
+      wrapper.appendChild(titleEl);
+      wrapper.appendChild(getCleanEditorClone());
+
+      const worker = html2pdf().set({
+        margin: [16, 12, 16, 12],
+        filename: sanitizeFilename(title) + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(wrapper).toPdf();
+
+      const pdf = await worker.get('pdf');
+      const totalPages = pdf.internal.getNumberOfPages();
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const dateStr = formatJapaneseHeaderDate(headerConfig.dateIso);
+
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(11);
+        pdf.setTextColor(100, 116, 139);
+        if (headerConfig.enabled && dateStr && (headerConfig.includeCover || i > 1)) {
+          pdf.text(dateStr, pageW - 12, 10, { align: 'right' });
+        }
+        if (footerConfig.enabled) {
+          const label = formatPageLabel(i, totalPages);
+          if (label) pdf.text(label, pageW / 2, pageH - 8, { align: 'center' });
+        }
+      }
+      return pdf.output('blob');
+    }
+
+    if (executeSaveOptionsBtn) {
+      executeSaveOptionsBtn.addEventListener('click', async () => {
+        const chosenTitle = saveModalFilename.value.trim() || '無題のドキュメント';
+        docTitleInput.value = chosenTitle;
+        const dest = document.querySelector('input[name="save-dest-radio"]:checked')?.value || 'local';
+        const fmt = saveModalFormat.value || 'html';
+        saveOptionsModal.classList.add('hidden');
+
+        if (dest === 'onedrive') {
+          await uploadToOneDriveWithFormat(chosenTitle, fmt);
+        } else {
+          await saveToLocalWithFormat(chosenTitle, fmt);
+        }
+      });
+    }
+
+    async function saveToLocalWithFormat(title, fmt) {
+      const safeName = sanitizeFilename(title);
+      const extMap = {
+        html: { desc: 'HTML文書', mime: 'text/html', ext: '.html' },
+        docx: { desc: 'Word文書', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: '.docx' },
+        pdf: { desc: 'PDF文書', mime: 'application/pdf', ext: '.pdf' },
+        md: { desc: 'Markdown文書', mime: 'text/markdown', ext: '.md' },
+        txt: { desc: 'テキスト文書', mime: 'text/plain', ext: '.txt' }
+      };
+      const meta = extMap[fmt] || extMap.html;
+      let dataToSave;
+      let mimeType;
+
+      try {
+        if (fmt === 'pdf') {
+          showToast('PDFを生成しています...');
+          dataToSave = await generatePdfBlob(title);
+          mimeType = 'application/pdf';
+        } else {
+          const payload = await buildContentByExtension(fmt);
+          dataToSave = payload.data;
+          mimeType = payload.mimeType;
+        }
+
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: safeName + meta.ext,
+              types: [{ description: meta.desc, accept: { [meta.mime]: [meta.ext] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(dataToSave);
+            await writable.close();
+            const savedExt = handle.name.split('.').pop().toLowerCase();
+            activeFileContext = { source: 'local', fileId: null, fileName: handle.name, ext: savedExt, localHandle: handle };
+            updateStorageTargetUI();
+            showToast(`「${handle.name}」を保存しました`);
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+
+        const blob = dataToSave instanceof Blob ? dataToSave : new Blob([dataToSave], { type: mimeType });
+        downloadBlob(blob, safeName + meta.ext);
+        showToast(`${fmt.toUpperCase()}形式（${safeName + meta.ext}）でダウンロードしました`);
+      } catch (err) {
+        showToast('保存に失敗しました: ' + err.message);
+      }
+    }
+
     async function saveToLocalDirect(useExistingHandle = false) {
+      saveDropdown.classList.add('hidden');
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const targetExt = (useExistingHandle && activeFileContext.ext) ? activeFileContext.ext : 'html';
-      const contentPayload = await buildContentByExtension(targetExt);
-
-      if (window.showSaveFilePicker) {
+      if (useExistingHandle && activeFileContext.localHandle && window.showSaveFilePicker) {
         try {
-          let handle = useExistingHandle ? activeFileContext.localHandle : null;
-          if (!handle) {
-            handle = await window.showSaveFilePicker({
-              suggestedName: sanitizeFilename(title) + '.html',
-              types: [{ description: 'HTML文書', accept: { 'text/html': ['.html'] } }]
-            });
-          }
-          const writable = await handle.createWritable();
+          const contentPayload = targetExt === 'pdf'
+            ? { data: await generatePdfBlob(title), mimeType: 'application/pdf' }
+            : await buildContentByExtension(targetExt);
+          const writable = await activeFileContext.localHandle.createWritable();
           await writable.write(contentPayload.data);
           await writable.close();
-          const savedExt = handle.name.split('.').pop().toLowerCase();
-          activeFileContext = { source: 'local', fileId: null, fileName: handle.name, ext: savedExt, localHandle: handle };
-          updateStorageTargetUI();
-          showToast(`ローカルファイル「${handle.name}」に上書き保存しました`);
+          showToast(`ローカルファイル「${activeFileContext.fileName}」に上書き保存しました`);
           return;
         } catch (err) {
           if (err.name === 'AbortError') return;
         }
       }
-      const blob = new Blob([contentPayload.data], { type: contentPayload.mimeType });
-      downloadBlob(blob, sanitizeFilename(title) + '.' + targetExt);
-      showToast(`${targetExt.toUpperCase()}形式で保存しました`);
+      await saveToLocalWithFormat(title, targetExt);
     }
 
     saveLocalDirectBtn.addEventListener('click', () => saveToLocalDirect(false));
@@ -2771,9 +2997,12 @@
         const res = await fetch(`https://graph.microsoft.com/v1.0/me/drive/items/${fileMeta.id}/content`, {
           headers: { Authorization: `Bearer ${msAccessToken}` }
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
         const ext = fileMeta.name.split('.').pop().toLowerCase();
+
         if (ext === 'docx') {
+          if (!window.mammoth) { showToast('Word読込ライブラリの準備中です'); return; }
           const arrayBuffer = await res.arrayBuffer();
           const result = await window.mammoth.convertToHtml({ arrayBuffer });
           docTitleInput.value = baseName;
@@ -2783,8 +3012,9 @@
         } else {
           const text = await res.text();
           docTitleInput.value = baseName;
-          if (ext === 'html' || ext === 'htm') applyHtmlDocumentWithFont(text);
-          else if (ext === 'md' || ext === 'markdown') {
+          if (ext === 'html' || ext === 'htm') {
+            applyHtmlDocumentWithFont(text);
+          } else if (ext === 'md' || ext === 'markdown') {
             editor.style.fontFamily = '';
             fontFamilySelect.value = 'KEEP';
             editor.innerHTML = markdownToHtml(text);
@@ -2794,18 +3024,64 @@
             editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
           }
         }
+
         // 既存ファイル読込時はヘッダー・フッターともに自動適用しない
         headerConfig.enabled = false;
         footerConfig.enabled = false;
         updateHeaderFooterUI();
 
-        activeFileContext = { source: 'onedrive', fileId: fileMeta.id, fileName: fileMeta.name, ext, localHandle: null };
+        activeFileContext = {
+          source: 'onedrive',
+          fileId: fileMeta.id,
+          fileName: fileMeta.name,
+          ext,
+          localHandle: null
+        };
         updateStorageTargetUI();
-        onEditorChange();
         cloudModal.classList.add('hidden');
-        showToast(`OneDriveから「${fileMeta.name}」を開きました`);
+        onEditorChange();
+        showToast(`OneDriveの「${fileMeta.name}」を読み込みました`);
       } catch (err) {
-        showToast('OneDriveからの読み込みに失敗しました');
+        showToast('OneDriveからの読み込みに失敗しました: ' + err.message);
+      }
+    }
+
+    async function uploadToOneDriveWithFormat(title, fmt) {
+      if (!msAccessToken) {
+        await loginOneDrive(() => uploadToOneDriveWithFormat(title, fmt));
+        return;
+      }
+      const fileName = `${sanitizeFilename(title)}.${fmt}`;
+      const currentFolderId = onedriveFolderStack[onedriveFolderStack.length - 1].id || 'root';
+      try {
+        showToast(`OneDriveに「${fileName}」を保存中...`);
+        const payload = fmt === 'pdf'
+          ? { data: await generatePdfBlob(title), mimeType: 'application/pdf' }
+          : await buildContentByExtension(fmt);
+
+        const url = currentFolderId === 'root'
+          ? `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`
+          : `https://graph.microsoft.com/v1.0/me/drive/items/${currentFolderId}:/${encodeURIComponent(fileName)}:/content`;
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${msAccessToken}`, 'Content-Type': payload.mimeType },
+          body: payload.data
+        });
+        const savedFile = await res.json();
+        if (savedFile && savedFile.id) {
+          activeFileContext = {
+            source: 'onedrive',
+            fileId: savedFile.id,
+            fileName: savedFile.name || fileName,
+            ext: fmt,
+            localHandle: null
+          };
+          updateStorageTargetUI();
+          showToast(`OneDriveに「${fileName}」を保存しました`);
+        }
+      } catch (err) {
+        showToast('OneDriveへの保存に失敗しました');
       }
     }
 
@@ -2918,7 +3194,7 @@
       }
       if (e.ctrlKey && !e.shiftKey && !e.altKey) {
         if (e.key === '\\') { e.preventDefault(); document.execCommand('removeFormat'); onEditorChange(); }
-        if (e.key.toLowerCase() === 's') { e.preventDefault(); openDropdown.classList.add('hidden'); saveDropdown.classList.toggle('hidden'); }
+        if (e.key.toLowerCase() === 's') { e.preventDefault(); openSaveOptionsModal(); }
         if (e.key.toLowerCase() === 'o') { e.preventDefault(); saveDropdown.classList.add('hidden'); openDropdown.classList.toggle('hidden'); }
         if (e.key.toLowerCase() === 'n') { e.preventDefault(); confirmBar.classList.remove('hidden'); }
         if (e.key.toLowerCase() === 'p') { e.preventDefault(); window.print(); }
