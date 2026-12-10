@@ -139,6 +139,34 @@
       transition: background-color 0.15s ease;
     }
 
+    /* 用紙上のページ区切り＆自動フッター表示 */
+    #paper-sheet {
+      position: relative;
+    }
+    .paper-footer-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+    .paper-footer-line {
+      position: absolute;
+      left: 1.5rem;
+      right: 1.5rem;
+      transform: translateY(-100%);
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .paper-footer-line.is-last-page {
+      border-bottom: none;
+    }
+
     /* スクロールバー調整 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -164,6 +192,9 @@
       }
       .folded-hidden {
         display: block !important;
+      }
+      .paper-footer-overlay {
+        display: none !important;
       }
     }
   </style>
@@ -393,6 +424,35 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
+    <!-- フッター（ページ番号）設定 -->
+    <div class="relative shrink-0">
+      <div class="flex items-center rounded-lg border border-emerald-200 bg-emerald-50 overflow-hidden">
+        <button id="footer-toggle-btn" type="button" class="px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors" title="フッター（現在のページ/全体のページ数）のON/OFF">
+          <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
+        </button>
+        <button id="footer-settings-btn" type="button" class="px-1.5 py-1 text-emerald-700 hover:bg-emerald-100 border-l border-emerald-200 text-[10px]" title="フッター詳細設定">▼</button>
+      </div>
+      <div id="footer-popover" class="hidden fixed mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 text-xs space-y-2.5">
+        <div class="font-bold text-slate-800 flex items-center justify-between">
+          <span>📄 ページ番号フッター設定</span>
+          <span class="text-[10px] text-slate-400">現在 / 全体</span>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer select-none py-1 px-2 rounded-lg hover:bg-slate-50 border border-slate-100">
+          <input id="footer-enable-checkbox" type="checkbox" checked="" class="accent-emerald-600 w-3.5 h-3.5 cursor-pointer">
+          <span class="font-bold text-slate-700">フッターを表示する</span>
+        </label>
+        <label class="flex items-start gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50 border border-slate-100">
+          <input id="footer-count-cover-checkbox" type="checkbox" checked="" class="accent-indigo-600 w-3.5 h-3.5 mt-0.5 cursor-pointer">
+          <div>
+            <div class="font-bold text-slate-700">表紙（1ページ目）をカウントする</div>
+            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">OFFにすると1ページ目は番号を非表示にし、2ページ目から「1 / 全体」で開始します。</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
     <!-- 音声入力 & AI音声会話ボタン -->
     <button id="voice-input-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors">
       <span>🎙</span><span>音声入力</span>
@@ -419,6 +479,7 @@
     <main id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center">
       <div id="paper-sheet" class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[85vh] p-6 sm:p-10 md:p-12 transition-all">
         <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
+        <div id="paper-footer-overlay" class="paper-footer-overlay" aria-hidden="true"></div>
       </div>
     </main>
   </div>
@@ -426,7 +487,10 @@
   <!-- 4. ステータスバー -->
   <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0 z-10">
     <span id="cursor-format-info">現在の段落: 標準テキスト</span>
-    <span id="char-count">文字数: 5</span>
+    <div class="flex items-center gap-3">
+      <span id="page-count-info">ページ: 1 / 1</span>
+      <span id="char-count">文字数: 5</span>
+    </div>
   </footer>
 
   <!-- 隠しファイル入力 -->
@@ -621,8 +685,6 @@
 
   <!-- メインアプリケーションスクリプト -->
   
-
-  <!-- Gemini リアルタイム音声会話モジュール -->
   
 
   <script id="main-app-script">
@@ -697,6 +759,14 @@
     const toggleWidthBtn = document.getElementById('toggle-width-btn');
     const expandAllBtn = document.getElementById('expand-all-btn');
     const collapseAllBtn = document.getElementById('collapse-all-btn');
+    const footerToggleBtn = document.getElementById('footer-toggle-btn');
+    const footerToggleLabel = document.getElementById('footer-toggle-label');
+    const footerSettingsBtn = document.getElementById('footer-settings-btn');
+    const footerPopover = document.getElementById('footer-popover');
+    const footerEnableCheckbox = document.getElementById('footer-enable-checkbox');
+    const footerCountCoverCheckbox = document.getElementById('footer-count-cover-checkbox');
+    const paperFooterOverlay = document.getElementById('paper-footer-overlay');
+    const pageCountInfoEl = document.getElementById('page-count-info');
     const voiceInputBtn = document.getElementById('voice-input-btn');
 
     // モーダル関連
@@ -757,6 +827,123 @@
       localHandle: null
     };
 
+    // ==========================================
+    // 2.5 自動フッター（ページ番号：現在のページ / 全体のページ数）管理
+    // ==========================================
+    const A4_PAGE_HEIGHT_PX = 960; // A4縦1ページあたりの目安高さ(px)
+    let footerConfig = {
+      enabled: true,
+      countCover: true
+    };
+
+    function formatPageNumberLabel(rawPageNum, rawTotalPages) {
+      if (!footerConfig.countCover) {
+        if (rawPageNum === 1) return ''; // 1ページ目（表紙）は番号非表示
+        const adjustedCurrent = rawPageNum - 1;
+        const adjustedTotal = Math.max(1, rawTotalPages - 1);
+        return `- ${adjustedCurrent} / ${adjustedTotal} -`;
+      }
+      return `- ${rawPageNum} / ${rawTotalPages} -`;
+    }
+
+    function updateFooterUIControls() {
+      if (footerEnableCheckbox) footerEnableCheckbox.checked = footerConfig.enabled;
+      if (footerCountCoverCheckbox) footerCountCoverCheckbox.checked = footerConfig.countCover;
+      if (footerToggleLabel) {
+        footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
+      }
+      if (footerToggleBtn && footerToggleBtn.parentElement) {
+        if (footerConfig.enabled) {
+          footerToggleBtn.parentElement.className = 'flex items-center rounded-lg border border-emerald-200 bg-emerald-50 overflow-hidden';
+          footerToggleBtn.className = 'px-2 py-1 text-emerald-800 hover:bg-emerald-100 font-bold flex items-center gap-1 transition-colors';
+        } else {
+          footerToggleBtn.parentElement.className = 'flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden';
+          footerToggleBtn.className = 'px-2 py-1 text-slate-600 hover:bg-slate-100 font-bold flex items-center gap-1 transition-colors';
+        }
+      }
+    }
+
+    function renderPaperFooters() {
+      if (!paperSheet || !paperFooterOverlay) return;
+      const sheetHeight = Math.max(paperSheet.scrollHeight, A4_PAGE_HEIGHT_PX);
+      const totalPages = Math.max(1, Math.ceil((sheetHeight - 24) / A4_PAGE_HEIGHT_PX));
+
+      // カーソル位置から現在のページ番号を算出
+      let currentPage = 1;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        const sheetRect = paperSheet.getBoundingClientRect();
+        if (rect && rect.top > 0) {
+          const offsetY = Math.max(0, rect.top - sheetRect.top);
+          currentPage = Math.min(totalPages, Math.max(1, Math.floor(offsetY / A4_PAGE_HEIGHT_PX) + 1));
+        }
+      }
+
+      if (pageCountInfoEl) {
+        if (!footerConfig.countCover) {
+          if (currentPage === 1) {
+            pageCountInfoEl.textContent = `ページ: 表紙 (本文 ${Math.max(1, totalPages - 1)}ページ)`;
+          } else {
+            pageCountInfoEl.textContent = `ページ: ${currentPage - 1} / ${Math.max(1, totalPages - 1)} (表紙除く)`;
+          }
+        } else {
+          pageCountInfoEl.textContent = `ページ: ${currentPage} / ${totalPages}`;
+        }
+      }
+
+      paperFooterOverlay.innerHTML = '';
+      if (!footerConfig.enabled) return;
+
+      for (let p = 1; p <= totalPages; p++) {
+        const label = formatPageNumberLabel(p, totalPages);
+        const line = document.createElement('div');
+        line.className = 'paper-footer-line' + (p === totalPages ? ' is-last-page' : '');
+        const topPx = p === totalPages ? (sheetHeight - 16) : (p * A4_PAGE_HEIGHT_PX);
+        line.style.top = `${topPx}px`;
+        line.textContent = label || (p === 1 && !footerConfig.countCover ? '（表紙：ページ番号なし）' : '');
+        paperFooterOverlay.appendChild(line);
+      }
+    }
+
+    if (footerToggleBtn) {
+      footerToggleBtn.addEventListener('click', () => {
+        footerConfig.enabled = !footerConfig.enabled;
+        updateFooterUIControls();
+        renderPaperFooters();
+        saveToAutoSave();
+        showToast(footerConfig.enabled ? '自動フッターを ON にしました' : '自動フッターを OFF にしました');
+      });
+    }
+    if (footerSettingsBtn) {
+      footerSettingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = footerSettingsBtn.getBoundingClientRect();
+        footerPopover.style.top = (rect.bottom + 4) + 'px';
+        footerPopover.style.left = Math.min(rect.left - 120, window.innerWidth - 270) + 'px';
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        footerPopover.classList.toggle('hidden');
+      });
+    }
+    if (footerEnableCheckbox) {
+      footerEnableCheckbox.addEventListener('change', () => {
+        footerConfig.enabled = footerEnableCheckbox.checked;
+        updateFooterUIControls();
+        renderPaperFooters();
+        saveToAutoSave();
+      });
+    }
+    if (footerCountCoverCheckbox) {
+      footerCountCoverCheckbox.addEventListener('change', () => {
+        footerConfig.countCover = footerCountCoverCheckbox.checked;
+        updateFooterUIControls();
+        renderPaperFooters();
+        saveToAutoSave();
+      });
+    }
+
     function updateStorageTargetUI() {
       if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
         storageTargetBadge.textContent = `OneDrive (${(activeFileContext.ext || 'html').toUpperCase()})`;
@@ -793,6 +980,8 @@
           title: docTitleInput.value,
           html: editor.innerHTML,
           fontFamily: editor.style.fontFamily || '',
+          footerEnabled: footerConfig.enabled,
+          footerCountCover: footerConfig.countCover,
           updatedAt: new Date().toLocaleTimeString('ja-JP')
         };
         localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
@@ -808,6 +997,9 @@
         if (payload.title) docTitleInput.value = payload.title;
         if (payload.html) editor.innerHTML = payload.html;
         if (payload.fontFamily) editor.style.fontFamily = payload.fontFamily;
+        if (typeof payload.footerEnabled === 'boolean') footerConfig.enabled = payload.footerEnabled;
+        if (typeof payload.footerCountCover === 'boolean') footerConfig.countCover = payload.footerCountCover;
+        updateFooterUIControls();
         saveStatusText.textContent = `前回の作業内容を復元しました`;
       } catch (e) {}
     }
@@ -873,6 +1065,9 @@
       editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
       editor.style.fontFamily = '';
       fontFamilySelect.value = 'KEEP';
+      footerConfig.enabled = true;
+      footerConfig.countCover = true;
+      updateFooterUIControls();
       activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
       onEditorChange();
@@ -981,6 +1176,7 @@
     document.addEventListener('click', (e) => {
       if (!foreColorPopover.contains(e.target)) foreColorPopover.classList.add('hidden');
       if (!hiliteColorPopover.contains(e.target)) hiliteColorPopover.classList.add('hidden');
+      if (footerPopover && !footerPopover.contains(e.target) && e.target !== footerSettingsBtn) footerPopover.classList.add('hidden');
       if (!openDropdown.contains(e.target) && e.target !== openDocBtn) openDropdown.classList.add('hidden');
       if (!saveDropdown.contains(e.target) && e.target !== saveDocBtn) saveDropdown.classList.add('hidden');
     });
@@ -1142,7 +1338,6 @@
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
         if (editor.contains(range.commonAncestorContainer)) {
-          // マーカー自身の中をクリックした場合を除外
           const inMarker = range.startContainer.parentElement && range.startContainer.parentElement.closest('.voice-caret-marker, .voice-interim-span');
           if (!inMarker) {
             placeVoiceCaretMarker(range);
@@ -1173,7 +1368,6 @@
         return;
       }
 
-      // カーソルがエディタ内に無ければ末尾にセット
       clearInitialPlaceholder(false);
       editor.focus();
       const sel = window.getSelection();
@@ -1214,7 +1408,6 @@
             interimSpan = null;
           }
 
-          // 「まる」「てん」の句読点変換＆「改行（かいぎょう）」での分割
           const normalized = finalTxt
             .replace(/(?:^|\s+)(?:まる|マル)(?=$|\s+|改行|かいぎょう|カイギョウ)/g, '。')
             .replace(/(?:^|\s+)(?:てん|テン)(?=$|\s+|改行|かいぎょう|カイギョウ)/g, '、');
@@ -1235,13 +1428,11 @@
               }
             }
 
-            // セグメントの区切り（＝「改行」と言った箇所）で実際に改行＆マーカーを次の行へ移動
             if (idx < segments.length - 1) {
               const curMarker = editor.querySelector('.voice-caret-marker');
               if (curMarker && curMarker.parentNode) {
                 const block = curMarker.closest('h1, h2, h3, p, div, li');
                 if (block && block !== editor && editor.contains(block)) {
-                  // 現在のブロック内のマーカーより後ろの内容を新しい <p> に移動して改行
                   const afterRange = document.createRange();
                   afterRange.setStartAfter(curMarker);
                   afterRange.setEndAfter(block.lastChild || curMarker);
@@ -1256,12 +1447,10 @@
                   }
                   block.parentNode.insertBefore(newP, block.nextSibling);
 
-                  // 元ブロックが空になったら <br> を補う
                   if (!block.textContent.trim() && !block.querySelector('br')) {
                     block.appendChild(document.createElement('br'));
                   }
 
-                  // ハイライトを新しい段落へ移動
                   editor.querySelectorAll('.voice-active-block').forEach(el => el.classList.remove('voice-active-block'));
                   newP.classList.add('voice-active-block');
                   curMarker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1359,7 +1548,15 @@
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const cleanBody = getCleanEditorClone().innerHTML;
       const font = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
-      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}</style>\n</head>\n<body>\n${cleanBody}\n</body>\n</html>`;
+      const footerMeta = `<meta name="sejipad-footer-enabled" content="${footerConfig.enabled ? '1' : '0'}">\n<meta name="sejipad-footer-count-cover" content="${footerConfig.countCover ? '1' : '0'}">`;
+      const printPageStyle = footerConfig.enabled
+        ? `@page{margin:20mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:10pt;color:#64748b;}}`
+        : '';
+      const totalPagesEst = Math.max(1, Math.ceil((paperSheet.scrollHeight - 24) / A4_PAGE_HEIGHT_PX));
+      const footerNoteHtml = footerConfig.enabled
+        ? `\n<footer style="margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
+        : '';
+      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n${footerMeta}\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${printPageStyle}</style>\n</head>\n<body>\n${cleanBody}${footerNoteHtml}\n</body>\n</html>`;
     }
 
     // HTML文書から元のフォント設定と本文を抽出してエディタに適用
@@ -1378,6 +1575,23 @@
             break;
           }
         }
+      }
+
+      // 既存ファイルに保存されていたフッターメタ情報があればそれに従い、無ければ自動適用しない（OFF）
+      const metaEnabled = doc.querySelector('meta[name="sejipad-footer-enabled"]');
+      const metaCover = doc.querySelector('meta[name="sejipad-footer-count-cover"]');
+      if (metaEnabled) {
+        footerConfig.enabled = metaEnabled.getAttribute('content') === '1';
+        footerConfig.countCover = metaCover ? metaCover.getAttribute('content') === '1' : true;
+      } else {
+        footerConfig.enabled = false;
+      }
+      updateFooterUIControls();
+
+      // 書き出し時に付与された末尾の自動フッター要素があれば除去して二重化を防ぐ
+      const trailingFooter = doc.body ? doc.body.querySelector(':scope > footer:last-child') : null;
+      if (trailingFooter && /^-\s*\d+\s*\/\s*\d+\s*-$/.test(trailingFooter.textContent.trim())) {
+        trailingFooter.remove();
       }
 
       editor.style.fontFamily = detectedFont || '';
@@ -1561,13 +1775,29 @@
       wrapper.appendChild(getCleanEditorClone());
 
       showToast('PDFを生成しています...');
-      html2pdf().set({
-        margin: 12,
+      const worker = html2pdf().set({
+        margin: [12, 12, footerConfig.enabled ? 18 : 12, 12],
         filename: sanitizeFilename(title) + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(wrapper).save().then(() => showToast('PDF形式で保存しました'));
+      }).from(wrapper);
+
+      if (footerConfig.enabled) {
+        worker.toPdf().get('pdf').then((pdf) => {
+          const pageTotal = pdf.internal.getNumberOfPages();
+          for (let i = 1; i <= pageTotal; i++) {
+            const label = formatPageNumberLabel(i, pageTotal);
+            if (!label) continue;
+            pdf.setPage(i);
+            pdf.setFontSize(9);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text(label, pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 8, { align: 'center' });
+          }
+        }).save().then(() => showToast('PDF形式で保存しました'));
+      } else {
+        worker.save().then(() => showToast('PDF形式で保存しました'));
+      }
     });
 
     function htmlToMarkdown(container) {
@@ -1635,7 +1865,7 @@
         const bodyClone = document.body.cloneNode(true);
         bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
 
-        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel'].forEach(id => {
+        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'footer-popover'].forEach(id => {
           const el = bodyClone.querySelector('#' + id);
           if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
@@ -1660,6 +1890,8 @@
         if (editorClone) {
           editorClone.innerHTML = `<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>`;
         }
+        const footerOverlayClone = bodyClone.querySelector('#paper-footer-overlay');
+        if (footerOverlayClone) footerOverlayClone.innerHTML = '';
 
         const mainScriptEl = document.getElementById('main-app-script');
         const liveScriptEl = document.getElementById('gemini-live-script');
@@ -1730,6 +1962,10 @@
       const baseName = file.name.replace(/\.[^.]+$/, '');
       const ext = file.name.split('.').pop().toLowerCase();
       try {
+        // 既存ファイルを開いたときは自動的にフッターを適用しない
+        footerConfig.enabled = false;
+        updateFooterUIControls();
+
         if (ext === 'docx') {
           if (!window.mammoth) { showToast('Word読込ライブラリの準備中です'); return; }
           const arrayBuffer = await file.arrayBuffer();
@@ -1986,6 +2222,10 @@
         });
         const baseName = fileMeta.name.replace(/\.[^.]+$/, '');
         const ext = fileMeta.name.split('.').pop().toLowerCase();
+        // 既存ファイルを開いたときは自動的にフッターを適用しない
+        footerConfig.enabled = false;
+        updateFooterUIControls();
+
         if (ext === 'docx') {
           const arrayBuffer = await res.arrayBuffer();
           const result = await window.mammoth.convertToHtml({ arrayBuffer });
@@ -2074,6 +2314,15 @@
       previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
       previewBody.style.fontFamily = editor.style.fontFamily || '';
       previewBody.innerHTML = getCleanEditorClone().innerHTML;
+      if (footerConfig.enabled) {
+        const totalPages = Math.max(1, Math.ceil((paperSheet.scrollHeight - 24) / A4_PAGE_HEIGHT_PX));
+        const footerPreview = document.createElement('div');
+        footerPreview.className = 'mt-8 pt-3 border-t border-slate-200 text-center text-xs text-slate-500';
+        footerPreview.textContent = footerConfig.countCover
+          ? `フッター表示: ON（例: - 1 / ${totalPages} - / 表紙カウント: あり）`
+          : `フッター表示: ON（表紙は非表示、2ページ目から - 1 / ${Math.max(1, totalPages - 1)} -）`;
+        previewBody.appendChild(footerPreview);
+      }
       previewModal.classList.remove('hidden');
     }
     previewBtn.addEventListener('click', openPreviewModal);
@@ -2165,6 +2414,7 @@
       applyFoldingState();
       updateOutline();
       updateStatus();
+      renderPaperFooters();
       checkMarkdownCompatibility();
       saveToAutoSave();
     }
@@ -2187,8 +2437,8 @@
       }
       onEditorChange();
     });
-    editor.addEventListener('keyup', () => { updateStatus(); syncVoiceCursorPosition(); });
-    editor.addEventListener('mouseup', () => { updateStatus(); syncVoiceCursorPosition(); });
+    editor.addEventListener('keyup', () => { updateStatus(); renderPaperFooters(); syncVoiceCursorPosition(); });
+    editor.addEventListener('mouseup', () => { updateStatus(); renderPaperFooters(); syncVoiceCursorPosition(); });
     docTitleInput.addEventListener('input', saveToAutoSave);
 
     // アプリ（タブ・ウィンドウ）を閉じるときに必ず確認ダイアログを表示
@@ -2369,7 +2619,6 @@
       aiLiveTranscript.appendChild(div);
       aiLiveTranscript.scrollTop = aiLiveTranscript.scrollHeight;
 
-      // システム案内やエラー以外の実際の会話ログを蓄積
       const isSystemNotice =
         text.startsWith('音声アシスタントに接続しました') ||
         text.startsWith('右上の「⚙ キー設定」') ||
@@ -2390,7 +2639,6 @@
     let resumeMicTimer = null;
     let activeHumanSource = null;
 
-    // 音声リストの事前ロード（Chrome/Edgeの自然音声を確実に取得するため）
     let cachedJaVoices = [];
     function refreshJaVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -2467,13 +2715,11 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'ja-JP';
-      // 従来の1.03を基準(100%)として指定パーセント（デフォルト120%＝1.24）を適用
       utter.rate = Number((1.03 * (aiSpeedPercent / 100)).toFixed(2));
       utter.pitch = 1.04;
 
       if (cachedJaVoices.length === 0) refreshJaVoices();
       const voices = cachedJaVoices.length > 0 ? cachedJaVoices : window.speechSynthesis.getVoices();
-      // Microsoft Natural (Nanami/Keita) や Google 日本語など自然な音声を優先
       const preferredVoice =
         voices.find(v => v.lang.includes('ja') && v.name.includes('Natural')) ||
         voices.find(v => v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita'))) ||
@@ -2627,7 +2873,6 @@
             if (audioPayload && audioPayload.data) {
               await playGeminiNativeAudio(audioPayload.data, audioPayload.mimeType, replyText);
             } else {
-              // 無料枠クォータ上限(429)の場合は長い英語エラーを出さず、自動で無料枠モードへ切替
               const isQuotaErr = audioPayload && audioPayload.error && (audioPayload.error.includes('quota') || audioPayload.error.includes('429') || audioPayload.error.includes('limit'));
               if (isQuotaErr) {
                 isHumanVoiceMode = false;
