@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.923</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.924</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -557,6 +557,15 @@
         <button id="close-save-options-btn" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
+        <!-- 既存ファイル編集時のワンクリック上書き保存バナー -->
+        <div id="save-modal-overwrite-box" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-indigo-900 truncate" id="save-modal-overwrite-label">元のファイルに上書き保存</div>
+            <div class="text-[10px] text-indigo-600">保存先や形式を変えずにそのまま更新します</div>
+          </div>
+          <button id="save-modal-overwrite-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 shadow-xs">💾 上書き保存</button>
+        </div>
+
         <div>
           <label class="block font-bold text-slate-700 mb-1">ファイル名</label>
           <input id="save-modal-filename" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:outline-none text-slate-800 font-bold" placeholder="無題のドキュメント">
@@ -797,7 +806,7 @@
   </div>
 
   <!-- 文字色カラーパレット（最前列表示用ポップオーバー） -->
-  <div id="fore-color-popover" style="background-color: rgb(255, 255, 255); opacity: 1; z-index: 99999; top: 123.333px; left: 416.167px;" class="fixed mt-1 w-72 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 space-y-2.5 text-xs hidden">
+  <div id="fore-color-popover" style="background-color: #ffffff; opacity: 1; z-index: 99999;" class="hidden fixed mt-1 w-72 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 space-y-2.5 text-xs">
     <div>
       <div class="text-[10px] font-bold text-slate-500 mb-1">テーマの色</div>
       <div id="fore-theme-base-swatches" class="grid grid-cols-10 gap-1 mb-1"></div>
@@ -840,7 +849,7 @@
   </div>
 
   <!-- 蛍光ペン・背景色カラーパレット（最前列表示用ポップオーバー） -->
-  <div id="hilite-color-popover" style="background-color: rgb(255, 255, 255); opacity: 1; z-index: 99999; top: 122.333px; left: 457.5px;" class="fixed mt-1 w-72 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 space-y-2.5 text-xs hidden">
+  <div id="hilite-color-popover" style="background-color: #ffffff; opacity: 1; z-index: 99999;" class="hidden fixed mt-1 w-72 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 space-y-2.5 text-xs">
     <div>
       <div class="text-[10px] font-bold text-slate-500 mb-1">Office 蛍光ペン</div>
       <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1 mb-2"></div>
@@ -1029,7 +1038,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.923';
+    const APP_VERSION = 'v0.924';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -2250,6 +2259,9 @@
     const saveOnedriveFolderLabel = document.getElementById('save-onedrive-folder-label');
     const saveChooseOnedriveFolderBtn = document.getElementById('save-choose-onedrive-folder-btn');
     const saveModalAppSourceBtn = document.getElementById('save-modal-app-source-btn');
+    const saveModalOverwriteBox = document.getElementById('save-modal-overwrite-box');
+    const saveModalOverwriteLabel = document.getElementById('save-modal-overwrite-label');
+    const saveModalOverwriteBtn = document.getElementById('save-modal-overwrite-btn');
 
     function updateSaveModalDestUI() {
       const dest = document.querySelector('input[name="save-dest-radio"]:checked')?.value || 'local';
@@ -2266,6 +2278,21 @@
       openDropdown.classList.add('hidden');
       saveDropdown.classList.add('hidden');
       saveModalFilename.value = docTitleInput.value.trim() || '無題のドキュメント';
+
+      const canOverwriteOneDrive = activeFileContext.source === 'onedrive' && !!activeFileContext.fileId;
+      const canOverwriteLocal = !!activeFileContext.localHandle;
+      if (saveModalOverwriteBox) {
+        if (canOverwriteOneDrive || canOverwriteLocal) {
+          const targetDesc = canOverwriteOneDrive
+            ? `OneDrive: ${activeFileContext.fileName}`
+            : `ローカル: ${activeFileContext.fileName}`;
+          if (saveModalOverwriteLabel) saveModalOverwriteLabel.textContent = targetDesc;
+          saveModalOverwriteBox.classList.remove('hidden');
+        } else {
+          saveModalOverwriteBox.classList.add('hidden');
+        }
+      }
+
       const defaultDest = activeFileContext.source === 'onedrive' ? 'onedrive' : 'local';
       const radio = document.querySelector(`input[name="save-dest-radio"][value="${defaultDest}"]`);
       if (radio) radio.checked = true;
@@ -2273,6 +2300,17 @@
       saveModalFormat.value = validExts.includes(activeFileContext.ext) ? activeFileContext.ext : 'html';
       updateSaveModalDestUI();
       saveOptionsModal.classList.remove('hidden');
+    }
+
+    if (saveModalOverwriteBtn) {
+      saveModalOverwriteBtn.addEventListener('click', async () => {
+        saveOptionsModal.classList.add('hidden');
+        if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
+          await uploadToOneDrive(true);
+        } else if (activeFileContext.localHandle) {
+          await saveToLocalDirect(true);
+        }
+      });
     }
 
     if (saveDocBtn) {
@@ -2422,8 +2460,18 @@
       saveDropdown.classList.add('hidden');
       const title = docTitleInput.value.trim() || '無題のドキュメント';
       const targetExt = (useExistingHandle && activeFileContext.ext) ? activeFileContext.ext : 'html';
-      if (useExistingHandle && activeFileContext.localHandle && window.showSaveFilePicker) {
+      if (useExistingHandle && activeFileContext.localHandle) {
         try {
+          if (activeFileContext.localHandle.queryPermission) {
+            let perm = await activeFileContext.localHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && activeFileContext.localHandle.requestPermission) {
+              perm = await activeFileContext.localHandle.requestPermission({ mode: 'readwrite' });
+            }
+            if (perm !== 'granted') {
+              showToast('ファイルへの書き込み権限が許可されませんでした');
+              return;
+            }
+          }
           const contentPayload = targetExt === 'pdf'
             ? { data: await generatePdfBlob(title), mimeType: 'application/pdf' }
             : await buildContentByExtension(targetExt);
@@ -2434,6 +2482,8 @@
           return;
         } catch (err) {
           if (err.name === 'AbortError') return;
+          showToast('上書き保存に失敗しました: ' + err.message);
+          return;
         }
       }
       await saveToLocalWithFormat(title, targetExt);
