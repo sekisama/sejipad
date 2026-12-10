@@ -402,11 +402,60 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
-    <!-- 太字・斜体・下線・取消線 -->
-    <button data-cmd="bold" type="button" class="fmt-btn px-2 py-1 rounded hover:bg-slate-100 font-bold" title="太字 (Ctrl+B)">B</button>
-    <button data-cmd="italic" type="button" class="fmt-btn px-2 py-1 rounded hover:bg-slate-100 italic" title="斜体 (Ctrl+I)">I</button>
-    <button data-cmd="underline" type="button" class="fmt-btn px-2 py-1 rounded hover:bg-slate-100 underline" title="下線 (Ctrl+U)">U</button>
-    <button data-cmd="strikeThrough" type="button" class="fmt-btn px-2 py-1 rounded hover:bg-slate-100 line-through" title="取り消し線">S</button>
+    <!-- リスト・配置・書式解除（アイコン表示） -->
+    <button data-cmd="insertUnorderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="箇条書きリスト (Ctrl+Shift+8)" aria-label="箇条書きリスト">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="9" y1="6" x2="20" y2="6"></line>
+        <line x1="9" y1="12" x2="20" y2="12"></line>
+        <line x1="9" y1="18" x2="20" y2="18"></line>
+        <circle cx="4.5" cy="6" r="1.2" fill="currentColor"></circle>
+        <circle cx="4.5" cy="12" r="1.2" fill="currentColor"></circle>
+        <circle cx="4.5" cy="18" r="1.2" fill="currentColor"></circle>
+      </svg>
+    </button>
+    <button data-cmd="insertOrderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="番号付きリスト (Ctrl+Shift+7)" aria-label="番号付きリスト">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="10" y1="6" x2="20" y2="6"></line>
+        <line x1="10" y1="12" x2="20" y2="12"></line>
+        <line x1="10" y1="18" x2="20" y2="18"></line>
+        <path d="M4 6h1v4"></path>
+        <path d="M4 10h2"></path>
+        <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path>
+      </svg>
+    </button>
+
+    <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
+    <button data-cmd="justifyLeft" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="左揃え" aria-label="左揃え">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="15" y2="12"></line>
+        <line x1="3" y1="18" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <button data-cmd="justifyCenter" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="中央揃え" aria-label="中央揃え">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="6" y1="12" x2="18" y2="12"></line>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+      </svg>
+    </button>
+    <button data-cmd="justifyRight" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-700 shrink-0" title="右揃え" aria-label="右揃え">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="9" y1="12" x2="21" y2="12"></line>
+        <line x1="6" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <button data-cmd="removeFormat" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100 text-slate-500 shrink-0" title="書式解除 (Ctrl+\)" aria-label="書式解除">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7V4h16v3"></path>
+        <path d="M5 20h6"></path>
+        <path d="M13 4L8 20"></path>
+        <line x1="15" y1="15" x2="21" y2="21"></line>
+        <line x1="21" y1="15" x2="15" y2="21"></line>
+      </svg>
+    </button>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
