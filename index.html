@@ -240,8 +240,8 @@
   <header class="bg-white border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
     <!-- 左側：アウトライン開閉＆アプリアイコン＆文書タイトル -->
     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-      <button id="toggle-sidebar-btn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" title="アウトライン（目次）を開閉">
-        ☰
+      <button id="toggle-sidebar-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors shrink-0" title="アウトライン（目次）を開閉">
+        <span>☰</span><span id="toggle-sidebar-label" class="hidden sm:inline">目次</span>
       </button>
       <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0 text-sm">
         S
@@ -249,7 +249,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.903</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -410,7 +410,7 @@
         </button>
         <button id="fore-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="fore-color-popover" class="hidden fixed mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50">
+      <div id="fore-color-popover" class="fixed mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50 hidden" style="top: 95px; left: 446.167px;">
         <div class="text-[10px] font-bold text-slate-400 mb-1">テーマの色</div>
         <div id="fore-theme-swatches" class="grid grid-cols-8 gap-1 mb-2"></div>
         <div class="text-[10px] font-bold text-slate-400 mb-1">標準の色</div>
@@ -430,7 +430,7 @@
         </button>
         <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="hilite-color-popover" class="hidden fixed mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50">
+      <div id="hilite-color-popover" class="fixed mt-1 w-52 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-50 hidden" style="top: 95px; left: 508.167px;">
         <div class="text-[10px] font-bold text-slate-400 mb-1">蛍光ペンカラー</div>
         <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1.5 mb-2"></div>
         <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
@@ -547,19 +547,24 @@
       <nav id="outline-list" class="flex-1 overflow-y-auto p-2 space-y-0.5 text-xs"></nav>
     </aside>
 
+    <!-- 閉じたときに左端へ表示する再展開ボタン -->
+    <button id="expand-sidebar-edge-btn" type="button" class="hidden fixed left-0 top-1/2 -translate-y-1/2 z-30 bg-white hover:bg-indigo-50 text-indigo-700 border border-l-0 border-slate-300 rounded-r-xl px-1.5 py-3 shadow-md text-xs font-bold transition-colors" title="アウトライン（目次）を開く">
+      ▶
+    </button>
+
     <!-- 右メイン：用紙スクロール領域 -->
     <main id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center">
       <div id="paper-sheet" class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[85vh] p-6 sm:p-10 md:p-12 transition-all">
         <div id="paper-hf-overlay" aria-hidden="true"></div>
-        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
+        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base relative z-10" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
       </div>
     </main>
   </div>
 
   <!-- 4. ステータスバー -->
-  <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0 z-10">
-    <span id="cursor-format-info">現在の段落: 標準テキスト</span>
-    <div class="flex items-center gap-3">
+  <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between gap-2 shrink-0 z-10">
+    <span id="cursor-format-info" class="truncate">現在の段落: 標準テキスト</span>
+    <div class="flex items-center gap-3 shrink-0">
       <span id="page-count-info">ページ: 1 / 1</span>
       <span id="char-count">文字数: 5</span>
     </div>
@@ -578,7 +583,7 @@
           <button id="close-preview-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">✕ 閉じる</button>
         </div>
       </div>
-      <div id="preview-body" class="preview-content p-6 sm:p-10 overflow-y-auto flex-1 leading-relaxed text-slate-800 w-full"></div>
+      <div id="preview-body" class="preview-content p-6 sm:p-10 overflow-y-auto flex-1 leading-relaxed text-slate-800"></div>
     </div>
   </div>
 
@@ -773,6 +778,8 @@
     const outlineSidebar = document.getElementById('outline-sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
     const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+    const toggleSidebarLabel = document.getElementById('toggle-sidebar-label');
+    const expandSidebarEdgeBtn = document.getElementById('expand-sidebar-edge-btn');
     const collapseSidebarInnerBtn = document.getElementById('collapse-sidebar-inner-btn');
     const outlineList = document.getElementById('outline-list');
     const cursorFormatInfo = document.getElementById('cursor-format-info');
@@ -895,6 +902,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
+    const APP_VERSION = 'v0.903';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1088,15 +1096,15 @@
 
     function updateStorageTargetUI() {
       if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
-        storageTargetBadge.textContent = `OneDrive (${(activeFileContext.ext || 'html').toUpperCase()})`;
+        storageTargetBadge.textContent = `OneDrive (${(activeFileContext.ext || 'html').toUpperCase()}) ${APP_VERSION}`;
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 shrink-0 font-bold';
         quickOverwriteBtn.classList.remove('hidden');
       } else if (activeFileContext.localHandle) {
-        storageTargetBadge.textContent = `ローカル (${activeFileContext.fileName})`;
+        storageTargetBadge.textContent = `ローカル (${activeFileContext.fileName}) ${APP_VERSION}`;
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 shrink-0 font-bold';
         quickOverwriteBtn.classList.remove('hidden');
       } else {
-        storageTargetBadge.textContent = 'ローカル';
+        storageTargetBadge.textContent = `ローカル ${APP_VERSION}`;
         storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
         quickOverwriteBtn.classList.add('hidden');
       }
@@ -1105,28 +1113,46 @@
     // サイドバー（アウトライン）開閉（モバイル・PC共通）
     let isDesktopSidebarCollapsed = false;
 
+    function updateSidebarButtonUI(isOpen) {
+      if (toggleSidebarLabel) {
+        toggleSidebarLabel.textContent = isOpen ? '目次' : '目次を開く';
+      }
+      if (toggleSidebarBtn) {
+        toggleSidebarBtn.className = isOpen
+          ? 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors shrink-0'
+          : 'px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-200 font-bold text-xs flex items-center gap-1 transition-colors shrink-0';
+      }
+      if (expandSidebarEdgeBtn) {
+        if (isOpen) expandSidebarEdgeBtn.classList.add('hidden');
+        else expandSidebarEdgeBtn.classList.remove('hidden');
+      }
+    }
+
     function toggleOutlineSidebar(forceState = null) {
       const isDesktop = window.innerWidth >= 768;
       if (isDesktop) {
-        isDesktopSidebarCollapsed = forceState !== null ? !forceState : !isDesktopSidebarCollapsed;
-        if (isDesktopSidebarCollapsed) {
-          outlineSidebar.classList.remove('md:translate-x-0', 'w-60');
-          outlineSidebar.classList.add('md:-translate-x-full', 'w-0', 'border-r-0');
-        } else {
-          outlineSidebar.classList.remove('md:-translate-x-full', 'w-0', 'border-r-0');
+        const willOpen = forceState !== null ? forceState : isDesktopSidebarCollapsed;
+        isDesktopSidebarCollapsed = !willOpen;
+        if (willOpen) {
+          outlineSidebar.classList.remove('hidden', 'md:-translate-x-full', 'w-0', 'border-r-0');
           outlineSidebar.classList.add('md:translate-x-0', 'w-60');
+        } else {
+          outlineSidebar.classList.remove('md:translate-x-0', 'w-60');
+          outlineSidebar.classList.add('hidden', 'md:-translate-x-full', 'w-0', 'border-r-0');
         }
         sidebarBackdrop.classList.add('hidden');
+        updateSidebarButtonUI(willOpen);
       } else {
         const willOpen = forceState !== null ? forceState : outlineSidebar.classList.contains('-translate-x-full');
         if (willOpen) {
-          outlineSidebar.classList.remove('-translate-x-full', 'w-0');
+          outlineSidebar.classList.remove('hidden', '-translate-x-full', 'w-0');
           outlineSidebar.classList.add('w-60');
           sidebarBackdrop.classList.remove('hidden');
         } else {
           outlineSidebar.classList.add('-translate-x-full');
           sidebarBackdrop.classList.add('hidden');
         }
+        updateSidebarButtonUI(willOpen);
       }
       setTimeout(renderHeaderAndFooterOverlay, 220);
     }
@@ -1134,6 +1160,9 @@
     toggleSidebarBtn.addEventListener('click', () => toggleOutlineSidebar());
     if (collapseSidebarInnerBtn) {
       collapseSidebarInnerBtn.addEventListener('click', () => toggleOutlineSidebar(false));
+    }
+    if (expandSidebarEdgeBtn) {
+      expandSidebarEdgeBtn.addEventListener('click', () => toggleOutlineSidebar(true));
     }
     sidebarBackdrop.addEventListener('click', () => toggleOutlineSidebar(false));
 
@@ -2114,7 +2143,7 @@
         if (statusClone) statusClone.textContent = 'ブラウザ自動保存: 待機中';
         const badgeClone = bodyClone.querySelector('#storage-target-badge');
         if (badgeClone) {
-          badgeClone.textContent = 'ローカル';
+          badgeClone.textContent = `ローカル ${APP_VERSION}`;
           badgeClone.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
         }
         const outlineClone = bodyClone.querySelector('#outline-list');
