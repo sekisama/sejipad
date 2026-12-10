@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.926</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.927</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -503,6 +503,11 @@
     <!-- AI音声会話（Gemini Live API） -->
     <button id="ai-live-voice-btn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors">
       <span>💬</span><span>AI音声会話</span>
+    </button>
+
+    <!-- Gemini相談（テキスト＆文書コンテキスト相談パネル） -->
+    <button id="gemini-consult-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors">
+      <span>✨</span><span>Gemini相談</span>
     </button>
   </div>
 
@@ -779,6 +784,52 @@
     </div>
   </div>
 
+  <!-- 10. Gemini相談（執筆・推敲・構成アシスタント）フローティングパネル -->
+  <div id="gemini-consult-panel" class="hidden fixed bottom-12 right-4 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-indigo-200 overflow-hidden z-40 flex flex-col">
+    <div class="px-4 py-2.5 bg-indigo-600 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-sm">✨</span>
+        <span class="font-bold text-xs">Gemini 執筆・文書相談</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="consult-clear-btn" type="button" class="px-2 py-0.5 rounded bg-indigo-500 hover:bg-indigo-400 text-[10px] font-bold" title="相談履歴をクリア">クリア</button>
+        <button id="consult-open-key-btn" type="button" class="px-2 py-0.5 rounded bg-indigo-500 hover:bg-indigo-400 text-[10px] font-bold">⚙ キー設定</button>
+        <button id="close-gemini-consult-btn" type="button" class="text-white/80 hover:text-white font-bold text-xs px-1">✕</button>
+      </div>
+    </div>
+
+    <!-- クイック相談プリセット＆文書添付スイッチ -->
+    <div class="px-3 py-2 bg-indigo-50/70 border-b border-indigo-100 space-y-1.5 text-[11px]">
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-1.5 font-bold text-indigo-900 cursor-pointer">
+          <input id="consult-include-doc-chk" type="checkbox" checked="" class="accent-indigo-600">
+          <span>📄 現在の文書を参照して相談</span>
+        </label>
+        <span class="text-[10px] text-indigo-600">gemini-3-flash</span>
+      </div>
+      <div class="flex items-center gap-1 flex-wrap">
+        <button type="button" data-preset="この文書の要点を3〜5行で分かりやすく要約してください。" class="consult-preset-btn px-2 py-0.5 rounded bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold">📝 要約する</button>
+        <button type="button" data-preset="この文書の誤字脱字をチェックし、より自然で読みやすい文章に推敲・改善案を出してください。" class="consult-preset-btn px-2 py-0.5 rounded bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold">✍️ 表現を磨く</button>
+        <button type="button" data-preset="この文書の内容を踏まえて、次に続く文章や見出し構成のアイデアを提案してください。" class="consult-preset-btn px-2 py-0.5 rounded bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold">💡 続き・構成案</button>
+      </div>
+    </div>
+
+    <!-- チャットメッセージ表示領域 -->
+    <div id="consult-messages" class="p-3 h-60 overflow-y-auto space-y-2.5 text-xs bg-slate-50/60 select-text">
+      <div class="bg-indigo-50 border border-indigo-100 text-indigo-950 p-2.5 rounded-xl leading-relaxed">
+        こんにちは！作成中の文書について、要約・表現の改善・構成アイデア・敬語チェックなど何でもご相談ください。
+      </div>
+    </div>
+
+    <!-- 質問入力フォーム -->
+    <div class="p-2.5 bg-white border-t border-slate-200 flex items-end gap-1.5">
+      <textarea id="consult-input" rows="2" placeholder="相談したい内容を入力... (Shift+Enterで改行 / Enterで送信)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-xs resize-none leading-relaxed"></textarea>
+      <button id="consult-send-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 shadow-xs transition-colors">
+        送信
+      </button>
+    </div>
+  </div>
+
   <!-- 自動ヘッダー設定ポップオーバー -->
   <div id="header-popover" class="hidden fixed w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 text-xs space-y-2.5">
     <div class="font-bold text-slate-700 border-b border-slate-100 pb-1">📅 ヘッダー日付設定</div>
@@ -1044,7 +1095,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.926';
+    const APP_VERSION = 'v0.927';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -2946,7 +2997,7 @@
         bodyClone.classList.remove('hide-md-highlights');
         bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
 
-        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'header-popover', 'footer-popover', 'fore-color-popover', 'hilite-color-popover'].forEach(id => {
+        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'gemini-consult-panel', 'header-popover', 'footer-popover', 'fore-color-popover', 'hilite-color-popover'].forEach(id => {
           const el = bodyClone.querySelector('#' + id);
           if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
@@ -3649,11 +3700,210 @@
 
     const aiLiveVoiceBtnMain = document.getElementById('ai-live-voice-btn');
     const aiLivePanelMain = document.getElementById('ai-live-panel');
+    const geminiConsultBtn = document.getElementById('gemini-consult-btn');
+    const geminiConsultPanel = document.getElementById('gemini-consult-panel');
+
     if (aiLiveVoiceBtnMain && aiLivePanelMain) {
       aiLiveVoiceBtnMain.addEventListener('click', () => {
+        if (geminiConsultPanel) geminiConsultPanel.classList.add('hidden');
         aiLivePanelMain.classList.toggle('hidden');
       });
     }
+
+    // ==========================================
+    // 10. Gemini相談（執筆・推敲・構成アシスタント）制御
+    // ==========================================
+    const closeGeminiConsultBtn = document.getElementById('close-gemini-consult-btn');
+    const consultOpenKeyBtn = document.getElementById('consult-open-key-btn');
+    const consultClearBtn = document.getElementById('consult-clear-btn');
+    const consultIncludeDocChk = document.getElementById('consult-include-doc-chk');
+    const consultMessagesEl = document.getElementById('consult-messages');
+    const consultInput = document.getElementById('consult-input');
+    const consultSendBtn = document.getElementById('consult-send-btn');
+    let consultChatHistory = [];
+    let isConsultSending = false;
+
+    if (geminiConsultBtn && geminiConsultPanel) {
+      geminiConsultBtn.addEventListener('click', () => {
+        if (aiLivePanelMain) aiLivePanelMain.classList.add('hidden');
+        geminiConsultPanel.classList.toggle('hidden');
+        if (!geminiConsultPanel.classList.contains('hidden') && consultInput) {
+          consultInput.focus();
+        }
+      });
+    }
+    if (closeGeminiConsultBtn && geminiConsultPanel) {
+      closeGeminiConsultBtn.addEventListener('click', () => geminiConsultPanel.classList.add('hidden'));
+    }
+    if (consultOpenKeyBtn) {
+      consultOpenKeyBtn.addEventListener('click', () => {
+        inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || DEFAULT_MS_CLIENT_ID;
+        if (inputGeminiApiKey) inputGeminiApiKey.value = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
+        switchCloudTab('settings');
+        cloudModal.classList.remove('hidden');
+      });
+    }
+    if (consultClearBtn) {
+      consultClearBtn.addEventListener('click', () => {
+        consultChatHistory = [];
+        if (consultMessagesEl) {
+          consultMessagesEl.innerHTML = '<div class="bg-indigo-50 border border-indigo-100 text-indigo-950 p-2.5 rounded-xl leading-relaxed">相談履歴をクリアしました。新しい質問を入力してください。</div>';
+        }
+      });
+    }
+
+    function appendConsultBubble(role, text) {
+      if (!consultMessagesEl) return null;
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'bg-white border border-slate-200 text-slate-800 p-2.5 rounded-xl leading-relaxed ml-4 shadow-2xs';
+        wrapper.innerHTML = `<div class="text-[10px] font-bold text-slate-400 mb-0.5">あなた</div><div class="whitespace-pre-wrap">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+      } else {
+        wrapper.className = 'bg-indigo-50/90 border border-indigo-200 text-indigo-950 p-2.5 rounded-xl leading-relaxed mr-2 shadow-2xs space-y-2';
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = 'whitespace-pre-wrap';
+        bodyDiv.textContent = text;
+        wrapper.appendChild(bodyDiv);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center justify-end gap-1.5 pt-1 border-t border-indigo-200/70';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'px-2 py-0.5 rounded bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold';
+        copyBtn.textContent = '📋 コピー';
+        copyBtn.addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('回答をクリップボードにコピーしました');
+        });
+
+        const insertBtn = document.createElement('button');
+        insertBtn.type = 'button';
+        insertBtn.className = 'px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold';
+        insertBtn.textContent = '＋ 本文へ挿入';
+        insertBtn.addEventListener('click', () => {
+          clearInitialPlaceholder(false);
+          editor.focus();
+          document.execCommand('insertText', false, text);
+          onEditorChange();
+          showToast('Geminiの回答を本文へ挿入しました');
+        });
+
+        actionsDiv.appendChild(copyBtn);
+        actionsDiv.appendChild(insertBtn);
+        wrapper.appendChild(actionsDiv);
+      }
+      consultMessagesEl.appendChild(wrapper);
+      consultMessagesEl.scrollTop = consultMessagesEl.scrollHeight;
+      return wrapper;
+    }
+
+    async function sendGeminiConsultMessage(promptText) {
+      const q = (promptText || '').trim();
+      if (!q || isConsultSending) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '').trim();
+      if (!apiKey) {
+        showToast('先に「⚙ キー設定」から Gemini APIキー を登録してください');
+        inputMsClientId.value = localStorage.getItem(STORAGE_KEY_M_CLIENT) || DEFAULT_MS_CLIENT_ID;
+        if (inputGeminiApiKey) inputGeminiApiKey.value = '';
+        switchCloudTab('settings');
+        cloudModal.classList.remove('hidden');
+        return;
+      }
+
+      isConsultSending = true;
+      if (consultSendBtn) {
+        consultSendBtn.disabled = true;
+        consultSendBtn.textContent = '送信中...';
+      }
+      if (consultInput) consultInput.value = '';
+      appendConsultBubble('user', q);
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'bg-indigo-50/70 border border-indigo-100 text-indigo-700 p-2.5 rounded-xl text-[11px] italic animate-pulse';
+      loadingDiv.textContent = '✨ Gemini が回答を作成しています...';
+      consultMessagesEl.appendChild(loadingDiv);
+      consultMessagesEl.scrollTop = consultMessagesEl.scrollHeight;
+
+      let fullUserPrompt = q;
+      if (consultIncludeDocChk && consultIncludeDocChk.checked) {
+        const title = docTitleInput.value.trim() || '無題のドキュメント';
+        const bodyText = getCleanEditorClone().innerText.trim();
+        fullUserPrompt = `【相談内容】\n${q}\n\n【現在編集中の文書】\nタイトル: ${title}\n本文:\n${bodyText.slice(0, 6000)}`;
+      }
+
+      consultChatHistory.push({ role: 'user', parts: [{ text: fullUserPrompt }] });
+      const candidateModels = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+      let replyText = '';
+      let lastErr = '';
+
+      for (const modelName of candidateModels) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: 'あなたはワープロソフト「SejiPad」に内蔵された優秀な日本語の執筆・編集アシスタントです。ユーザーの文書作成・推敲・要約・構成案作成に対して、実用的な日本語で分かりやすく回答してください。本文へそのまま挿入しやすいよう、不要な装飾記号は控えめにしてください。' }]
+              },
+              contents: consultChatHistory.slice(-10)
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (replyText) break;
+          } else {
+            const errJson = await res.json().catch(() => ({}));
+            lastErr = errJson.error?.message || `HTTP ${res.status}`;
+          }
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+
+      loadingDiv.remove();
+      isConsultSending = false;
+      if (consultSendBtn) {
+        consultSendBtn.disabled = false;
+        consultSendBtn.textContent = '送信';
+      }
+
+      if (replyText) {
+        consultChatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+        appendConsultBubble('model', replyText.trim());
+      } else {
+        consultChatHistory.pop();
+        appendConsultBubble('model', `⚠️ 回答の取得に失敗しました（${lastErr || 'APIキーまたは通信環境をご確認ください'}）`);
+      }
+    }
+
+    if (consultSendBtn) {
+      consultSendBtn.addEventListener('click', () => {
+        sendGeminiConsultMessage(consultInput ? consultInput.value : '');
+      });
+    }
+    if (consultInput) {
+      consultInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          sendGeminiConsultMessage(consultInput.value);
+        }
+      });
+    }
+    document.querySelectorAll('.consult-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-preset');
+        if (preset) sendGeminiConsultMessage(preset);
+      });
+    });
   </script>
   <script type="module" id="gemini-live-script">
     const aiLivePanel = document.getElementById('ai-live-panel');
