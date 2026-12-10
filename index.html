@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.928</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.930</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -390,6 +390,18 @@
 
   <!-- 2. 書式設定ツールバー -->
   <div class="bg-white border-b border-slate-200 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 z-10 text-xs">
+    <!-- アンドゥ・リドゥ（最大20回） -->
+    <div class="flex items-center gap-0.5 shrink-0">
+      <button id="undo-btn" type="button" disabled="" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-opacity" title="元に戻す (Ctrl+Z / 残り0回・最大20回)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+      </button>
+      <button id="redo-btn" type="button" disabled="" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-opacity" title="やり直し (Ctrl+Y / 残り0回・最大20回)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path></svg>
+      </button>
+    </div>
+
+    <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
     <!-- 段落・見出し -->
     <select id="block-format-select" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-bold focus:outline-none">
       <option value="P">標準テキスト</option>
@@ -646,6 +658,8 @@
         <button id="close-shortcut-btn" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>元に戻す (最大20回)</span><kbd class="font-bold">Ctrl + Z</kbd></div>
+        <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>やり直し (最大20回)</span><kbd class="font-bold">Ctrl + Y</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>太字</span><kbd class="font-bold">Ctrl + B</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>斜体</span><kbd class="font-bold">Ctrl + I</kbd></div>
         <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><span>下線</span><kbd class="font-bold">Ctrl + U</kbd></div>
@@ -1036,6 +1050,8 @@
     const footerCoverSelect = document.getElementById('footer-cover-select');
 
     // ツールバー
+    const undoBtn = document.getElementById('undo-btn');
+    const redoBtn = document.getElementById('redo-btn');
     const blockFormatSelect = document.getElementById('block-format-select');
     const fontFamilySelect = document.getElementById('font-family-select');
     const foreColorApplyBtn = document.getElementById('fore-color-apply-btn');
@@ -1106,7 +1122,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.928';
+    const APP_VERSION = 'v0.930';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1329,6 +1345,138 @@
     const AUTOSAVE_STORAGE_KEY = 'sejipad_autosave_doc_v1';
     let autoSaveTimer = null;
 
+    // アンドゥ・リドゥ履歴管理（それぞれ最大20回）
+    const MAX_HISTORY_STEPS = 20;
+    let undoStack = [];
+    let redoStack = [];
+    let currentEditorSnapshot = null;
+    let isRestoringHistory = false;
+    let historyDebounceTimer = null;
+
+    function captureSnapshot() {
+      return {
+        html: getCleanEditorClone().innerHTML,
+        fontFamily: editor.style.fontFamily || ''
+      };
+    }
+
+    function updateUndoRedoButtons() {
+      if (undoBtn) {
+        undoBtn.disabled = undoStack.length === 0;
+        undoBtn.title = `元に戻す (Ctrl+Z / 残り${undoStack.length}回・最大20回)`;
+      }
+      if (redoBtn) {
+        redoBtn.disabled = redoStack.length === 0;
+        redoBtn.title = `やり直し (Ctrl+Y / 残り${redoStack.length}回・最大20回)`;
+      }
+    }
+
+    function resetHistoryStack() {
+      clearTimeout(historyDebounceTimer);
+      undoStack = [];
+      redoStack = [];
+      currentEditorSnapshot = captureSnapshot();
+      updateUndoRedoButtons();
+    }
+
+    function commitHistorySnapshot() {
+      if (isRestoringHistory) return;
+      const nextSnap = captureSnapshot();
+      if (!currentEditorSnapshot) {
+        currentEditorSnapshot = nextSnap;
+        updateUndoRedoButtons();
+        return;
+      }
+      if (nextSnap.html === currentEditorSnapshot.html && nextSnap.fontFamily === currentEditorSnapshot.fontFamily) {
+        return;
+      }
+      undoStack.push(currentEditorSnapshot);
+      if (undoStack.length > MAX_HISTORY_STEPS) {
+        undoStack.shift();
+      }
+      redoStack = [];
+      currentEditorSnapshot = nextSnap;
+      updateUndoRedoButtons();
+    }
+
+    function scheduleHistoryCommit(immediate = false) {
+      if (isRestoringHistory) return;
+      clearTimeout(historyDebounceTimer);
+      if (immediate) {
+        commitHistorySnapshot();
+      } else {
+        historyDebounceTimer = setTimeout(commitHistorySnapshot, 350);
+      }
+    }
+
+    function performUndo() {
+      clearTimeout(historyDebounceTimer);
+      commitHistorySnapshot();
+      if (undoStack.length === 0) {
+        showToast('これ以上元に戻せません（最大20回）');
+        return;
+      }
+      isRestoringHistory = true;
+      try {
+        if (currentEditorSnapshot) {
+          redoStack.push(currentEditorSnapshot);
+          if (redoStack.length > MAX_HISTORY_STEPS) {
+            redoStack.shift();
+          }
+        }
+        const prev = undoStack.pop();
+        currentEditorSnapshot = prev;
+        editor.innerHTML = prev.html;
+        editor.style.fontFamily = prev.fontFamily || '';
+        fontFamilySelect.value = 'KEEP';
+        applyFoldingState();
+        updateOutline();
+        updateStatus();
+        checkMarkdownCompatibility();
+        renderHeaderAndFooterOverlay();
+        saveToAutoSave();
+        updateUndoRedoButtons();
+        showToast(`元に戻しました（残り${undoStack.length}回）`);
+      } finally {
+        isRestoringHistory = false;
+      }
+    }
+
+    function performRedo() {
+      clearTimeout(historyDebounceTimer);
+      if (redoStack.length === 0) {
+        showToast('これ以上やり直せません');
+        return;
+      }
+      isRestoringHistory = true;
+      try {
+        if (currentEditorSnapshot) {
+          undoStack.push(currentEditorSnapshot);
+          if (undoStack.length > MAX_HISTORY_STEPS) {
+            undoStack.shift();
+          }
+        }
+        const next = redoStack.pop();
+        currentEditorSnapshot = next;
+        editor.innerHTML = next.html;
+        editor.style.fontFamily = next.fontFamily || '';
+        fontFamilySelect.value = 'KEEP';
+        applyFoldingState();
+        updateOutline();
+        updateStatus();
+        checkMarkdownCompatibility();
+        renderHeaderAndFooterOverlay();
+        saveToAutoSave();
+        updateUndoRedoButtons();
+        showToast(`やり直しました（残り${redoStack.length}回）`);
+      } finally {
+        isRestoringHistory = false;
+      }
+    }
+
+    if (undoBtn) undoBtn.addEventListener('click', performUndo);
+    if (redoBtn) redoBtn.addEventListener('click', performRedo);
+
     function saveToAutoSave() {
       clearTimeout(autoSaveTimer);
       autoSaveTimer = setTimeout(() => {
@@ -1402,6 +1550,7 @@
       updateStatus();
       checkMarkdownCompatibility();
       renderHeaderAndFooterOverlay();
+      resetHistoryStack();
       if (saveStatusText) {
         saveStatusText.textContent = actionType === 'close' ? '文書を閉じました（新規待機中）' : '新規ドキュメント（自動保存待機中）';
       }
@@ -1682,7 +1831,8 @@
         updateHeaderFooterUI();
         activeFileContext = { source: 'local', fileId: null, fileName: item.fileName, ext: item.ext || 'html', localHandle: null };
         updateStorageTargetUI();
-        onEditorChange();
+        onEditorChange(true);
+        resetHistoryStack();
         await recordRecentFile({
           source: 'local',
           fileName: item.fileName,
@@ -3141,7 +3291,8 @@
 
         activeFileContext = { source: 'local', fileId: null, fileName: file.name, ext, localHandle: handle };
         updateStorageTargetUI();
-        onEditorChange();
+        onEditorChange(true);
+        resetHistoryStack();
         await recordRecentFile({
           source: 'local',
           fileName: file.name,
@@ -3420,7 +3571,8 @@
         };
         updateStorageTargetUI();
         cloudModal.classList.add('hidden');
-        onEditorChange();
+        onEditorChange(true);
+        resetHistoryStack();
         await recordRecentFile({
           source: 'onedrive',
           fileId: fileMeta.id,
@@ -3592,12 +3744,15 @@
         if (e.key === '0') { e.preventDefault(); document.execCommand('formatBlock', false, '<P>'); onEditorChange(); }
       }
       if (e.ctrlKey && e.shiftKey) {
+        if (e.key.toUpperCase() === 'Z') { e.preventDefault(); performRedo(); }
         if (e.key.toUpperCase() === 'P') { e.preventDefault(); openPreviewModal(); }
         if (e.key.toUpperCase() === 'S') { e.preventDefault(); toggleVoiceInput(); }
         if (e.key === '7' || e.key === '&') { e.preventDefault(); document.execCommand('insertOrderedList'); onEditorChange(); }
         if (e.key === '8' || e.key === '*') { e.preventDefault(); document.execCommand('insertUnorderedList'); onEditorChange(); }
       }
-      if (e.ctrlKey && !e.shiftKey && !e.altKey) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        if (e.key.toLowerCase() === 'z') { e.preventDefault(); performUndo(); }
+        if (e.key.toLowerCase() === 'y') { e.preventDefault(); performRedo(); }
         if (e.key === '\\') { e.preventDefault(); document.execCommand('removeFormat'); onEditorChange(); }
         if (e.key.toLowerCase() === 's') { e.preventDefault(); openSaveOptionsModal(); }
         if (e.key.toLowerCase() === 'o') { e.preventDefault(); saveDropdown.classList.add('hidden'); openDropdown.classList.toggle('hidden'); }
@@ -3647,25 +3802,32 @@
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
         let node = sel.anchorNode;
-        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
-        const block = node ? node.closest('h1, h2, h3, p, div, li') : null;
-        if (block && editor.contains(block)) {
-          const tag = block.tagName.toUpperCase();
-          if (tag === 'H1') { blockFormatSelect.value = 'H1'; cursorFormatInfo.textContent = '現在の段落: 大見出し (H1)'; }
-          else if (tag === 'H2') { blockFormatSelect.value = 'H2'; cursorFormatInfo.textContent = '現在の段落: 中見出し (H2)'; }
-          else if (tag === 'H3') { blockFormatSelect.value = 'H3'; cursorFormatInfo.textContent = '現在の段落: 小見出し (H3)'; }
-          else { blockFormatSelect.value = 'P'; cursorFormatInfo.textContent = '現在の段落: 標準テキスト'; }
+        while (node && node !== editor) {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            const tag = node.tagName.toUpperCase();
+            if (tag === 'H1' || tag === 'H2' || tag === 'H3' || tag === 'P') {
+              blockFormatSelect.value = tag;
+              cursorFormatInfo.textContent = `現在の段落: ${tag === 'H1' ? '大見出し (H1)' : tag === 'H2' ? '中見出し (H2)' : tag === 'H3' ? '小見出し (H3)' : '標準テキスト'}`;
+              return;
+            }
+          }
+          node = node.parentNode;
         }
       }
+      blockFormatSelect.value = 'P';
+      cursorFormatInfo.textContent = '現在の段落: 標準テキスト';
     }
 
-    function onEditorChange() {
+    function onEditorChange(skipHistory = false) {
       applyFoldingState();
       updateOutline();
       updateStatus();
       checkMarkdownCompatibility();
       renderHeaderAndFooterOverlay();
       saveToAutoSave();
+      if (!skipHistory) {
+        scheduleHistoryCommit(false);
+      }
     }
 
     editor.addEventListener('beforeinput', (e) => {
