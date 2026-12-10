@@ -61,6 +61,9 @@
     .editor-content p, .preview-content p {
       margin-bottom: 0.75rem;
     }
+    .placeholder-guide {
+      color: #94a3b8;
+    }
     .editor-content ul, .preview-content ul {
       list-style-type: disc;
       padding-left: 1.75rem;
@@ -415,7 +418,7 @@
     <!-- 右メイン：用紙スクロール領域 -->
     <main id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 flex justify-center">
       <div id="paper-sheet" class="w-full max-w-3xl bg-white rounded-2xl shadow-sm border border-slate-200/80 min-h-[85vh] p-6 sm:p-10 md:p-12 transition-all">
-        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p>ここに本文を入力してください...</p></div>
+        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
       </div>
     </main>
   </div>
@@ -423,7 +426,7 @@
   <!-- 4. ステータスバー -->
   <footer class="bg-white border-t border-slate-200 px-4 py-1 text-[11px] text-slate-500 flex items-center justify-between shrink-0 z-10">
     <span id="cursor-format-info">現在の段落: 標準テキスト</span>
-    <span id="char-count">文字数: 22</span>
+    <span id="char-count">文字数: 5</span>
   </footer>
 
   <!-- 隠しファイル入力 -->
@@ -814,15 +817,67 @@
     confirmNoBtn.addEventListener('click', () => confirmBar.classList.add('hidden'));
     confirmYesBtn.addEventListener('click', () => {
       confirmBar.classList.add('hidden');
+      resetToInitialDocument();
+      showToast('新しい文書を作成しました');
+    });
+
+    // 初期状態へのリセット＆カーソルを「ここに本文を入力してください...」の左端に配置
+    function setCursorToPlaceholderStart() {
+      const ph = document.getElementById('initial-placeholder');
+      if (!ph) return;
+      editor.focus();
+      const sel = window.getSelection();
+      const range = document.createRange();
+      const targetNode = ph.firstChild || ph;
+      range.setStart(targetNode, 0);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function clearInitialPlaceholder(preserveTypingText = false) {
+      const ph = document.getElementById('initial-placeholder');
+      if (!ph) return;
+      if (preserveTypingText) {
+        const currentText = ph.textContent || '';
+        const cleaned = currentText.replace('ここに本文を入力してください...', '');
+        if (cleaned) {
+          const textNode = document.createTextNode(cleaned);
+          ph.parentNode.insertBefore(textNode, ph);
+          ph.remove();
+          const sel = window.getSelection();
+          const r = document.createRange();
+          r.setStart(textNode, textNode.length);
+          r.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(r);
+          return;
+        }
+      }
+      const parent = ph.parentNode;
+      ph.remove();
+      if (parent && parent.textContent === '' && !parent.querySelector('br')) {
+        const br = document.createElement('br');
+        parent.appendChild(br);
+        const sel = window.getSelection();
+        const r = document.createRange();
+        r.setStartBefore(br);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+    }
+
+    function resetToInitialDocument() {
       docTitleInput.value = '無題のドキュメント';
-      editor.innerHTML = '<h1>見出し 1</h1><p>ここに本文を入力してください...</p>';
+      editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
       editor.style.fontFamily = '';
       fontFamilySelect.value = 'KEEP';
       activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
       updateStorageTargetUI();
       onEditorChange();
-      showToast('新しい文書を作成しました');
-    });
+      setTimeout(setCursorToPlaceholderStart, 30);
+    }
 
     // ==========================================
     // 4. 書式ツールバー＆カラーパレット
@@ -1119,6 +1174,7 @@
       }
 
       // カーソルがエディタ内に無ければ末尾にセット
+      clearInitialPlaceholder(false);
       editor.focus();
       const sel = window.getSelection();
       let initialRange = null;
@@ -1275,6 +1331,7 @@
 
     function getCleanEditorClone() {
       const clone = editor.cloneNode(true);
+      clone.querySelectorAll('#initial-placeholder, .placeholder-guide').forEach(el => el.remove());
       clone.querySelectorAll('.voice-caret-marker, .voice-interim-span').forEach(el => el.remove());
       clone.querySelectorAll('.voice-active-block').forEach(el => el.classList.remove('voice-active-block'));
       clone.querySelectorAll('.folded-hidden').forEach(el => el.classList.remove('folded-hidden'));
@@ -1601,7 +1658,7 @@
 
         const editorClone = bodyClone.querySelector('#editor');
         if (editorClone) {
-          editorClone.innerHTML = `<h1>見出し 1</h1><p>ここに本文を入力してください...</p>`;
+          editorClone.innerHTML = `<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>`;
         }
 
         const mainScriptEl = document.getElementById('main-app-script');
@@ -2086,7 +2143,8 @@
     pwaModal.addEventListener('click', (e) => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
 
     function updateStatus() {
-      const text = editor.innerText.replace(/\n/g, '');
+      const cloneForCount = getCleanEditorClone();
+      const text = cloneForCount.innerText.replace(/\n/g, '');
       charCountEl.textContent = `文字数: ${text.length}`;
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
@@ -2111,18 +2169,39 @@
       saveToAutoSave();
     }
 
-    editor.addEventListener('input', onEditorChange);
+    editor.addEventListener('beforeinput', (e) => {
+      if (document.getElementById('initial-placeholder') && e.inputType && e.inputType.startsWith('insert')) {
+        clearInitialPlaceholder(false);
+      }
+    });
+    editor.addEventListener('keydown', (e) => {
+      if (document.getElementById('initial-placeholder')) {
+        if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete') {
+          clearInitialPlaceholder(false);
+        }
+      }
+    });
+    editor.addEventListener('input', () => {
+      if (document.getElementById('initial-placeholder')) {
+        clearInitialPlaceholder(true);
+      }
+      onEditorChange();
+    });
     editor.addEventListener('keyup', () => { updateStatus(); syncVoiceCursorPosition(); });
     editor.addEventListener('mouseup', () => { updateStatus(); syncVoiceCursorPosition(); });
     docTitleInput.addEventListener('input', saveToAutoSave);
 
+    // アプリ（タブ・ウィンドウ）を閉じるときに必ず確認ダイアログを表示
+    window.addEventListener('beforeunload', (e) => {
+      e.preventDefault();
+      e.returnValue = 'このページを離れますか？編集内容が保存されていない可能性があります。';
+      return e.returnValue;
+    });
+
     function initApp() {
       setupSingleFilePWA();
-      loadFromAutoSave();
-      applyFoldingState();
-      updateOutline();
-      updateStatus();
-      checkMarkdownCompatibility();
+      resetToInitialDocument();
+      saveStatusText.textContent = '新規ドキュメント（自動保存待機中）';
     }
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initApp);
     else initApp();
