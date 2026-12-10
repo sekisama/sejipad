@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.907</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.908</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -373,7 +373,6 @@
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button id="toggle-md-highlight-btn" type="button" class="px-2.5 py-0.5 rounded bg-amber-600 text-white hover:bg-amber-700 font-bold text-[11px] transition-colors">🔍 強調表示: ON</button>
-      <button id="dismiss-md-warn-btn" type="button" class="text-amber-700 hover:text-amber-950 font-bold px-2">閉じる</button>
     </div>
   </div>
 
@@ -424,7 +423,7 @@
         </button>
         <button id="fore-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="fore-color-popover" class="fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 446.167px;">
+      <div id="fore-color-popover" class="hidden fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5">
         <div>
           <div class="text-[10px] font-bold text-slate-400 mb-1">モダンカラーパレット（濃淡3段階）</div>
           <div id="fore-theme-swatches" class="grid grid-cols-10 gap-1 mb-2"></div>
@@ -474,7 +473,7 @@
         </button>
         <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="hilite-color-popover" class="fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 508.167px;">
+      <div id="hilite-color-popover" class="hidden fixed mt-1 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5">
         <div>
           <div class="text-[10px] font-bold text-slate-400 mb-1">モダンマーカー（ソフトパステル）</div>
           <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1.5 mb-2"></div>
@@ -895,7 +894,6 @@
     const mdWarningBar = document.getElementById('md-warning-bar');
     const mdWarningText = document.getElementById('md-warning-text');
     const toggleMdHighlightBtn = document.getElementById('toggle-md-highlight-btn');
-    const dismissMdWarnBtn = document.getElementById('dismiss-md-warn-btn');
     const voiceLiveBar = document.getElementById('voice-live-bar');
     const voiceLiveInterimText = document.getElementById('voice-live-interim-text');
     const voiceLiveStopBtn = document.getElementById('voice-live-stop-btn');
@@ -986,7 +984,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.907';
+    const APP_VERSION = 'v0.908';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -2055,7 +2053,6 @@
         }
       });
     }
-    dismissMdWarnBtn.addEventListener('click', () => mdWarningBar.classList.add('hidden'));
 
     function getCleanEditorClone() {
       const clone = editor.cloneNode(true);
