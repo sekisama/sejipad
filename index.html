@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.924</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.925</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -280,13 +280,21 @@
         <button id="open-doc-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition-colors">
           <span>📂</span><span class="hidden sm:inline">開く</span><span class="text-[10px]">▼</span>
         </button>
-        <div id="open-dropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs">
+        <div id="open-dropdown" class="absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs hidden">
           <button id="open-local-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 font-medium">
             <span>💻</span><span>ローカル端末から開く (.html/.md/.docx/.txt)</span>
           </button>
           <button id="open-onedrive-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 text-sky-800 flex items-center gap-2 font-bold">
             <span>☁️</span><span>OneDrive から開く</span>
           </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <div class="px-3.5 py-1 flex items-center justify-between text-[10px] font-bold text-slate-400">
+            <span>🕒 最近開いたファイル（最大20件）</span>
+            <button id="clear-recent-files-btn" type="button" class="text-slate-400 hover:text-rose-600 underline">履歴クリア</button>
+          </div>
+          <div id="recent-files-list" class="max-h-56 overflow-y-auto divide-y divide-slate-100">
+            <p class="px-3.5 py-3 text-[11px] text-slate-400 text-center">履歴はまだありません</p>
+          </div>
           <div class="my-1 border-t border-slate-100"></div>
           <button id="open-cloud-settings-btn" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-600 flex items-center gap-2">
             <span>⚙</span><span>OneDrive / Gemini APIキー設定</span>
@@ -538,7 +546,7 @@
       <span id="cursor-format-info">現在の段落: 標準テキスト</span>
       <span id="page-count-info" class="text-slate-400">ページ: 1 / 1</span>
     </div>
-    <div id="char-count">文字数: 5</div>
+    <div id="char-count">文字数: 12</div>
   </footer>
 
   <!-- トースト通知 -->
@@ -550,7 +558,7 @@
   <input id="file-input" type="file" accept=".html,.htm,.md,.markdown,.docx,.txt" class="hidden">
 
   <!-- 保存形式・保存先指定モーダル -->
-  <div id="save-options-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+  <div id="save-options-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <span class="font-bold text-sm text-slate-800">📥 文書の保存設定（保存形式・保存先）</span>
@@ -782,7 +790,7 @@
         <input id="header-date-input" type="date" class="flex-1 px-2 py-1 rounded border border-slate-300 text-slate-800 focus:outline-none focus:border-sky-500">
         <button id="header-today-btn" type="button" class="px-2 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold shrink-0">今日</button>
       </div>
-      <div id="header-date-preview" class="text-[11px] text-sky-700 font-bold pt-0.5">表示プレビュー: 2026/12/11(金)</div>
+      <div id="header-date-preview" class="text-[11px] text-sky-700 font-bold pt-0.5">表示プレビュー: </div>
     </div>
     <div class="space-y-1 pt-1 border-t border-slate-100">
       <label class="block text-[11px] text-slate-500">表紙（1ページ目）の表示</label>
@@ -1038,7 +1046,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.924';
+    const APP_VERSION = 'v0.925';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1055,378 +1063,189 @@
       localHandle: null
     };
 
-    function getTodayIsoString() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+    // 最近開いたファイル履歴管理（最大20件）
+    const RECENT_FILES_KEY = 'sejipad_recent_files_v1';
+    const RECENT_HANDLES_DB = 'sejipad_handles_db';
+    const recentFilesListEl = document.getElementById('recent-files-list');
+    const clearRecentFilesBtn = document.getElementById('clear-recent-files-btn');
 
-    function formatJapaneseHeaderDate(isoDateStr) {
-      const target = isoDateStr || getTodayIsoString();
-      const parts = target.split('-');
-      if (parts.length !== 3) return '';
-      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-      const w = weekdays[dt.getDay()] || '';
-      return `${parts[0]}/${parts[1]}/${parts[2]}(${w})`;
-    }
-
-    let headerConfig = {
-      enabled: true,
-      dateIso: getTodayIsoString(),
-      includeCover: true
-    };
-
-    let footerConfig = {
-      enabled: true,
-      includeCover: true
-    };
-
-    function updateHeaderFooterUI() {
-      if (headerToggleLabel) {
-        headerToggleLabel.textContent = headerConfig.enabled ? 'ヘッダー: ON' : 'ヘッダー: OFF';
-      }
-      if (headerToggleBtn) {
-        headerToggleBtn.className = headerConfig.enabled
-          ? 'px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold flex items-center gap-1 transition-colors'
-          : 'px-2 py-1 bg-slate-50 hover:bg-slate-100 text-slate-500 font-medium flex items-center gap-1 transition-colors';
-      }
-      if (headerDateInput) headerDateInput.value = headerConfig.dateIso;
-      if (headerDatePreview) headerDatePreview.textContent = `表示プレビュー: ${formatJapaneseHeaderDate(headerConfig.dateIso)}`;
-      if (headerCoverSelect) headerCoverSelect.value = headerConfig.includeCover ? 'include' : 'exclude';
-
-      if (footerToggleLabel) {
-        footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
-      }
-      if (footerToggleBtn) {
-        footerToggleBtn.className = footerConfig.enabled
-          ? 'px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold flex items-center gap-1 transition-colors'
-          : 'px-2 py-1 bg-slate-50 hover:bg-slate-100 text-slate-500 font-medium flex items-center gap-1 transition-colors';
-      }
-      if (footerCoverSelect) footerCoverSelect.value = footerConfig.includeCover ? 'include' : 'exclude';
-
-      renderHeaderAndFooterOverlay();
-    }
-
-    let initialSinglePageHeight = 0;
-
-    function computeDocumentPages() {
-      const contentBottom = editor.offsetTop + editor.scrollHeight + 48;
-      if (!initialSinglePageHeight) {
-        initialSinglePageHeight = Math.max(paperSheet.clientHeight || 960, 960);
-      }
-      const pageUnitHeight = initialSinglePageHeight;
-      const rawPages = Math.max(1, Math.ceil((contentBottom - 20) / pageUnitHeight));
-      return { rawPages, pageUnitHeight };
-    }
-
-    function formatPageLabel(pageIndex1Based, totalRawPages) {
-      if (footerConfig.includeCover) {
-        return `- ${pageIndex1Based} / ${totalRawPages} -`;
-      }
-      if (pageIndex1Based === 1) return '';
-      const displayNum = pageIndex1Based - 1;
-      const displayTotal = Math.max(1, totalRawPages - 1);
-      return `- ${displayNum} / ${displayTotal} -`;
-    }
-
-    function renderHeaderAndFooterOverlay() {
-      if (!paperHfOverlay) return;
-      const { rawPages, pageUnitHeight } = computeDocumentPages();
-      if (pageCountInfo) {
-        if (footerConfig.includeCover) {
-          pageCountInfo.textContent = `ページ: 1 / ${rawPages}`;
-        } else {
-          const bodyTotal = Math.max(1, rawPages - 1);
-          pageCountInfo.textContent = rawPages === 1 ? 'ページ: 表紙 (1枚)' : `ページ: 表紙 + 本文${bodyTotal}ページ`;
-        }
-      }
-
-      paperHfOverlay.innerHTML = '';
-      const dateLabel = formatJapaneseHeaderDate(headerConfig.dateIso);
-
-      for (let p = 1; p <= rawPages; p++) {
-        const pageTopPx = (p - 1) * pageUnitHeight;
-        const pageBottomPx = p === rawPages ? Math.max(paperSheet.scrollHeight, pageUnitHeight) : p * pageUnitHeight;
-
-        if (headerConfig.enabled) {
-          const showHeaderOnThisPage = headerConfig.includeCover || p > 1;
-          if (showHeaderOnThisPage && dateLabel) {
-            const hLine = document.createElement('div');
-            hLine.className = 'paper-header-line';
-            hLine.style.top = (pageTopPx + 16) + 'px';
-            hLine.textContent = dateLabel;
-            paperHfOverlay.appendChild(hLine);
+    function openHandlesDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(RECENT_HANDLES_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('handles')) {
+            db.createObjectStore('handles');
           }
-        }
-
-        if (footerConfig.enabled) {
-          const label = formatPageLabel(p, rawPages);
-          if (label) {
-            const fLine = document.createElement('div');
-            fLine.className = 'paper-footer-line';
-            fLine.style.top = Math.max(pageTopPx + 40, pageBottomPx - 36) + 'px';
-            fLine.textContent = label;
-            paperHfOverlay.appendChild(fLine);
-          }
-        }
-      }
-    }
-
-    // ヘッダー・フッターイベント登録
-    headerToggleBtn.addEventListener('click', () => {
-      headerConfig.enabled = !headerConfig.enabled;
-      updateHeaderFooterUI();
-      showToast(headerConfig.enabled ? 'ヘッダー（日付）を ON にしました' : 'ヘッダー（日付）を OFF にしました');
-    });
-    headerMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const rect = headerMenuBtn.getBoundingClientRect();
-      headerPopover.style.top = (rect.bottom + 4) + 'px';
-      headerPopover.style.left = Math.min(rect.left, window.innerWidth - 270) + 'px';
-      footerPopover.classList.add('hidden');
-      foreColorPopover.classList.add('hidden');
-      hiliteColorPopover.classList.add('hidden');
-      headerPopover.classList.toggle('hidden');
-    });
-    headerDateInput.addEventListener('change', () => {
-      if (headerDateInput.value) {
-        headerConfig.dateIso = headerDateInput.value;
-        headerConfig.enabled = true;
-        updateHeaderFooterUI();
-      }
-    });
-    headerTodayBtn.addEventListener('click', () => {
-      headerConfig.dateIso = getTodayIsoString();
-      headerConfig.enabled = true;
-      updateHeaderFooterUI();
-    });
-    headerCoverSelect.addEventListener('change', () => {
-      headerConfig.includeCover = headerCoverSelect.value === 'include';
-      headerConfig.enabled = true;
-      updateHeaderFooterUI();
-    });
-
-    footerToggleBtn.addEventListener('click', () => {
-      footerConfig.enabled = !footerConfig.enabled;
-      updateHeaderFooterUI();
-      showToast(footerConfig.enabled ? 'フッター（ページ番号）を ON にしました' : 'フッター（ページ番号）を OFF にしました');
-    });
-    footerMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const rect = footerMenuBtn.getBoundingClientRect();
-      footerPopover.style.top = (rect.bottom + 4) + 'px';
-      footerPopover.style.left = Math.min(rect.left, window.innerWidth - 260) + 'px';
-      headerPopover.classList.add('hidden');
-      foreColorPopover.classList.add('hidden');
-      hiliteColorPopover.classList.add('hidden');
-      footerPopover.classList.toggle('hidden');
-    });
-    footerCoverSelect.addEventListener('change', () => {
-      footerConfig.includeCover = footerCoverSelect.value === 'include';
-      footerConfig.enabled = true;
-      updateHeaderFooterUI();
-    });
-
-    function updateStorageTargetUI() {
-      if (activeFileContext.source === 'onedrive' && activeFileContext.fileId) {
-        storageTargetBadge.textContent = `OneDrive (${(activeFileContext.ext || 'html').toUpperCase()}) ${APP_VERSION}`;
-        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 shrink-0 font-bold';
-        quickOverwriteBtn.classList.remove('hidden');
-      } else if (activeFileContext.localHandle) {
-        storageTargetBadge.textContent = `ローカル (${activeFileContext.fileName}) ${APP_VERSION}`;
-        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 shrink-0 font-bold';
-        quickOverwriteBtn.classList.remove('hidden');
-      } else {
-        storageTargetBadge.textContent = `ローカル ${APP_VERSION}`;
-        storageTargetBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold';
-        quickOverwriteBtn.classList.add('hidden');
-      }
-    }
-
-    // サイドバー（アウトライン）開閉（モバイル・PC共通）
-    let isDesktopSidebarCollapsed = false;
-
-    function updateSidebarButtonUI(isOpen) {
-      if (toggleSidebarLabel) {
-        toggleSidebarLabel.textContent = isOpen ? '目次' : '目次を開く';
-      }
-      if (toggleSidebarBtn) {
-        toggleSidebarBtn.className = isOpen
-          ? 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors shrink-0'
-          : 'px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-200 font-bold text-xs flex items-center gap-1 transition-colors shrink-0';
-      }
-      if (expandSidebarEdgeBtn) {
-        if (isOpen) expandSidebarEdgeBtn.classList.add('hidden');
-        else expandSidebarEdgeBtn.classList.remove('hidden');
-      }
-    }
-
-    function toggleOutlineSidebar(forceState = null) {
-      const isDesktop = window.innerWidth >= 768;
-      if (isDesktop) {
-        const willOpen = forceState !== null ? forceState : isDesktopSidebarCollapsed;
-        isDesktopSidebarCollapsed = !willOpen;
-        if (willOpen) {
-          outlineSidebar.classList.remove('hidden', 'md:-translate-x-full', 'w-0', 'border-r-0');
-          outlineSidebar.classList.add('md:translate-x-0', 'w-60');
-        } else {
-          outlineSidebar.classList.remove('md:translate-x-0', 'w-60');
-          outlineSidebar.classList.add('hidden', 'md:-translate-x-full', 'w-0', 'border-r-0');
-        }
-        sidebarBackdrop.classList.add('hidden');
-        updateSidebarButtonUI(willOpen);
-      } else {
-        const willOpen = forceState !== null ? forceState : outlineSidebar.classList.contains('-translate-x-full');
-        if (willOpen) {
-          outlineSidebar.classList.remove('hidden', '-translate-x-full', 'w-0');
-          outlineSidebar.classList.add('w-60');
-          sidebarBackdrop.classList.remove('hidden');
-        } else {
-          outlineSidebar.classList.add('-translate-x-full');
-          sidebarBackdrop.classList.add('hidden');
-        }
-        updateSidebarButtonUI(willOpen);
-      }
-      setTimeout(renderHeaderAndFooterOverlay, 220);
-    }
-
-    toggleSidebarBtn.addEventListener('click', () => toggleOutlineSidebar());
-    if (collapseSidebarInnerBtn) {
-      collapseSidebarInnerBtn.addEventListener('click', () => toggleOutlineSidebar(false));
-    }
-    if (expandSidebarEdgeBtn) {
-      expandSidebarEdgeBtn.addEventListener('click', () => toggleOutlineSidebar(true));
-    }
-    sidebarBackdrop.addEventListener('click', () => toggleOutlineSidebar(false));
-
-    // ==========================================
-    // 3. 自動保存＆新規・閉じる
-    // ==========================================
-    const AUTOSAVE_KEY = 'sejipad_autosave_v1';
-    function saveToAutoSave() {
-      try {
-        const payload = {
-          title: docTitleInput.value,
-          html: getCleanEditorClone().innerHTML,
-          fontFamily: editor.style.fontFamily || '',
-          updatedAt: new Date().toLocaleTimeString('ja-JP')
         };
-        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
-        saveStatusText.textContent = `ブラウザ自動保存済 (${payload.updatedAt})`;
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveHandleToDB(id, handle) {
+      if (!handle) return;
+      try {
+        const db = await openHandlesDB();
+        if (!db) return;
+        const tx = db.transaction('handles', 'readwrite');
+        tx.objectStore('handles').put(handle, id);
       } catch (e) {}
     }
 
-    newDocBtn.addEventListener('click', () => confirmBar.classList.remove('hidden'));
-    closeDocBtn.addEventListener('click', () => confirmBar.classList.remove('hidden'));
-    confirmNoBtn.addEventListener('click', () => confirmBar.classList.add('hidden'));
-    confirmYesBtn.addEventListener('click', () => {
-      confirmBar.classList.add('hidden');
-      resetToInitialDocument();
-      showToast('新しい文書を作成しました');
-    });
-
-    function setCursorToPlaceholderStart() {
-      const ph = document.getElementById('initial-placeholder');
-      if (!ph) return;
-      editor.focus();
-      const sel = window.getSelection();
-      const range = document.createRange();
-      const targetNode = ph.firstChild || ph;
-      range.setStart(targetNode, 0);
-      range.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(range);
+    async function getHandleFromDB(id) {
+      try {
+        const db = await openHandlesDB();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+          const tx = db.transaction('handles', 'readonly');
+          const req = tx.objectStore('handles').get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
     }
 
-    function clearInitialPlaceholder(preserveTypingText = false) {
-      const ph = document.getElementById('initial-placeholder');
-      if (!ph) return;
-      if (preserveTypingText) {
-        const currentText = ph.textContent || '';
-        const cleaned = currentText.replace('ここに本文を入力してください...', '');
-        if (cleaned) {
-          const textNode = document.createTextNode(cleaned);
-          ph.parentNode.insertBefore(textNode, ph);
-          ph.remove();
-          const sel = window.getSelection();
-          const r = document.createRange();
-          r.setStart(textNode, textNode.length);
-          r.collapse(true);
-          sel.removeAllRanges();
-          sel.addRange(r);
-          return;
+    async function clearHandlesDB() {
+      try {
+        const db = await openHandlesDB();
+        if (!db) return;
+        const tx = db.transaction('handles', 'readwrite');
+        tx.objectStore('handles').clear();
+      } catch (e) {}
+    }
+
+    function getRecentFiles() {
+      try {
+        const raw = localStorage.getItem(RECENT_FILES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function recordRecentFile(entry) {
+      try {
+        const list = getRecentFiles();
+        const key = entry.source === 'onedrive' && entry.fileId
+          ? `od:${entry.fileId}`
+          : `local:${entry.fileName}`;
+        const id = key;
+        const filtered = list.filter(item => item.id !== id);
+        const newItem = {
+          id,
+          source: entry.source || 'local',
+          fileId: entry.fileId || null,
+          fileName: entry.fileName || '無題のドキュメント.html',
+          ext: entry.ext || 'html',
+          openedAt: new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          cachedHtml: entry.cachedHtml ? entry.cachedHtml.slice(0, 120000) : '',
+          cachedFont: entry.cachedFont || ''
+        };
+        filtered.unshift(newItem);
+        const trimmed = filtered.slice(0, 20);
+        localStorage.setItem(RECENT_FILES_KEY, JSON.stringify(trimmed));
+        if (entry.localHandle) {
+          await saveHandleToDB(id, entry.localHandle);
         }
-      }
-      const parent = ph.parentNode;
-      ph.remove();
-      if (parent && parent.textContent === '' && !parent.querySelector('br')) {
-        const br = document.createElement('br');
-        parent.appendChild(br);
-        const sel = window.getSelection();
-        const r = document.createRange();
-        r.setStartBefore(br);
-        r.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(r);
-      }
+        renderRecentFilesList();
+      } catch (e) {}
     }
 
-    function resetToInitialDocument() {
-      docTitleInput.value = '無題のドキュメント';
-      editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
-      editor.style.fontFamily = '';
-      fontFamilySelect.value = 'KEEP';
-      headerConfig.enabled = true;
-      headerConfig.dateIso = getTodayIsoString();
-      headerConfig.includeCover = true;
-      footerConfig.enabled = true;
-      footerConfig.includeCover = true;
-      initialSinglePageHeight = 0;
-      activeFileContext = { source: 'local', fileId: null, fileName: null, ext: 'html', localHandle: null };
-      updateHeaderFooterUI();
-      updateStorageTargetUI();
-      applyFoldingState();
-      updateOutline();
-      updateStatus();
-      checkMarkdownCompatibility();
-      setTimeout(setCursorToPlaceholderStart, 30);
-    }
-
-    // ==========================================
-    // 4. 書式コマンド・カラーパレット（Office 365風＋RGB指定）・全角半角変換
-    // ==========================================
-    document.querySelectorAll('.fmt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cmd = btn.dataset.cmd;
-        clearInitialPlaceholder(false);
-        editor.focus();
-        document.execCommand(cmd, false, null);
-        onEditorChange();
+    function renderRecentFilesList() {
+      if (!recentFilesListEl) return;
+      const list = getRecentFiles();
+      if (list.length === 0) {
+        recentFilesListEl.innerHTML = '<p class="px-3.5 py-3 text-[11px] text-slate-400 text-center">履歴はまだありません</p>';
+        return;
+      }
+      recentFilesListEl.innerHTML = '';
+      list.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-3.5 py-2 hover:bg-amber-50/70 flex items-center justify-between gap-2 transition-colors';
+        const badgeHtml = item.source === 'onedrive'
+          ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold shrink-0">OneDrive</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold shrink-0">ローカル</span>';
+        btn.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-800 truncate text-[11px]">${item.fileName.replace(/</g, '&lt;')}</div>
+            <div class="text-[10px] text-slate-400">${item.openedAt}</div>
+          </div>
+          ${badgeHtml}
+        `;
+        btn.addEventListener('click', () => openRecentFileItem(item));
+        recentFilesListEl.appendChild(btn);
       });
-    });
+    }
 
-    blockFormatSelect.addEventListener('change', () => {
-      clearInitialPlaceholder(false);
-      editor.focus();
-      document.execCommand('formatBlock', false, `<${blockFormatSelect.value}>`);
-      onEditorChange();
-    });
+    async function openRecentFileItem(item) {
+      openDropdown.classList.add('hidden');
+      if (item.source === 'onedrive' && item.fileId) {
+        const openOdTask = async () => {
+          await openFromOneDrive({ id: item.fileId, name: item.fileName });
+        };
+        if (!msAccessToken) {
+          await loginOneDrive(openOdTask);
+        } else {
+          await openOdTask();
+        }
+        return;
+      }
 
-    fontFamilySelect.addEventListener('change', () => {
-      if (fontFamilySelect.value === 'KEEP') return;
-      editor.style.fontFamily = fontFamilySelect.value;
-      onEditorChange();
-    });
+      // ローカルファイルの場合：まず保存済み FileSystemFileHandle から最新ファイルを読み込み試行
+      const savedHandle = await getHandleFromDB(item.id);
+      if (savedHandle) {
+        try {
+          if (savedHandle.queryPermission) {
+            let perm = await savedHandle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted' && savedHandle.requestPermission) {
+              perm = await savedHandle.requestPermission({ mode: 'readwrite' });
+            }
+          }
+          const file = await savedHandle.getFile();
+          await processLoadedFile(file, savedHandle);
+          return;
+        } catch (e) {}
+      }
 
-    if (insertHrBtn) {
-      insertHrBtn.addEventListener('click', () => {
-        clearInitialPlaceholder(false);
-        editor.focus();
-        document.execCommand('insertHorizontalRule', false, null);
+      // ハンドルが利用できない場合は履歴にキャッシュされた内容から復元
+      if (item.cachedHtml) {
+        const baseName = item.fileName.replace(/\.[^.]+$/, '');
+        docTitleInput.value = baseName;
+        editor.style.fontFamily = item.cachedFont || '';
+        fontFamilySelect.value = 'KEEP';
+        editor.innerHTML = item.cachedHtml;
+        headerConfig.enabled = false;
+        footerConfig.enabled = false;
+        updateHeaderFooterUI();
+        activeFileContext = { source: 'local', fileId: null, fileName: item.fileName, ext: item.ext || 'html', localHandle: null };
+        updateStorageTargetUI();
         onEditorChange();
+        await recordRecentFile({
+          source: 'local',
+          fileName: item.fileName,
+          ext: item.ext || 'html',
+          cachedHtml: item.cachedHtml,
+          cachedFont: item.cachedFont || ''
+        });
+        showToast(`履歴から「${item.fileName}」を開きました`);
+      } else {
+        showToast('元のファイルが見つかりません。「ローカル端末から開く」で選択してください');
+      }
+    }
+
+    if (clearRecentFilesBtn) {
+      clearRecentFilesBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        localStorage.removeItem(RECENT_FILES_KEY);
+        await clearHandlesDB();
+        renderRecentFilesList();
+        showToast('最近開いたファイルの履歴をクリアしました');
       });
     }
 
@@ -2441,6 +2260,14 @@
             const savedExt = handle.name.split('.').pop().toLowerCase();
             activeFileContext = { source: 'local', fileId: null, fileName: handle.name, ext: savedExt, localHandle: handle };
             updateStorageTargetUI();
+            await recordRecentFile({
+              source: 'local',
+              fileName: handle.name,
+              ext: savedExt,
+              localHandle: handle,
+              cachedHtml: getCleanEditorClone().innerHTML,
+              cachedFont: editor.style.fontFamily || ''
+            });
             showToast(`「${handle.name}」を保存しました`);
             return;
           } catch (err) {
@@ -2858,6 +2685,14 @@
         activeFileContext = { source: 'local', fileId: null, fileName: file.name, ext, localHandle: handle };
         updateStorageTargetUI();
         onEditorChange();
+        await recordRecentFile({
+          source: 'local',
+          fileName: file.name,
+          ext,
+          localHandle: handle,
+          cachedHtml: getCleanEditorClone().innerHTML,
+          cachedFont: editor.style.fontFamily || ''
+        });
         showToast(`「${file.name}」を読み込みました`);
       } catch (err) {
         showToast('ファイルの読み込みに失敗しました');
@@ -3129,6 +2964,14 @@
         updateStorageTargetUI();
         cloudModal.classList.add('hidden');
         onEditorChange();
+        await recordRecentFile({
+          source: 'onedrive',
+          fileId: fileMeta.id,
+          fileName: fileMeta.name,
+          ext,
+          cachedHtml: getCleanEditorClone().innerHTML,
+          cachedFont: editor.style.fontFamily || ''
+        });
         showToast(`OneDriveの「${fileMeta.name}」を読み込みました`);
       } catch (err) {
         showToast('OneDriveからの読み込みに失敗しました: ' + err.message);
@@ -3167,6 +3010,14 @@
             localHandle: null
           };
           updateStorageTargetUI();
+          await recordRecentFile({
+            source: 'onedrive',
+            fileId: savedFile.id,
+            fileName: savedFile.name || fileName,
+            ext: fmt,
+            cachedHtml: getCleanEditorClone().innerHTML,
+            cachedFont: editor.style.fontFamily || ''
+          });
           showToast(`OneDriveに「${fileName}」を保存しました`);
         }
       } catch (err) {
@@ -3206,6 +3057,14 @@
             localHandle: null
           };
           updateStorageTargetUI();
+          await recordRecentFile({
+            source: 'onedrive',
+            fileId: savedFile.id,
+            fileName: savedFile.name || fileName,
+            ext: (savedFile.name || fileName).split('.').pop().toLowerCase(),
+            cachedHtml: getCleanEditorClone().innerHTML,
+            cachedFont: editor.style.fontFamily || ''
+          });
           showToast(`OneDriveに「${fileName}」を保存しました`);
         }
       } catch (err) {
@@ -3386,6 +3245,7 @@
 
     function initApp() {
       setupSingleFilePWA();
+      renderRecentFilesList();
       resetToInitialDocument();
       saveStatusText.textContent = '新規ドキュメント（自動保存待機中）';
     }
