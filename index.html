@@ -128,6 +128,17 @@
     .voice-interim-span {
       background-color: #fef3c7;
       color: #92400e;
+      border-bottom: 2px dotted #f59e0b;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+    .voice-active-block {
+      background-color: rgba(255, 228, 230, 0.35);
+      box-shadow: -3px 0 0 #f43f5e;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+
     /* 用紙上のページ区切り＆自動ヘッダー・フッター表示 */
     #paper-sheet {
       position: relative;
@@ -147,9 +158,10 @@
       left: 2rem;
       right: 2rem;
       text-align: right;
-      font-size: 11px;
-      color: #64748b;
-      padding-top: 10px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
+      padding-top: 8px;
     }
     .paper-footer-line {
       position: absolute;
@@ -157,13 +169,48 @@
       right: 2rem;
       transform: translateY(-100%);
       text-align: center;
-      font-size: 11px;
-      color: #64748b;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
       padding-bottom: 8px;
       border-bottom: 1px dashed #cbd5e1;
     }
     .paper-footer-line.is-last-page {
       border-bottom: none;
+    }
+
+    /* プレビュー画面専用のヘッダー・フッター配置（確実に右上・下中央へ固定・本文と同じフォントサイズ） */
+    #preview-body {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+    }
+    .preview-header-bar {
+      display: flex !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      width: 100% !important;
+      text-align: right !important;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
+    }
+    .preview-footer-bar {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      text-align: center !important;
+      margin-top: 2.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
     }
 
     /* スクロールバー調整 */
@@ -1722,16 +1769,16 @@
       const headerMeta = `<meta name="sejipad-header-enabled" content="${headerConfig.enabled ? '1' : '0'}">\n<meta name="sejipad-header-date" content="${headerConfig.dateIso}">\n<meta name="sejipad-header-include-cover" content="${headerConfig.includeCover ? '1' : '0'}">`;
       const footerMeta = `<meta name="sejipad-footer-enabled" content="${footerConfig.enabled ? '1' : '0'}">\n<meta name="sejipad-footer-count-cover" content="${footerConfig.countCover ? '1' : '0'}">`;
       const printPageStyle = (headerConfig.enabled || footerConfig.enabled)
-        ? `@page{margin:20mm 16mm;${headerConfig.enabled ? `@top-right{content:"${headerDateText}";font-size:10pt;color:#64748b;}` : ''}${footerConfig.enabled ? `@bottom-center{content:"- " counter(page) " / " counter(pages) " -";font-size:10pt;color:#64748b;}` : ''}}`
+        ? `@page{margin:20mm 16mm;${headerConfig.enabled ? `@top-right{content:"${headerDateText}";font-size:11pt;color:#475569;}` : ''}${footerConfig.enabled ? `@bottom-center{content:"- " counter(page) " / " counter(pages) " -";font-size:11pt;color:#475569;}` : ''}}`
         : '';
       const pageHeight = getEffectivePageHeightPx();
       const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
       const totalPagesEst = 1 + Math.ceil(overflowPx / pageHeight);
       const headerNoteHtml = headerConfig.enabled
-        ? `<header data-sejipad-auto="header" style="width:100%;text-align:right;font-size:12px;color:#64748b;margin-bottom:0.75rem;">${headerDateText}</header>\n`
+        ? `<header data-sejipad-auto="header" style="width:100%;text-align:right;font-size:1rem;line-height:1.8;color:#475569;margin-bottom:0.75rem;">${headerDateText}</header>\n`
         : '';
       const footerNoteHtml = footerConfig.enabled
-        ? `\n<footer data-sejipad-auto="footer" style="width:100%;margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;color:#64748b;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
+        ? `\n<footer data-sejipad-auto="footer" style="width:100%;margin-top:3rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;text-align:center;font-size:1rem;line-height:1.8;color:#475569;">${formatPageNumberLabel(footerConfig.countCover ? 1 : Math.min(2, totalPagesEst), totalPagesEst)}</footer>`
         : '';
       return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n${headerMeta}\n${footerMeta}\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${printPageStyle}</style>\n</head>\n<body>\n${headerNoteHtml}${cleanBody}${footerNoteHtml}\n</body>\n</html>`;
     }
@@ -1762,6 +1809,10 @@
       // 書き出し時に付与された自動ヘッダー・フッター要素があれば除去して二重化を防ぐ
       if (doc.body) {
         doc.body.querySelectorAll('[data-sejipad-auto="header"], [data-sejipad-auto="footer"]').forEach(el => el.remove());
+        const firstHeader = doc.body.querySelector(':scope > header:first-child');
+        if (firstHeader && /^\d{4}\/\d{2}\/\d{2}\([日月火水木金土]\)$/.test(firstHeader.textContent.trim())) {
+          firstHeader.remove();
+        }
         const trailingFooter = doc.body.querySelector(':scope > footer:last-child');
         if (trailingFooter && /^-\s*\d+\s*\/\s*\d+\s*-$/.test(trailingFooter.textContent.trim())) {
           trailingFooter.remove();
@@ -1962,8 +2013,8 @@
           const pageTotal = pdf.internal.getNumberOfPages();
           for (let i = 1; i <= pageTotal; i++) {
             pdf.setPage(i);
-            pdf.setFontSize(9);
-            pdf.setTextColor(100, 116, 139);
+            pdf.setFontSize(11);
+            pdf.setTextColor(71, 85, 105);
             if (headerConfig.enabled) {
               const hLabel = formatHeaderDateForPage(i);
               if (hLabel) {
@@ -2501,15 +2552,14 @@
       previewDocTitle.textContent = docTitleInput.value.trim() || '無題のドキュメント';
       previewBody.style.fontFamily = editor.style.fontFamily || '';
       previewBody.innerHTML = '';
-      previewBody.className = 'preview-content p-6 sm:p-10 overflow-y-auto flex-1 leading-relaxed text-slate-800 flex flex-col justify-between min-h-[65vh]';
+      previewBody.className = 'preview-content p-6 sm:p-10 overflow-y-auto flex-1 leading-relaxed text-slate-800 flex flex-col justify-between min-h-[65vh] w-full';
 
       const topArea = document.createElement('div');
-      topArea.style.width = '100%';
+      topArea.className = 'w-full';
       if (headerConfig.enabled) {
         const headerPreview = document.createElement('div');
-        headerPreview.style.cssText = 'width:100%;display:flex;justify-content:flex-end;align-items:center;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid #f1f5f9;font-size:0.75rem;color:#64748b;';
+        headerPreview.className = 'preview-header-bar w-full flex justify-end text-right';
         const headerSpan = document.createElement('span');
-        headerSpan.style.marginLeft = 'auto';
         headerSpan.textContent = headerConfig.includeCover
           ? `${formatDateYyyyMmDdAaa(headerConfig.dateIso)}`
           : `${formatDateYyyyMmDdAaa(headerConfig.dateIso)}（表紙は非表示・2ページ目から表示）`;
@@ -2517,7 +2567,7 @@
         topArea.appendChild(headerPreview);
       }
       const contentWrap = document.createElement('div');
-      contentWrap.style.width = '100%';
+      contentWrap.className = 'w-full';
       contentWrap.innerHTML = getCleanEditorClone().innerHTML;
       topArea.appendChild(contentWrap);
       previewBody.appendChild(topArea);
@@ -2527,7 +2577,7 @@
         const overflowPx = Math.max(0, paperSheet.scrollHeight - pageHeight - 30);
         const totalPages = 1 + Math.ceil(overflowPx / pageHeight);
         const footerPreview = document.createElement('div');
-        footerPreview.style.cssText = 'width:100%;display:flex;justify-content:center;align-items:center;margin-top:2.5rem;padding-top:0.75rem;border-top:1px solid #e2e8f0;font-size:0.75rem;color:#64748b;text-align:center;';
+        footerPreview.className = 'preview-footer-bar w-full flex justify-center text-center';
         const footerSpan = document.createElement('span');
         footerSpan.textContent = footerConfig.countCover
           ? `- 1 / ${totalPages} -`
