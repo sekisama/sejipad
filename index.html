@@ -263,7 +263,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.915</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.919</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -411,15 +411,15 @@
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
     <!-- 文字色パレット（モダンパレット＋RGB指定） -->
+    <!-- 文字色パレット（Office 365風パレット＋RGB指定） -->
     <div class="relative">
       <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
-        <button id="fore-color-apply-btn" type="button" class="px-2 py-1 hover:bg-slate-50 font-bold flex flex-col items-center leading-none" title="文字色を適用">
+        <button id="fore-color-apply-btn" type="button" class="px-2.5 py-1 hover:bg-slate-50 font-bold flex flex-col items-center leading-none" title="文字色を選択">
           <span>A</span>
           <span id="fore-color-bar" class="w-3.5 h-1 bg-[#E11D48] mt-0.5 rounded-xs"></span>
         </button>
-        <button id="fore-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="fore-color-popover" class="fixed mt-1 w-72 bg-transparent rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 446.167px;">
+      <div id="fore-color-popover" class="fixed mt-1 w-72 bg-transparent rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 93.3333px; left: 416.167px;">
         <div>
           <div class="text-[10px] font-bold text-slate-500 mb-1">テーマの色</div>
           <div id="fore-theme-base-swatches" class="grid grid-cols-10 gap-1 mb-1"></div>
@@ -463,14 +463,14 @@
     </div>
 
     <!-- 蛍光ペン・背景色パレット（モダンパレット＋RGB指定） -->
+    <!-- 蛍光ペン・背景色パレット（Office 365風パレット＋RGB指定） -->
     <div class="relative">
       <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
-        <button id="hilite-color-apply-btn" type="button" class="px-2 py-1 hover:bg-slate-50 font-bold flex items-center gap-1" title="蛍光ペン・背景色を適用">
-          <span id="hilite-color-badge" class="px-1 rounded bg-[#FEF08A] text-slate-900" style="background-color: rgb(255, 255, 0); color: rgb(15, 23, 42);">黄</span>
+        <button id="hilite-color-apply-btn" type="button" class="px-2.5 py-1 hover:bg-slate-50 font-bold flex items-center gap-1" title="蛍光ペン・背景色を選択">
+          <span id="hilite-color-badge" class="px-1 rounded bg-[#FEF08A] text-slate-900">黄</span>
         </button>
-        <button id="hilite-color-menu-btn" type="button" class="px-1 py-1.5 hover:bg-slate-100 border-l border-slate-200 text-[10px]">▼</button>
       </div>
-      <div id="hilite-color-popover" class="fixed mt-1 w-72 bg-transparent rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 95px; left: 508.167px;">
+      <div id="hilite-color-popover" class="fixed mt-1 w-72 bg-transparent rounded-xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5 hidden" style="top: 92.3333px; left: 457.5px;">
         <div>
           <div class="text-[10px] font-bold text-slate-500 mb-1">Office 蛍光ペン</div>
           <div id="hilite-color-swatches" class="grid grid-cols-5 gap-1 mb-2"></div>
@@ -979,7 +979,6 @@
     const fontFamilySelect = document.getElementById('font-family-select');
     const foreColorApplyBtn = document.getElementById('fore-color-apply-btn');
     const foreColorBar = document.getElementById('fore-color-bar');
-    const foreColorMenuBtn = document.getElementById('fore-color-menu-btn');
     const foreColorPopover = document.getElementById('fore-color-popover');
     const foreThemeBaseSwatches = document.getElementById('fore-theme-base-swatches');
     const foreThemeSwatches = document.getElementById('fore-theme-swatches');
@@ -989,7 +988,6 @@
 
     const hiliteColorApplyBtn = document.getElementById('hilite-color-apply-btn');
     const hiliteColorBadge = document.getElementById('hilite-color-badge');
-    const hiliteColorMenuBtn = document.getElementById('hilite-color-menu-btn');
     const hiliteColorPopover = document.getElementById('hilite-color-popover');
     const hiliteColorSwatches = document.getElementById('hilite-color-swatches');
     const hiliteThemeBaseSwatches = document.getElementById('hilite-theme-base-swatches');
@@ -1047,7 +1045,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.915';
+    const APP_VERSION = 'v0.919';
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1507,6 +1505,7 @@
     function buildColorSwatches() {
       // 文字色：テーマ基本10色
       if (foreThemeBaseSwatches) {
+        foreThemeBaseSwatches.innerHTML = '';
         office365ThemeBase.forEach(item => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -1518,6 +1517,7 @@
         });
       }
       // 文字色：テーマ濃淡50色
+      foreThemeSwatches.innerHTML = '';
       office365ThemeShades.forEach(hex => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1528,6 +1528,7 @@
         foreThemeSwatches.appendChild(b);
       });
       // 文字色：標準の色10色
+      foreStandardSwatches.innerHTML = '';
       office365StandardColors.forEach(item => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1539,6 +1540,7 @@
       });
 
       // 背景色：Office蛍光ペン15色
+      hiliteColorSwatches.innerHTML = '';
       office365HighlightColors.forEach(item => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1550,6 +1552,7 @@
       });
       // 背景色：テーマ基本10色
       if (hiliteThemeBaseSwatches) {
+        hiliteThemeBaseSwatches.innerHTML = '';
         office365ThemeBase.forEach(item => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -1562,6 +1565,7 @@
       }
       // 背景色：テーマ濃淡50色
       if (hiliteThemeSwatches) {
+        hiliteThemeSwatches.innerHTML = '';
         office365ThemeShades.forEach(hex => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -1574,6 +1578,7 @@
       }
       // 背景色：標準の色10色
       if (hiliteStandardSwatches) {
+        hiliteStandardSwatches.innerHTML = '';
         office365StandardColors.forEach(item => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -1688,10 +1693,9 @@
       onEditorChange();
     }
 
-    foreColorApplyBtn.addEventListener('click', () => applyForeColor(currentForeColor));
-    foreColorMenuBtn.addEventListener('click', (e) => {
+    foreColorApplyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const rect = foreColorMenuBtn.getBoundingClientRect();
+      const rect = foreColorApplyBtn.getBoundingClientRect();
       foreColorPopover.style.top = (rect.bottom + 4) + 'px';
       foreColorPopover.style.left = Math.min(rect.left, window.innerWidth - 300) + 'px';
       hiliteColorPopover.classList.add('hidden');
@@ -1701,10 +1705,9 @@
     });
     foreColorResetBtn.addEventListener('click', () => applyForeColor('#1e293b'));
 
-    hiliteColorApplyBtn.addEventListener('click', () => applyHiliteColor(currentHiliteColor));
-    hiliteColorMenuBtn.addEventListener('click', (e) => {
+    hiliteColorApplyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const rect = hiliteColorMenuBtn.getBoundingClientRect();
+      const rect = hiliteColorApplyBtn.getBoundingClientRect();
       hiliteColorPopover.style.top = (rect.bottom + 4) + 'px';
       hiliteColorPopover.style.left = Math.min(rect.left, window.innerWidth - 300) + 'px';
       foreColorPopover.classList.add('hidden');
