@@ -110,27 +110,56 @@
       align-items: center;
       justify-content: center;
       gap: 0.75rem;
-      margin: 1.75rem 0;
-      padding: 0.35rem 0;
-      color: #0284c7;
+      position: relative;
+      height: 54px;
+      margin: 2.75rem -1.5rem 2.5rem -1.5rem;
+      background-color: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: inset 0 6px 8px -6px rgba(15, 23, 42, 0.14), inset 0 -6px 8px -6px rgba(15, 23, 42, 0.08);
+      color: #475569;
       font-size: 11px;
       font-weight: 700;
       user-select: none;
       page-break-after: always;
       break-after: page;
     }
+    @media (min-width: 640px) {
+      .sejipad-page-break {
+        margin-left: -2.5rem;
+        margin-right: -2.5rem;
+      }
+    }
+    @media (min-width: 768px) {
+      .sejipad-page-break {
+        margin-left: -3rem;
+        margin-right: -3rem;
+      }
+    }
     .sejipad-page-break::before,
     .sejipad-page-break::after {
-      content: '';
-      flex: 1;
-      border-top: 1.5px dashed #38bdf8;
+      content: '──────────';
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: -1px;
     }
     .preview-content .sejipad-page-break {
-      margin: 2rem 0;
-      color: #94a3b8;
+      margin: 2.25rem -1.5rem;
+      height: 44px;
+      color: #64748b;
+    }
+    @media (min-width: 640px) {
+      .preview-content .sejipad-page-break {
+        margin-left: -2.5rem;
+        margin-right: -2.5rem;
+      }
     }
 
-    /* 見出しの折りたたみアイコン（CSS疑似要素で本文データに混入させない） */
+    /* 見出しの折りたたみ表示 */
+    .folded-hidden {
+      display: none !important;
+    }
+
     /* Markdown非対応書式のハイライト警告＆理由バッジ */
     body:not(.hide-md-highlights) .md-unsupported {
       background-color: rgba(251, 191, 36, 0.28) !important;
@@ -236,7 +265,7 @@
       user-select: none;
     }
 
-    /* プレビュー専用ヘッダー・フッター配置（ヘッダーは右上、フッターは下の中央・本文と同じ文字サイズ） */
+    /* プレビュー専用ヘッダー・フッター配置 */
     #preview-body {
       width: 100%;
       box-sizing: border-box;
@@ -255,55 +284,6 @@
       display: flex !important;
       justify-content: center !important;
       text-align: center !important;
-    /* 改ページ（Page Break）表示・印刷・プレビュー制御（次の用紙へ移動したように見せる） */
-    .sejipad-page-break {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      position: relative;
-      height: 54px;
-      margin: 2.75rem -1.5rem 2.5rem -1.5rem;
-      background-color: #f1f5f9;
-      border-top: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
-      box-shadow: inset 0 6px 8px -6px rgba(15, 23, 42, 0.14), inset 0 -6px 8px -6px rgba(15, 23, 42, 0.08);
-      color: #475569;
-      font-size: 11px;
-      font-weight: 700;
-      user-select: none;
-      page-break-after: always;
-      break-after: page;
-    }
-    @media (min-width: 640px) {
-      .sejipad-page-break {
-        margin-left: -2.5rem;
-        margin-right: -2.5rem;
-      }
-    }
-    @media (min-width: 768px) {
-      .sejipad-page-break {
-        margin-left: -3rem;
-        margin-right: -3rem;
-      }
-    }
-    .sejipad-page-break::before,
-    .sejipad-page-break::after {
-      content: '──────────';
-      color: #94a3b8;
-      font-weight: 400;
-      letter-spacing: -1px;
-    }
-    .preview-content .sejipad-page-break {
-      margin: 2.25rem -1.5rem;
-      height: 44px;
-      color: #64748b;
-    }
-    @media (min-width: 640px) {
-      .preview-content .sejipad-page-break {
-        margin-left: -2.5rem;
-        margin-right: -2.5rem;
-      }
     }
   </style>
 </head>
@@ -322,7 +302,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.956</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.957</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -487,7 +467,6 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
-    <!-- 文字色パレット（モダンパレット＋RGB指定） -->
     <!-- 文字色パレット（Office 365風パレット＋RGB指定） -->
     <div class="relative">
       <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -506,30 +485,30 @@
         </button>
       </div>
     </div>
+    <!-- リスト・配置・インデント・区切り線・書式解除（Microsoft Word風アイコン） -->
+    <button data-cmd="insertUnorderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="箇条書き">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="4" cy="6" r="1.6" fill="#0284c7" stroke="none"></circle><circle cx="4" cy="12" r="1.6" fill="#0284c7" stroke="none"></circle><circle cx="4" cy="18" r="1.6" fill="#0284c7" stroke="none"></circle><line x1="9" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="9" y1="18" x2="21" y2="18"></line></svg>
+    </button>
+    <button data-cmd="insertOrderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="段落番号">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><text x="2" y="8" font-size="7.5" font-weight="bold" fill="#0284c7" stroke="none">1</text><text x="2" y="14.5" font-size="7.5" font-weight="bold" fill="#0284c7" stroke="none">2</text><text x="2" y="21" font-size="7.5" font-weight="bold" fill="#0284c7" stroke="none">3</text><line x1="9" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="9" y1="18" x2="21" y2="18"></line></svg>
+    </button>
+    <button data-cmd="outdent" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="インデント解除">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5" x2="21" y2="5"></line><line x1="11" y1="9.5" x2="21" y2="9.5"></line><line x1="11" y1="14.5" x2="21" y2="14.5"></line><line x1="3" y1="19" x2="21" y2="19"></line><polyline points="7 8.5 3 12 7 15.5" stroke="#0284c7"></polyline><line x1="3" y1="12" x2="8.5" y2="12" stroke="#0284c7"></line></svg>
+    </button>
+    <button data-cmd="indent" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="インデントを増やす">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5" x2="21" y2="5"></line><line x1="11" y1="9.5" x2="21" y2="9.5"></line><line x1="11" y1="14.5" x2="21" y2="14.5"></line><line x1="3" y1="19" x2="21" y2="19"></line><polyline points="4.5 8.5 8.5 12 4.5 15.5" stroke="#0284c7"></polyline><line x1="3" y1="12" x2="8.5" y2="12" stroke="#0284c7"></line></svg>
+    </button>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
-    <!-- リスト・配置・インデント・区切り線・書式解除（アイコン化） -->
-    <button data-cmd="insertUnorderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="箇条書きリスト">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="4" cy="6" r="1.5" fill="currentColor"></circle><circle cx="4" cy="12" r="1.5" fill="currentColor"></circle><circle cx="4" cy="18" r="1.5" fill="currentColor"></circle><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line></svg>
-    </button>
-    <button data-cmd="insertOrderedList" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="番号付きリスト">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><text x="2" y="8" font-size="7" font-weight="bold" fill="currentColor" stroke="none">1.</text><text x="2" y="14" font-size="7" font-weight="bold" fill="currentColor" stroke="none">2.</text><text x="2" y="20" font-size="7" font-weight="bold" fill="currentColor" stroke="none">3.</text><line x1="10" y1="6" x2="20" y2="6"></line><line x1="10" y1="12" x2="20" y2="12"></line><line x1="10" y1="18" x2="20" y2="18"></line></svg>
-    </button>
     <button data-cmd="justifyLeft" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="左揃え">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="10" x2="15" y2="10"></line><line x1="3" y1="14" x2="19" y2="14"></line><line x1="3" y1="18" x2="13" y2="18"></line></svg>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="21" y2="5"></line><line x1="3" y1="8.5" x2="15" y2="8.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="15.5" x2="15" y2="15.5"></line><line x1="3" y1="19" x2="21" y2="19"></line></svg>
     </button>
     <button data-cmd="justifyCenter" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="中央揃え">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="10" x2="18" y2="10"></line><line x1="4" y1="14" x2="20" y2="14"></line><line x1="7" y1="18" x2="17" y2="18"></line></svg>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="21" y2="5"></line><line x1="6" y1="8.5" x2="18" y2="8.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="6" y1="15.5" x2="18" y2="15.5"></line><line x1="3" y1="19" x2="21" y2="19"></line></svg>
     </button>
     <button data-cmd="justifyRight" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="右揃え">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="9" y1="10" x2="21" y2="10"></line><line x1="5" y1="14" x2="21" y2="14"></line><line x1="11" y1="18" x2="21" y2="18"></line></svg>
-    </button>
-    <button data-cmd="indent" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="インデント増">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="11" y1="10" x2="21" y2="10"></line><line x1="11" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line><polyline points="3 9 7 12 3 15"></polyline></svg>
-    </button>
-    <button data-cmd="outdent" type="button" class="fmt-btn p-1.5 rounded hover:bg-slate-100" title="インデント減">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="11" y1="10" x2="21" y2="10"></line><line x1="11" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line><polyline points="7 9 3 12 7 15"></polyline></svg>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="21" y2="5"></line><line x1="9" y1="8.5" x2="21" y2="8.5"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="9" y1="15.5" x2="21" y2="15.5"></line><line x1="3" y1="19" x2="21" y2="19"></line></svg>
     </button>
     <button id="insert-hr-btn" type="button" data-tooltip="水平区切り線：Markdown対応の横線を挿入 (---)" class="toolbar-tip-btn p-1.5 rounded hover:bg-slate-100 text-slate-700" aria-label="区切り線">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><circle cx="6" cy="7" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"></circle><circle cx="18" cy="7" r="1" fill="currentColor" stroke="none"></circle></svg>
@@ -626,8 +605,8 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
-  <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
-    <div id="toolbar-hover-tooltip-text"></div>
+  <div id="toolbar-hover-tooltip" style="z-index: 99999; left: 157.333px; top: 102.333px;" class="fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700 hidden">
+    <div id="toolbar-hover-tooltip-text">水平区切り線：Markdown対応の横線を挿入 (---)</div>
   </div>
 
   <!-- 非表示のファイル選択input -->
@@ -1304,7 +1283,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.956';
+    const APP_VERSION = 'v0.957';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -2409,130 +2388,6 @@
         }
 
         const label = urlModalText.value.trim() || href;
-        clearInitialPlaceholder(false);
-        editor.focus();
-
-        if (asCard) {
-          let hostname = href;
-          try { hostname = new URL(href).hostname; } catch (e) {}
-          const cardTitle = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label;
-          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
-          const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
-
-          const cardP = document.createElement('p');
-          cardP.style.margin = '0.75rem 0';
-          const a = document.createElement('a');
-          a.href = href;
-          if (openInNewTab) {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          }
-          a.style.display = 'flex';
-          a.style.alignItems = 'flex-start';
-          a.style.gap = '10px';
-          a.style.padding = '10px 14px';
-          a.style.border = '1px solid #cbd5e1';
-          a.style.borderRadius = '10px';
-          a.style.backgroundColor = '#f8fafc';
-          a.style.textDecoration = 'none';
-          a.style.color = '#0f172a';
-          a.innerHTML = `<img src="${faviconUrl}" alt="" style="width:28px;height:28px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;padding:2px;margin:2px 0 0 0;flex-shrink:0;"><span style="display:block;min-width:0;flex:1;"><span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;">${cardTitle.replace(/</g, '&lt;')}</span><span style="display:block;color:#475569;font-size:0.82em;margin-top:2px;">${cardDesc.replace(/</g, '&lt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:3px;">${hostname.replace(/</g, '&lt;')}</span></span>`;
-          cardP.appendChild(a);
-
-          const trailingP = document.createElement('p');
-          trailingP.innerHTML = '<br>';
-
-          if (selectedEditorLink && editor.contains(selectedEditorLink)) {
-            const parentBlock = selectedEditorLink.closest('p, div, li');
-            if (parentBlock && parentBlock !== editor && parentBlock.textContent.trim() === selectedEditorLink.textContent.trim()) {
-              parentBlock.replaceWith(cardP);
-            } else {
-              selectedEditorLink.replaceWith(a);
-            }
-            selectedEditorLink = null;
-          } else if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-            savedUrlRange.deleteContents();
-            savedUrlRange.insertNode(cardP);
-            cardP.parentNode.insertBefore(trailingP, cardP.nextSibling);
-            const nextRange = document.createRange();
-            nextRange.setStart(trailingP, 0);
-            nextRange.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(nextRange);
-          } else {
-            editor.appendChild(cardP);
-            editor.appendChild(trailingP);
-          }
-        } else if (selectedEditorLink && editor.contains(selectedEditorLink)) {
-          selectedEditorLink.setAttribute('href', href);
-          selectedEditorLink.textContent = label;
-          if (openInNewTab) {
-            selectedEditorLink.setAttribute('target', '_blank');
-            selectedEditorLink.setAttribute('rel', 'noopener noreferrer');
-          } else {
-            selectedEditorLink.removeAttribute('target');
-            selectedEditorLink.removeAttribute('rel');
-          }
-          selectedEditorLink = null;
-        } else {
-          const a = document.createElement('a');
-          a.href = href;
-          a.textContent = label;
-          if (openInNewTab) {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          }
-          const sel = window.getSelection();
-          if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-            savedUrlRange.deleteContents();
-            savedUrlRange.insertNode(a);
-            savedUrlRange.setStartAfter(a);
-            savedUrlRange.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-          } else {
-            const p = document.createElement('p');
-            p.appendChild(a);
-            editor.appendChild(p);
-          }
-        }
-
-        closeUrlInsertModal();
-        onEditorChange();
-        scheduleHistoryCommit(true);
-        showToast(asCard ? 'プレビューカード形式でリンクを挿入しました' : 'URLリンクを挿入しました');
-      });
-    }
-    if (closeUrlModalBtn) closeUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
-    if (cancelUrlModalBtn) cancelUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
-    if (urlInsertModal) urlInsertModal.addEventListener('click', (e) => { if (e.target === urlInsertModal) urlInsertModal.classList.add('hidden'); });
-    if (urlModalPreviewBtn) urlModalPreviewBtn.addEventListener('click', () => loadUrlPreview(urlModalHref.value));
-    if (urlPreviewModeCardBtn) urlPreviewModeCardBtn.addEventListener('click', () => setUrlPreviewTab('card'));
-    if (urlPreviewModeIframeBtn) urlPreviewModeIframeBtn.addEventListener('click', () => setUrlPreviewTab('iframe'));
-
-    if (urlModalHref) {
-      urlModalHref.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          loadUrlPreview(urlModalHref.value);
-        }
-      });
-    }
-
-    if (executeUrlInsertBtn) {
-      executeUrlInsertBtn.addEventListener('click', () => {
-        const href = normalizeUrlInput(urlModalHref.value);
-        if (!href) {
-          showToast('URLを入力してください');
-          urlModalHref.focus();
-          return;
-        }
-        const label = urlModalText.value.trim() || href;
         const targetRangeBeforeClear = (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer))
           ? savedUrlRange.cloneRange()
           : null;
@@ -2830,7 +2685,6 @@
         return;
       }
 
-      // ローカルファイルの場合：まず保存済み FileSystemFileHandle から最新ファイルを読み込み試行
       const savedHandle = await getHandleFromDB(item.id);
       if (savedHandle) {
         try {
@@ -2846,7 +2700,6 @@
         } catch (e) {}
       }
 
-      // ハンドルが利用できない場合は履歴にキャッシュされた内容から復元
       if (item.cachedHtml) {
         const baseName = item.fileName.replace(/\.[^.]+$/, '');
         docTitleInput.value = baseName;
@@ -2887,7 +2740,6 @@
     let currentForeColor = '#C00000';
     let currentHiliteColor = '#FFFF00';
 
-    // Office 365 テーマの色（10列の基本色）
     const office365ThemeBase = [
       { hex: '#FFFFFF', name: '白、背景 1' },
       { hex: '#000000', name: '黒、テキスト 1' },
@@ -2901,21 +2753,14 @@
       { hex: '#70AD47', name: 'グリーン、アクセント 6' }
     ];
 
-    // Office 365 テーマの濃淡バリエーション（5行 × 10列 = 50色）
     const office365ThemeShades = [
-      // 1段目（最も明るいトーン）
       '#F2F2F2', '#7F7F7F', '#D0CECE', '#D6DCE4', '#D9E2F3', '#FCE4D6', '#EDEDED', '#FFF2CC', '#DDEBF7', '#E2EFDA',
-      // 2段目（明るいトーン）
       '#D9D9D9', '#595959', '#AEAAAA', '#ACB9CA', '#B4C6E7', '#F8CBAD', '#DBDBDB', '#FFE699', '#BDD7EE', '#C6E0B4',
-      // 3段目（中間トーン）
       '#BFBFBF', '#3F3F3F', '#757171', '#8497B0', '#8EA9DB', '#F4B084', '#C9C9C9', '#FFD966', '#9BC2E6', '#A9D08E',
-      // 4段目（やや暗いトーン）
       '#A6A6A6', '#262626', '#3A3838', '#333F4F', '#2F5597', '#C65911', '#7B7B7B', '#BF8F00', '#2E75B6', '#548235',
-      // 5段目（最も暗いトーン）
       '#808080', '#0D0D0D', '#161616', '#222B35', '#1F3864', '#833C0C', '#525252', '#806000', '#1F4E78', '#375623'
     ];
 
-    // Office 365 標準の色（10色）
     const office365StandardColors = [
       { hex: '#C00000', name: '濃い赤' },
       { hex: '#FF0000', name: '赤' },
@@ -2929,7 +2774,6 @@
       { hex: '#7030A0', name: '紫' }
     ];
 
-    // Office 365 蛍光ペン（15色）
     const office365HighlightColors = [
       { hex: '#FFFF00', name: '黄' },
       { hex: '#00FF00', name: '明るい緑' },
@@ -2949,7 +2793,6 @@
     ];
 
     function buildColorSwatches() {
-      // 文字色：テーマ基本10色
       if (foreThemeBaseSwatches) {
         foreThemeBaseSwatches.innerHTML = '';
         office365ThemeBase.forEach(item => {
@@ -2962,7 +2805,6 @@
           foreThemeBaseSwatches.appendChild(b);
         });
       }
-      // 文字色：テーマ濃淡50色
       foreThemeSwatches.innerHTML = '';
       office365ThemeShades.forEach(hex => {
         const b = document.createElement('button');
@@ -2973,7 +2815,6 @@
         b.addEventListener('click', () => applyForeColor(hex));
         foreThemeSwatches.appendChild(b);
       });
-      // 文字色：標準の色10色
       foreStandardSwatches.innerHTML = '';
       office365StandardColors.forEach(item => {
         const b = document.createElement('button');
@@ -2985,7 +2826,6 @@
         foreStandardSwatches.appendChild(b);
       });
 
-      // 背景色：Office蛍光ペン15色
       hiliteColorSwatches.innerHTML = '';
       office365HighlightColors.forEach(item => {
         const b = document.createElement('button');
@@ -2996,7 +2836,6 @@
         b.addEventListener('click', () => applyHiliteColor(item.hex));
         hiliteColorSwatches.appendChild(b);
       });
-      // 背景色：テーマ基本10色
       if (hiliteThemeBaseSwatches) {
         hiliteThemeBaseSwatches.innerHTML = '';
         office365ThemeBase.forEach(item => {
@@ -3009,7 +2848,6 @@
           hiliteThemeBaseSwatches.appendChild(b);
         });
       }
-      // 背景色：テーマ濃淡50色
       if (hiliteThemeSwatches) {
         hiliteThemeSwatches.innerHTML = '';
         office365ThemeShades.forEach(hex => {
@@ -3022,7 +2860,6 @@
           hiliteThemeSwatches.appendChild(b);
         });
       }
-      // 背景色：標準の色10色
       if (hiliteStandardSwatches) {
         hiliteStandardSwatches.innerHTML = '';
         office365StandardColors.forEach(item => {
@@ -3578,7 +3415,6 @@
         }
       });
 
-      // 各非対応箇所の右端に理由バッジを直接表示（同一行の重なりを防止）
       if (paperMdReasonsOverlay && unsupportedItems.length > 0) {
         const paperRect = paperSheet.getBoundingClientRect();
         const usedTops = [];
@@ -4000,7 +3836,6 @@
           const src = imgEl.getAttribute('src') || '';
           if (!src) return null;
 
-          // SVG等はCanvas経由でPNGバイナリに変換してWordに確実に埋め込む
           const loadedImg = await new Promise((resolve, reject) => {
             const im = new Image();
             im.crossOrigin = 'anonymous';
@@ -4011,7 +3846,7 @@
 
           const natW = loadedImg.naturalWidth || loadedImg.width || 400;
           const natH = loadedImg.naturalHeight || loadedImg.height || 300;
-          const maxDocxWidth = 540; // Word A4本文幅(pt相当px)に収める
+          const maxDocxWidth = 540;
           let targetW = natW;
           let targetH = natH;
 
@@ -4298,7 +4133,7 @@
         bodyClone.classList.remove('hide-md-highlights');
         bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
 
-        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'gemini-consult-panel', 'header-popover', 'footer-popover', 'fore-color-popover', 'hilite-color-popover'].forEach(id => {
+        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'gemini-consult-panel', 'header-popover', 'footer-popover', 'fore-color-popover', 'hilite-color-popover', 'url-insert-modal'].forEach(id => {
           const el = bodyClone.querySelector('#' + id);
           if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
@@ -4426,7 +4261,6 @@
             editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${l || '<br>'}</p>`).join('');
           }
         }
-        // 既存ファイル読込時はヘッダー・フッターともに自動適用しない
         headerConfig.enabled = false;
         footerConfig.enabled = false;
         updateHeaderFooterUI();
@@ -5082,7 +4916,6 @@
         return;
       }
       stopConsultTts();
-      // マークダウン記号やURLなどを読み上げやすい自然文に整形
       const cleanSpeech = rawText
         .replace(/```[\s\S]*?```/g, 'コードブロックを省略します。')
         .replace(/[#*`~>\-•◦▪]/g, ' ')
