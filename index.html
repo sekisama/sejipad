@@ -302,7 +302,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.959</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.961</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -544,6 +544,23 @@
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
 
+    <!-- 自動ヘッダー（日付）・自動フッター（ページ番号）設定 -->
+    <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shrink-0">
+      <button id="header-toggle-btn" type="button" class="px-2 py-1 hover:bg-sky-50 font-bold text-sky-800 flex items-center gap-1" title="自動ヘッダー（右上日付）のON/OFF">
+        <span>📅</span><span id="header-toggle-label">ヘッダー: ON</span>
+      </button>
+      <button id="header-menu-btn" type="button" class="px-1.5 py-1 hover:bg-slate-100 text-slate-600 border-l border-slate-200 text-[10px]" title="ヘッダー日付の詳細設定">▼</button>
+    </div>
+
+    <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shrink-0">
+      <button id="footer-toggle-btn" type="button" class="px-2 py-1 hover:bg-sky-50 font-bold text-sky-800 flex items-center gap-1" title="自動フッター（下部ページ番号）のON/OFF">
+        <span>📄</span><span id="footer-toggle-label">フッター: ON</span>
+      </button>
+      <button id="footer-menu-btn" type="button" class="px-1.5 py-1 hover:bg-slate-100 text-slate-600 border-l border-slate-200 text-[10px]" title="フッターページ番号の詳細設定">▼</button>
+    </div>
+
+    <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
+
     <!-- 音声入力（ディクテーション） -->
     <button id="voice-input-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors">
       <span>🎙</span><span>音声入力</span>
@@ -602,7 +619,7 @@
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
   <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
@@ -1283,7 +1300,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.959';
+    const APP_VERSION = 'v0.961';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -3479,6 +3496,27 @@
       return name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'document';
     }
 
+    // エディタ本文の1行目（空でない最初の行）を取得してデフォルトの保存ファイル名にする
+    function getFirstLineDocumentTitle() {
+      const cleanClone = getCleanEditorClone();
+      const rawText = (cleanClone.innerText || '').trim();
+      if (!rawText) return '';
+      const firstLine = rawText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .find(line => line.length > 0 && line !== '見出し 1' && line !== '📄 改ページ');
+      if (!firstLine) return '';
+      return firstLine.slice(0, 60);
+    }
+
+    function getSuggestedDocumentTitle() {
+      const currentInputTitle = (docTitleInput.value || '').trim();
+      if (currentInputTitle && currentInputTitle !== '無題のドキュメント') {
+        return currentInputTitle;
+      }
+      return getFirstLineDocumentTitle() || currentInputTitle || '無題のドキュメント';
+    }
+
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3491,7 +3529,7 @@
     }
 
     function buildFullHtmlDocument() {
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const cleanBody = getCleanEditorClone().innerHTML;
       const font = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
       const { rawPages } = computeDocumentPages();
@@ -3545,7 +3583,7 @@
 
     saveHtmlBtn.addEventListener('click', () => {
       saveDropdown.classList.add('hidden');
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const blob = new Blob([buildFullHtmlDocument()], { type: 'text/html;charset=utf-8' });
       downloadBlob(blob, sanitizeFilename(title) + '.html');
       showToast('HTML形式でダウンロードしました');
@@ -3580,7 +3618,7 @@
     function openSaveOptionsModal() {
       openDropdown.classList.add('hidden');
       saveDropdown.classList.add('hidden');
-      saveModalFilename.value = docTitleInput.value.trim() || '無題のドキュメント';
+      saveModalFilename.value = getSuggestedDocumentTitle();
 
       const canOverwriteOneDrive = activeFileContext.source === 'onedrive' && !!activeFileContext.fileId;
       const canOverwriteLocal = !!activeFileContext.localHandle;
@@ -3769,7 +3807,7 @@
 
     async function saveToLocalDirect(useExistingHandle = false) {
       saveDropdown.classList.add('hidden');
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const targetExt = (useExistingHandle && activeFileContext.ext) ? activeFileContext.ext : 'html';
       if (useExistingHandle && activeFileContext.localHandle) {
         try {
@@ -4096,7 +4134,7 @@
 
     saveDocxBtn.addEventListener('click', async () => {
       try {
-        const title = docTitleInput.value.trim() || '無題のドキュメント';
+        const title = getSuggestedDocumentTitle();
         const blob = await generateDocxBlob();
         downloadBlob(blob, sanitizeFilename(title) + '.docx');
         showToast('Word形式 (.docx) で保存しました');
@@ -4110,7 +4148,7 @@
         showToast('PDFライブラリの読み込み中です');
         return;
       }
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const wrapper = document.createElement('div');
       wrapper.style.padding = '20px';
       wrapper.style.fontFamily = "'BIZ UDGothic', monospace";
@@ -4215,14 +4253,14 @@
     }
 
     saveMdBtn.addEventListener('click', () => {
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const blob = new Blob([htmlToMarkdown(getCleanEditorClone())], { type: 'text/markdown;charset=utf-8' });
       downloadBlob(blob, sanitizeFilename(title) + '.md');
       showToast('Markdown形式 (.md) で保存しました');
     });
 
     saveTxtBtn.addEventListener('click', () => {
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const blob = new Blob([getCleanEditorClone().innerText], { type: 'text/plain;charset=utf-8' });
       downloadBlob(blob, sanitizeFilename(title) + '.txt');
       showToast('テキスト形式 (.txt) で保存しました');
@@ -4819,7 +4857,7 @@
         await loginOneDrive(() => uploadToOneDrive(overwriteExisting));
         return;
       }
-      const title = docTitleInput.value.trim() || '無題のドキュメント';
+      const title = getSuggestedDocumentTitle();
       const ext = (overwriteExisting && activeFileContext.ext) ? activeFileContext.ext : 'html';
       const fileName = (overwriteExisting && activeFileContext.fileName)
         ? activeFileContext.fileName
