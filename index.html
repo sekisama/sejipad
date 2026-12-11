@@ -302,7 +302,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.963</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.964</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -622,7 +622,7 @@
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
   <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
@@ -680,7 +680,7 @@
             <span>新しいタブで開く</span>
           </label>
           <label class="flex items-center gap-1.5 text-slate-700 cursor-pointer">
-            <input id="url-modal-as-card" type="checkbox" class="accent-indigo-600">
+            <input id="url-modal-as-card" type="checkbox" checked="" class="accent-indigo-600">
             <span>プレビューカード形式で本文に挿入</span>
           </label>
         </div>
@@ -1303,7 +1303,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.963';
+    const APP_VERSION = 'v0.964';
     let isDocTitleManuallyEdited = false;
     let activeFileContext = {
       source: 'local',
@@ -2305,7 +2305,7 @@
       selectedEditorLink = existingAnchor;
       if (urlPreviewContainer) urlPreviewContainer.classList.add('hidden');
       if (urlPreviewIframe) urlPreviewIframe.src = 'about:blank';
-      if (urlModalAsCard) urlModalAsCard.checked = false;
+      if (urlModalAsCard) urlModalAsCard.checked = true;
 
       if (existingAnchor) {
         urlModalHref.value = existingAnchor.getAttribute('href') || '';
