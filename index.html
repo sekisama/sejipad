@@ -28,7 +28,7 @@
     /* エディタ内タイポグラフィ */
     .editor-content {
       outline: none;
-      line-height: 1.8;
+      line-height: var(--editor-line-height, 1.8);
       color: #1e293b;
       word-break: break-word;
     }
@@ -59,7 +59,11 @@
       position: relative;
     }
     .editor-content p, .preview-content p {
-      margin-bottom: 0.75rem;
+      margin-bottom: var(--editor-para-spacing, 0.75rem);
+    }
+    .editor-content ul, .preview-content ul,
+    .editor-content ol, .preview-content ol {
+      margin-bottom: var(--editor-para-spacing, 0.75rem);
     }
     .placeholder-guide {
       color: #94a3b8;
@@ -243,8 +247,8 @@
       justify-content: center;
       gap: 0.75rem;
       position: relative;
-      height: 54px;
-      margin: 2.75rem -1.5rem 2.5rem -1.5rem;
+      height: 76px;
+      margin: 2.75rem -1.5rem 2.25rem -1.5rem;
       background-color: #f1f5f9;
       border-top: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
@@ -255,6 +259,10 @@
       user-select: none;
       page-break-after: always;
       break-after: page;
+    }
+    /* 改ページ直後の要素は次ページヘッダーと重ならないよう十分な上余白を確保 */
+    .sejipad-page-break + * {
+      margin-top: 2.35rem !important;
     }
     @media (min-width: 640px) {
       .sejipad-page-break {
@@ -303,7 +311,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.965</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.966</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -559,6 +567,19 @@
         <line x1="9" y1="15.5" x2="21" y2="15.5"></line>
         <line x1="5" y1="19" x2="21" y2="19"></line>
       </svg>
+    </button>
+
+    <!-- 行間と段落の間隔ボタン -->
+    <button id="line-spacing-btn" type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-700 flex items-center gap-0.5" title="行間と段落の間隔を調節">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 8 6.5 5.5 9 8" stroke="#2563eb"></polyline>
+        <polyline points="4 16 6.5 18.5 9 16" stroke="#2563eb"></polyline>
+        <line x1="6.5" y1="5.5" x2="6.5" y2="18.5" stroke="#2563eb"></line>
+        <line x1="12" y1="6" x2="21" y2="6"></line>
+        <line x1="12" y1="12" x2="21" y2="12"></line>
+        <line x1="12" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span class="text-[9px] text-slate-500">▼</span>
     </button>
 
     <button id="insert-hr-btn" type="button" data-tooltip="水平区切り線：Markdown対応の横線を挿入 (---)" class="toolbar-tip-btn p-1.5 rounded hover:bg-slate-100 text-slate-700" aria-label="区切り線">
@@ -1081,6 +1102,40 @@
     </div>
   </div>
 
+  <!-- 行間・段落間隔設定ポップオーバー -->
+  <div id="spacing-popover" style="z-index: 99999; top: 100.333px; left: 678px;" class="fixed w-64 bg-white rounded-xl shadow-2xl border border-slate-200 p-3.5 text-xs space-y-3 hidden">
+    <div class="font-bold text-slate-700 border-b border-slate-100 pb-1.5 flex items-center justify-between">
+      <span>↕ 行間・段落間の調節</span>
+      <button id="spacing-reset-btn" type="button" class="text-[10px] text-indigo-600 hover:underline font-bold">標準に戻す</button>
+    </div>
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="font-bold text-slate-600">行間の広さ</span>
+        <span id="line-height-val-label" class="font-mono font-bold text-indigo-700">1.8 (標準)</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-lh="1.25" class="lh-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">狭め</button>
+        <button type="button" data-lh="1.5" class="lh-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">やや狭</button>
+        <button type="button" data-lh="1.8" class="lh-preset-btn py-1 rounded border border-indigo-500 bg-indigo-50 text-indigo-800 font-bold text-[11px]">標準</button>
+        <button type="button" data-lh="2.2" class="lh-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">広め</button>
+      </div>
+      <input id="line-height-range" type="range" min="1.1" max="2.6" step="0.1" value="1.8" class="w-full h-1.5 accent-indigo-600 cursor-pointer">
+    </div>
+    <div class="space-y-1.5 pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="font-bold text-slate-600">段落間の広さ</span>
+        <span id="para-spacing-val-label" class="font-mono font-bold text-indigo-700">0.75rem (標準)</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-ps="0.25" class="ps-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">詰め</button>
+        <button type="button" data-ps="0.5" class="ps-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">やや狭</button>
+        <button type="button" data-ps="0.75" class="ps-preset-btn py-1 rounded border border-indigo-500 bg-indigo-50 text-indigo-800 font-bold text-[11px]">標準</button>
+        <button type="button" data-ps="1.35" class="ps-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]">広め</button>
+      </div>
+      <input id="para-spacing-range" type="range" min="0" max="2.0" step="0.05" value="0.75" class="w-full h-1.5 accent-indigo-600 cursor-pointer">
+    </div>
+  </div>
+
   <!-- 文字色カラーパレット（最前列表示用ポップオーバー） -->
   <div id="fore-color-popover" style="background-color: #ffffff; opacity: 1; z-index: 99999;" class="hidden fixed mt-1 w-72 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 space-y-2.5 text-xs">
     <div>
@@ -1243,6 +1298,15 @@
     const footerPopover = document.getElementById('footer-popover');
     const footerCoverSelect = document.getElementById('footer-cover-select');
 
+    // 行間・段落間調節UI
+    const lineSpacingBtn = document.getElementById('line-spacing-btn');
+    const spacingPopover = document.getElementById('spacing-popover');
+    const spacingResetBtn = document.getElementById('spacing-reset-btn');
+    const lineHeightRange = document.getElementById('line-height-range');
+    const lineHeightValLabel = document.getElementById('line-height-val-label');
+    const paraSpacingRange = document.getElementById('para-spacing-range');
+    const paraSpacingValLabel = document.getElementById('para-spacing-val-label');
+
     // ツールバー
     const undoBtn = document.getElementById('undo-btn');
     const redoBtn = document.getElementById('redo-btn');
@@ -1349,8 +1413,88 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.965';
+    const APP_VERSION = 'v0.966';
     let isDocTitleManuallyEdited = false;
+    let spacingConfig = {
+      lineHeight: 1.8,
+      paraSpacingRem: 0.75
+    };
+
+    function applySpacingSettings(lh, psRem, triggerSave = true) {
+      spacingConfig.lineHeight = Number(lh) || 1.8;
+      spacingConfig.paraSpacingRem = Number(psRem);
+      if (isNaN(spacingConfig.paraSpacingRem)) spacingConfig.paraSpacingRem = 0.75;
+
+      const lhStr = spacingConfig.lineHeight.toFixed(2).replace(/\.?0+$/, '');
+      const psStr = `${spacingConfig.paraSpacingRem}rem`;
+
+      editor.style.setProperty('--editor-line-height', lhStr);
+      editor.style.setProperty('--editor-para-spacing', psStr);
+      editor.style.lineHeight = lhStr;
+      if (previewBody) {
+        previewBody.style.setProperty('--editor-line-height', lhStr);
+        previewBody.style.setProperty('--editor-para-spacing', psStr);
+        previewBody.style.lineHeight = lhStr;
+      }
+
+      if (lineHeightRange) lineHeightRange.value = String(spacingConfig.lineHeight);
+      if (lineHeightValLabel) {
+        lineHeightValLabel.textContent = spacingConfig.lineHeight === 1.8 ? `${lhStr} (標準)` : lhStr;
+      }
+      if (paraSpacingRange) paraSpacingRange.value = String(spacingConfig.paraSpacingRem);
+      if (paraSpacingValLabel) {
+        paraSpacingValLabel.textContent = spacingConfig.paraSpacingRem === 0.75 ? `${psStr} (標準)` : psStr;
+      }
+
+      document.querySelectorAll('.lh-preset-btn').forEach(btn => {
+        const val = parseFloat(btn.getAttribute('data-lh'));
+        btn.className = Math.abs(val - spacingConfig.lineHeight) < 0.05
+          ? 'lh-preset-btn py-1 rounded border border-indigo-500 bg-indigo-50 text-indigo-800 font-bold text-[11px]'
+          : 'lh-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]';
+      });
+      document.querySelectorAll('.ps-preset-btn').forEach(btn => {
+        const val = parseFloat(btn.getAttribute('data-ps'));
+        btn.className = Math.abs(val - spacingConfig.paraSpacingRem) < 0.05
+          ? 'ps-preset-btn py-1 rounded border border-indigo-500 bg-indigo-50 text-indigo-800 font-bold text-[11px]'
+          : 'ps-preset-btn py-1 rounded border border-slate-200 hover:bg-indigo-50 font-bold text-[11px]';
+      });
+
+      renderHeaderAndFooterOverlay();
+      if (triggerSave) saveToAutoSave();
+    }
+
+    if (lineSpacingBtn && spacingPopover) {
+      lineSpacingBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = lineSpacingBtn.getBoundingClientRect();
+        spacingPopover.style.top = (rect.bottom + 4) + 'px';
+        spacingPopover.style.left = Math.max(8, Math.min(rect.left - 80, window.innerWidth - 270)) + 'px';
+        headerPopover.classList.add('hidden');
+        footerPopover.classList.add('hidden');
+        foreColorPopover.classList.add('hidden');
+        hiliteColorPopover.classList.add('hidden');
+        spacingPopover.classList.toggle('hidden');
+      });
+    }
+    if (lineHeightRange) {
+      lineHeightRange.addEventListener('input', () => applySpacingSettings(lineHeightRange.value, spacingConfig.paraSpacingRem));
+    }
+    if (paraSpacingRange) {
+      paraSpacingRange.addEventListener('input', () => applySpacingSettings(spacingConfig.lineHeight, paraSpacingRange.value));
+    }
+    document.querySelectorAll('.lh-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applySpacingSettings(btn.getAttribute('data-lh'), spacingConfig.paraSpacingRem));
+    });
+    document.querySelectorAll('.ps-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applySpacingSettings(spacingConfig.lineHeight, btn.getAttribute('data-ps')));
+    });
+    if (spacingResetBtn) {
+      spacingResetBtn.addEventListener('click', () => {
+        applySpacingSettings(1.8, 0.75);
+        showToast('行間・段落間を標準に戻しました');
+      });
+    }
+
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -1560,29 +1704,41 @@
             paperHfOverlay.appendChild(fDiv);
           }
         }
-      } else {
-        const pageSliceHeight = sheetHeight / rawPages;
-        for (let p = 1; p <= rawPages; p++) {
-          const pageTop = (p - 1) * pageSliceHeight;
-          const pageBottom = p * pageSliceHeight;
-
-          if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
-            const hDiv = document.createElement('div');
-            hDiv.className = 'paper-header-line';
-            hDiv.style.top = `${pageTop + 10}px`;
-            hDiv.textContent = dateStr;
-            paperHfOverlay.appendChild(hDiv);
+      } else if (rawPages === 1) {
+        if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
+          const hDiv = document.createElement('div');
+          hDiv.className = 'paper-header-line';
+          hDiv.style.top = '10px';
+          hDiv.textContent = dateStr;
+          paperHfOverlay.appendChild(hDiv);
+        }
+        if (footerConfig.enabled) {
+          const label = formatPageLabel(1, 1);
+          if (label) {
+            const fDiv = document.createElement('div');
+            fDiv.className = 'paper-footer-line';
+            fDiv.style.top = `${sheetHeight - 36}px`;
+            fDiv.textContent = label;
+            paperHfOverlay.appendChild(fDiv);
           }
-
-          if (footerConfig.enabled) {
-            const label = formatPageLabel(p, rawPages);
-            if (label) {
-              const fDiv = document.createElement('div');
-              fDiv.className = 'paper-footer-line';
-              fDiv.style.top = `${pageBottom - 36}px`;
-              fDiv.textContent = label;
-              paperHfOverlay.appendChild(fDiv);
-            }
+        }
+      } else {
+        // 改ページ要素なしの長文で複数ページになった場合：1ページ目上端と最終ページ下端にのみ表示し、途中の本文行と重ならないようにする
+        if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
+          const hDiv = document.createElement('div');
+          hDiv.className = 'paper-header-line';
+          hDiv.style.top = '10px';
+          hDiv.textContent = dateStr;
+          paperHfOverlay.appendChild(hDiv);
+        }
+        if (footerConfig.enabled) {
+          const label = formatPageLabel(rawPages, rawPages);
+          if (label) {
+            const fDiv = document.createElement('div');
+            fDiv.className = 'paper-footer-line';
+            fDiv.style.top = `${sheetHeight - 36}px`;
+            fDiv.textContent = label;
+            paperHfOverlay.appendChild(fDiv);
           }
         }
       }
@@ -3072,6 +3228,7 @@
       if (!hiliteColorPopover.contains(e.target)) hiliteColorPopover.classList.add('hidden');
       if (!headerPopover.contains(e.target) && e.target !== headerMenuBtn) headerPopover.classList.add('hidden');
       if (!footerPopover.contains(e.target) && e.target !== footerMenuBtn) footerPopover.classList.add('hidden');
+      if (spacingPopover && !spacingPopover.contains(e.target) && !lineSpacingBtn.contains(e.target)) spacingPopover.classList.add('hidden');
       if (!openDropdown.contains(e.target) && e.target !== openDocBtn) openDropdown.classList.add('hidden');
       if (!saveDropdown.contains(e.target) && e.target !== saveDocBtn) saveDropdown.classList.add('hidden');
     });
@@ -3560,6 +3717,8 @@
       const title = getSuggestedDocumentTitle();
       const cleanBody = getCleanEditorClone().innerHTML;
       const font = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
+      const lhStr = String(spacingConfig.lineHeight || 1.8);
+      const psStr = `${spacingConfig.paraSpacingRem ?? 0.75}rem`;
       const { rawPages } = computeDocumentPages();
       const dateStr = formatJapaneseHeaderDate(headerConfig.dateIso);
 
@@ -3576,7 +3735,7 @@
 
       const pageRuleCss = `@page { margin: 20mm; ${headerConfig.enabled && dateStr ? `@top-right { content: "${dateStr}"; font-size: 11pt; color: #64748b; }` : ''} ${footerConfig.enabled ? `@bottom-center { content: counter(page) " / " counter(pages); font-size: 11pt; color: #64748b; }` : ''} } @media print { .sejipad-auto-header, .sejipad-auto-footer { display: none !important; } body { margin: 0 auto; max-width: none; padding: 0; } }`;
 
-      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${pageRuleCss}</style>\n</head>\n<body>\n${headerHtml}${cleanBody}${footerHtml}\n</body>\n</html>`;
+      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};line-height:${lhStr};color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}p,ul,ol{margin-bottom:${psStr};}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${pageRuleCss}</style>\n</head>\n<body>\n${headerHtml}${cleanBody}${footerHtml}\n</body>\n</html>`;
     }
 
     function applyHtmlDocumentWithFont(rawHtml) {
@@ -4324,7 +4483,7 @@
         bodyClone.classList.remove('hide-md-highlights');
         bodyClone.querySelectorAll('script, iframe').forEach(el => el.remove());
 
-        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'gemini-consult-panel', 'header-popover', 'footer-popover', 'fore-color-popover', 'hilite-color-popover'].forEach(id => {
+        ['save-dropdown', 'open-dropdown', 'confirm-bar', 'md-warning-bar', 'preview-modal', 'shortcut-modal', 'pwa-modal', 'cloud-modal', 'sidebar-backdrop', 'ai-live-panel', 'gemini-consult-panel', 'header-popover', 'footer-popover', 'spacing-popover', 'fore-color-popover', 'hilite-color-popover'].forEach(id => {
           const el = bodyClone.querySelector('#' + id);
           if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
         });
