@@ -1119,12 +1119,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div class="flex items-center gap-2 px-1 text-[11px] text-slate-500 truncate">
           <span id="storage-target-badge" class="truncate">ブラウザ自動保存済み</span>
-          <span id="last-saved-time">(11:36:06)</span>
+          <span id="last-saved-time">(11:48:50)</span>
         </div>
       </div>
 
       <span id="app-version-badge" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-        ローカル v0.968
+        ローカル v0.970
       </span>
     </div>
 
@@ -1143,14 +1143,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <button id="open-local-btn" type="button" class="w-full px-3.5 py-2 text-left hover:bg-amber-50 text-slate-700 font-medium flex items-center gap-2">
             <span>💻</span><span>PCから開く (.docx / .html / .md / .txt)</span>
           </button>
-          <button id="open-onedrive-btn" type="button" class="w-full px-3.5 py-2 text-left hover:bg-sky-50 text-slate-700 font-medium flex items-center gap-2">
-            <span>☁️</span><span>OneDriveから開く</span>
-          </button>
-          <div class="border-t border-slate-100 my-1"></div>
-          <div class="px-3.5 py-1 flex items-center justify-between text-[11px] text-slate-400 font-bold">
-            <span>🕒 最近開いたファイル (最大20件)</span>
-            <button id="clear-recent-files-btn" type="button" class="text-slate-400 hover:text-rose-600 font-normal">履歴消去</button>
-          </div>
+  <!-- 音声入力ライブステータスバー -->
+  <div id="voice-live-bar" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-1.5 flex items-center justify-between gap-3 text-xs text-rose-900 shrink-0 z-10">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping shrink-0"></span>
+      <span class="font-bold text-rose-700 shrink-0">🎙 音声認識中:</span>
+      <span id="voice-live-interim-text" class="truncate text-slate-700 italic">話しかけてください...</span>
+    </div>
+    <button id="voice-live-stop-btn" type="button" class="px-2.5 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold shrink-0">■ 停止</button>
+  </div>
           <div id="recent-files-list" class="max-h-56 overflow-y-auto px-1.5 py-0.5 space-y-0.5"><div class="px-2 py-2 text-slate-400 text-[11px]">履歴はありません</div></div>
         </div>
       </div>
@@ -1355,7 +1356,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <span id="voice-live-interim-text" class="truncate text-slate-700 italic">話しかけてください（話し終わると自動変換します）</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <select id="dictation-mic-select" class="bg-white border border-rose-200 rounded px-1.5 py-0.5 text-[11px] text-slate-700 max-w-[140px] truncate outline-none" title="使用するマイクを切替"><option value="">マイク 1</option></select>
+      <select id="dictation-mic-select" class="bg-white border border-rose-200 rounded px-1.5 py-0.5 text-[11px] text-slate-700 max-w-[140px] truncate outline-none" title="使用するマイクを切替">
+        <option value="">既定のマイク</option>
+      </select>
       <button id="voice-live-flush-btn" type="button" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold">📤 今すぐ確定</button>
       <button id="voice-live-stop-btn" type="button" class="px-2.5 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold">■ 停止</button>
     </div>
@@ -1439,24 +1442,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="min-w-0 flex-1">
         <div id="ai-live-status-text" class="text-xs font-bold text-purple-900 truncate">待機中</div>
         <div id="ai-live-sub-text" class="text-[10px] text-purple-600 truncate">話しかけると音声と文字で返答します</div>
-        <div class="mt-1 flex items-center gap-2">
-          <div class="flex-1 h-1.5 bg-purple-200 rounded-full overflow-hidden">
-            <div id="ai-mic-meter" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%"></div>
-          </div>
-          <button id="ai-flush-speech-btn" type="button" class="hidden px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shrink-0">📤 送信</button>
-        </div>
       </div>
       <button id="toggle-ai-session-btn" type="button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition-colors shrink-0">
         会話開始
       </button>
     </div>
 
-    <!-- マイク・声の種類・話速調整 -->
+    <!-- 声の種類・話速調整 -->
     <div class="px-3 py-2 bg-white border-b border-slate-100 space-y-2 text-[11px]">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-slate-500 font-medium shrink-0">🎤 マイク:</span>
-        <select id="ai-mic-select" class="flex-1 bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-[11px] text-slate-700 outline-none truncate"><option value="">マイク 1</option></select>
-      </div>
       <div class="flex items-center justify-between gap-1">
         <button id="ai-voice-mode-btn" type="button" class="px-2 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px] leading-tight shrink-0">
           ✨ 高音質AI声
@@ -1548,14 +1541,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     <!-- 音声入力ステータス -->
     <div id="consult-voice-status" class="hidden px-3 py-1.5 bg-rose-50 border-t border-rose-200 text-[11px] text-rose-700 font-bold flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0 flex-1">
-        <span id="consult-voice-status-text" class="truncate">🎙 録音中... 話しかけてください</span>
-        <div class="w-14 h-1.5 bg-rose-200 rounded-full overflow-hidden shrink-0">
-          <div id="consult-mic-meter" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%"></div>
-        </div>
+      <span id="consult-voice-status-text" class="truncate">🎙 音声聞き取り中... 話しかけてください</span>
+    </div>
       </div>
       <button id="consult-flush-btn" type="button" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold shrink-0">📤 送信</button>
-    </div>
+    
 
     <!-- 5段目：入力フォーム -->
     <div class="p-2.5 bg-white border-t border-slate-200 flex items-end gap-1.5">
@@ -1572,7 +1562,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button id="consult-insert-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold">＋ 全履歴挿入</button>
       </div>
     </div>
-  </div>
+  
 
   <!-- 🔗 URLリンク挿入・プレビューモーダル -->
   <div id="url-insert-modal" style="display: none;" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[99999] items-center justify-center p-4">
@@ -1770,7 +1760,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button id="close-pwa-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs text-slate-600 leading-relaxed">
-        <p>現在の <strong>SejiPad-0.9 (<span id="pwa-version-text">v0.968</span>)</strong> を、そのままダブルクリックや GitHub Pages で動作する単一の <code>index.html</code> ファイルとしてダウンロード保存できます。</p>
+        <p>現在の <strong>SejiPad-0.9 (<span id="pwa-version-text">v0.970</span>)</strong> を、そのままダブルクリックや GitHub Pages で動作する単一の <code>index.html</code> ファイルとしてダウンロード保存できます。</p>
         <button id="download-app-html-btn" type="button" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm flex items-center justify-center gap-2">
           <span>📦</span><span>index.html をダウンロード保存</span>
         </button>
@@ -1824,7 +1814,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- メインアプリケーションスクリプト -->
   <script id="main-app-script">
-    const APP_VERSION = 'v0.968';
+    const APP_VERSION = 'v0.970';
     const STORAGE_KEY_CONTENT = 'sejipad_autosave_content_v1';
     const STORAGE_KEY_TITLE = 'sejipad_autosave_title_v1';
     const RECENT_FILES_KEY = 'sejipad_recent_files_v1';
@@ -2909,7 +2899,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const fmt = document.querySelector('input[name="save-format-radio"]:checked')?.value || 'docx';
         const dst = document.querySelector('input[name="save-dest-radio"]:checked')?.value || 'download';
         saveOptionsModal.classList.add('hidden');
-        await executeSaveWithFormat(fmt, dst, saveFilenameInput.value.trim());
+        await executeSaveWithFormat(fmt, dst, saveFilenameInput.value);
       });
     }
     document.querySelectorAll('.quick-save-item').forEach(btn => {
@@ -2919,252 +2909,36 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     });
 
-    function resetToInitialDocument(actionType = 'new') {
+    function resetToInitialDocument(msg = '新規ドキュメントを作成しました') {
       docTitleInput.value = '無題のドキュメント';
       editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="text-slate-400">ここに本文を入力してください...</span></p>';
-      activeFileContext = { source: 'browser', fileHandle: null, oneDriveId: null, oneDriveParentId: 'root', fileName: '無題のドキュメント', format: 'docx' };
+      activeFileContext = {
+        source: 'browser',
+        fileHandle: null,
+        oneDriveId: null,
+        oneDriveParentId: 'root',
+        fileName: '無題のドキュメント',
+        format: 'docx'
+      };
       updateStorageTargetUI();
       onEditorChange(true);
       resetHistoryStack();
-      showToast(actionType === 'close' ? 'ドキュメントを閉じました' : '新規ドキュメントを作成しました');
+      showToast(msg);
     }
-    if (newDocBtn) newDocBtn.addEventListener('click', () => resetToInitialDocument('new'));
-    if (closeDocBtn) closeDocBtn.addEventListener('click', () => resetToInitialDocument('close'));
+    if (newDocBtn) newDocBtn.addEventListener('click', () => resetToInitialDocument('新規ドキュメントを作成しました'));
+    if (closeDocBtn) closeDocBtn.addEventListener('click', () => resetToInitialDocument('ドキュメントを閉じました'));
 
     // ==========================================
-    // 6. 直接マイク録音 ＋ Gemini 音声認識エンジン（全音声機能共通）
+    // 6. 🎙 音声入力（v0.956 と同じシンプル＆高速なブラウザ音声認識）
     // ==========================================
-    let isDictating = false;
-    let isLiveConnected = false;
-    let isConsultListening = false;
-    let isConsultAutoContinuous = false;
-    let savedVoiceRange = null;
-    let activeMicController = null;
-    let selectedMicDeviceId = localStorage.getItem('sejipad_selected_mic_id') || '';
-
     const voiceInputBtn = document.getElementById('voice-input-btn');
     const voiceLiveBar = document.getElementById('voice-live-bar');
     const voiceLiveInterimText = document.getElementById('voice-live-interim-text');
-    const voiceLiveFlushBtn = document.getElementById('voice-live-flush-btn');
     const voiceLiveStopBtn = document.getElementById('voice-live-stop-btn');
-    const dictationMicMeter = document.getElementById('dictation-mic-meter');
-    const dictationMicSelect = document.getElementById('dictation-mic-select');
 
-    async function refreshMicDeviceSelectors() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const mics = devices.filter(d => d.kind === 'audioinput');
-        const selects = [dictationMicSelect, document.getElementById('ai-mic-select')].filter(Boolean);
-        selects.forEach(sel => {
-          const prev = selectedMicDeviceId || sel.value;
-          sel.innerHTML = '';
-          mics.forEach((m, idx) => {
-            const opt = document.createElement('option');
-            opt.value = m.deviceId;
-            opt.textContent = m.label || `マイク ${idx + 1}`;
-            sel.appendChild(opt);
-          });
-          if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
-        });
-      } catch (e) {}
-    }
-
-    function syncMicSelection(newDeviceId, restartFn) {
-      selectedMicDeviceId = newDeviceId;
-      localStorage.setItem('sejipad_selected_mic_id', newDeviceId);
-      [dictationMicSelect, document.getElementById('ai-mic-select')].filter(Boolean).forEach(sel => {
-        if (sel.value !== newDeviceId) sel.value = newDeviceId;
-      });
-      if (restartFn) restartFn();
-    }
-
-    if (dictationMicSelect) {
-      dictationMicSelect.addEventListener('change', () => {
-        syncMicSelection(dictationMicSelect.value, () => {
-          if (isDictating) startDictationSession();
-        });
-      });
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = reader.result || '';
-          const idx = res.indexOf(',');
-          resolve(idx >= 0 ? res.slice(idx + 1) : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function transcribeBlobWithGemini(audioBlob, apiKey) {
-      const base64Audio = await blobToBase64(audioBlob);
-      const mimeType = (audioBlob.type || 'audio/webm').split(';')[0];
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: 'この音声の日本語の発話を、余計な説明や前置きなしで文字起こしテキストのみ出力してください。無音や雑音のみで発話がない場合は空文字を返してください。' },
-              { inlineData: { mimeType, data: base64Audio } }
-            ]
-          }]
-        })
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message || 'APIエラー');
-      return (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-    }
-
-    async function startDirectMicRecorder({ onVolume, onStatus, onTranscript, onError, meterEl }) {
-      const apiKey = (localStorage.getItem('sejipad_gemini_api_key') || '').trim();
-      if (!apiKey) {
-        switchCloudTab('gemini');
-        cloudModal.classList.remove('hidden');
-        throw new Error('先に「⚙ キー設定」から Gemini API キーを設定してください');
-      }
-
-      if (activeMicController) {
-        activeMicController.stop();
-        activeMicController = null;
-      }
-
-      const constraints = selectedMicDeviceId
-        ? { audio: { deviceId: { exact: selectedMicDeviceId }, echoCancellation: true, noiseSuppression: true } }
-        : { audio: { echoCancellation: true, noiseSuppression: true } };
-
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia(constraints);
-      } catch (e) {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      }
-      await refreshMicDeviceSelectors();
-
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      const source = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-      source.connect(analyser);
-      const timeData = new Uint8Array(analyser.fftSize);
-
-      let isStopped = false;
-      let isPaused = false;
-      let isSpeaking = false;
-      let silenceStart = 0;
-      let speechStart = 0;
-      let recorder = null;
-      let chunks = [];
-      let rafId = null;
-
-      function getSupportedMime() {
-        const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
-        for (const t of types) {
-          if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
-        }
-        return '';
-      }
-
-      function startNewSegmentRecorder() {
-        if (isStopped || isPaused) return;
-        chunks = [];
-        const mime = getSupportedMime();
-        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        recorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-        };
-        recorder.onstop = async () => {
-          const recordedChunks = chunks.slice();
-          chunks = [];
-          const wasSpeaking = isSpeaking;
-          isSpeaking = false;
-          if (!isStopped && !isPaused) startNewSegmentRecorder();
-          if (!wasSpeaking || recordedChunks.length === 0) return;
-          const blob = new Blob(recordedChunks, { type: recorder?.mimeType || 'audio/webm' });
-          if (blob.size < 1200) return;
-          try {
-            if (onStatus) onStatus('✨ 音声を文字に変換中...');
-            const text = await transcribeBlobWithGemini(blob, apiKey);
-            if (text && !isStopped) await onTranscript(text);
-            if (!isStopped && !isPaused && onStatus) onStatus('🎙 マイク集音中... 話しかけてください');
-          } catch (err) {
-            if (onError) onError(err.message);
-          }
-        };
-        recorder.start(200);
-      }
-
-      startNewSegmentRecorder();
-      if (onStatus) onStatus('🎙 マイク集音中... 話しかけてください');
-
-      function monitorLoop() {
-        if (isStopped) return;
-        analyser.getByteTimeDomainData(timeData);
-        let sumSq = 0;
-        for (let i = 0; i < timeData.length; i++) {
-          const v = timeData[i] - 128;
-          sumSq += v * v;
-        }
-        const rms = Math.sqrt(sumSq / timeData.length);
-        const pct = Math.min(100, Math.round(rms * 6));
-        if (meterEl) meterEl.style.width = `${Math.max(4, pct)}%`;
-        if (onVolume) onVolume(rms);
-
-        const now = Date.now();
-        if (!isPaused) {
-          if (rms > 1.2) {
-            if (!isSpeaking) {
-              isSpeaking = true;
-              speechStart = now;
-              if (onStatus) onStatus('🗣️ 音声を検知中...（話し終わると自動確定）');
-            }
-            silenceStart = 0;
-            if (now - speechStart > 15000 && recorder && recorder.state === 'recording') recorder.stop();
-          } else if (isSpeaking) {
-            if (!silenceStart) silenceStart = now;
-            else if (now - silenceStart > 1100 && recorder && recorder.state === 'recording') recorder.stop();
-          }
-        }
-        rafId = requestAnimationFrame(monitorLoop);
-      }
-      rafId = requestAnimationFrame(monitorLoop);
-
-      const controller = {
-        flush: () => {
-          if (recorder && recorder.state === 'recording') {
-            isSpeaking = true;
-            recorder.stop();
-          }
-        },
-        setPaused: (paused) => {
-          isPaused = paused;
-          if (paused) {
-            isSpeaking = false;
-            if (recorder && recorder.state === 'recording') { try { recorder.stop(); } catch (e) {} }
-          } else if (!isStopped) {
-            startNewSegmentRecorder();
-          }
-        },
-        stop: () => {
-          isStopped = true;
-          isSpeaking = false;
-          if (rafId) cancelAnimationFrame(rafId);
-          if (recorder && recorder.state === 'recording') { try { recorder.stop(); } catch (e) {} }
-          try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-          try { audioCtx.close(); } catch (e) {}
-          if (meterEl) meterEl.style.width = '0%';
-        }
-      };
-      activeMicController = controller;
-      return controller;
-    }
+    let isDictating = false;
+    let dictationRecognition = null;
+    let savedVoiceRange = null;
 
     function clearVoiceVisualIndicators() {
       paperSheet.classList.remove('ring-2', 'ring-rose-400');
@@ -3240,9 +3014,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     function stopDictationSession() {
       isDictating = false;
-      if (activeMicController) {
-        activeMicController.stop();
-        activeMicController = null;
+      if (dictationRecognition) {
+        try { dictationRecognition.abort(); } catch (e) {}
+        dictationRecognition = null;
       }
       clearVoiceVisualIndicators();
       if (voiceInputBtn) {
@@ -3251,13 +3025,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
     }
 
-    async function startDictationSession() {
+    function startDictationSession() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('このブラウザは音声認識に対応していません');
+        return;
+      }
       stopAllVoiceRecognitions('dictation');
       const initialRange = ensureBodyInsertionRange();
       isDictating = true;
       paperSheet.classList.add('ring-2', 'ring-rose-400');
       if (voiceLiveBar) voiceLiveBar.classList.remove('hidden');
-      if (voiceLiveInterimText) voiceLiveInterimText.textContent = '🎤 マイクを起動中...';
+      if (voiceLiveInterimText) voiceLiveInterimText.textContent = '話しかけてください...';
       placeVoiceCaretMarker(initialRange);
 
       if (voiceInputBtn) {
@@ -3265,23 +3044,45 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         voiceInputBtn.innerHTML = '<span>⏹</span><span>入力中</span>';
       }
 
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.continuous = true;
+      rec.interimResults = true;
+      dictationRecognition = rec;
+
+      rec.onresult = (event) => {
+        if (!isDictating) return;
+        let interim = '';
+        let finalStr = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalStr += t;
+          else interim += t;
+        }
+        if (voiceLiveInterimText) {
+          voiceLiveInterimText.textContent = interim || finalStr || '話しかけてください...';
+        }
+        if (finalStr) {
+          insertTextWithVoiceCommands(finalStr);
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === 'not-allowed') {
+          showToast('マイクの使用が許可されていません');
+          stopDictationSession();
+        }
+      };
+
+      rec.onend = () => {
+        if (isDictating) {
+          try { rec.start(); } catch (e) {}
+        }
+      };
+
       try {
-        await startDirectMicRecorder({
-          meterEl: dictationMicMeter,
-          onStatus: (st) => {
-            if (isDictating && voiceLiveInterimText) voiceLiveInterimText.textContent = st;
-          },
-          onTranscript: async (text) => {
-            if (!isDictating) return;
-            insertTextWithVoiceCommands(text);
-          },
-          onError: (errMsg) => {
-            if (voiceLiveInterimText) voiceLiveInterimText.textContent = '⚠️ ' + errMsg;
-            showToast(errMsg);
-          }
-        });
+        rec.start();
       } catch (e) {
-        showToast(e.message || 'マイクの起動に失敗しました');
         stopDictationSession();
       }
     }
@@ -3298,11 +3099,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         else startDictationSession();
       });
     }
-    if (voiceLiveFlushBtn) voiceLiveFlushBtn.addEventListener('click', () => { if (activeMicController) activeMicController.flush(); });
     if (voiceLiveStopBtn) voiceLiveStopBtn.addEventListener('click', stopDictationSession);
 
     // ==========================================
-    // 7. ✨ Gemini 執筆・文書相談パネル（専用話速調整＋高速音声＋直接マイク質問）
+    // 7. ✨ Gemini 執筆・文書相談パネル（v0.956 音声方式 ＋ 専用話速スライダー）
     // ==========================================
     const geminiConsultBtn = document.getElementById('gemini-consult-btn');
     const geminiConsultPanel = document.getElementById('gemini-consult-panel');
@@ -3316,8 +3116,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const consultMessages = document.getElementById('consult-messages');
     const consultVoiceStatus = document.getElementById('consult-voice-status');
     const consultVoiceStatusText = document.getElementById('consult-voice-status-text');
-    const consultMicMeter = document.getElementById('consult-mic-meter');
-    const consultFlushBtn = document.getElementById('consult-flush-btn');
     const consultMicBtn = document.getElementById('consult-mic-btn');
     const consultInput = document.getElementById('consult-input');
     const consultSendBtn = document.getElementById('consult-send-btn');
@@ -3325,6 +3123,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const consultInsertAllBtn = document.getElementById('consult-insert-all-btn');
 
     let isConsultTtsEnabled = true;
+    let isConsultListening = false;
+    let isConsultAutoContinuous = false;
+    let consultRecognition = null;
     let consultSpeechRate = parseFloat(localStorage.getItem('sejipad_consult_speed') || '1.2');
     let lastConsultReply = '';
     const consultHistoryLog = [];
@@ -3449,15 +3250,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         appendConsultBubble('AI', reply);
 
         speakConsultTextFast(reply, () => {
-          if (fromVoice && isConsultListening && activeMicController) {
-            activeMicController.setPaused(false);
+          if (fromVoice && isConsultAutoContinuous) {
+            startConsultListening(true);
           }
         });
       } catch (err) {
         loadingEl.remove();
         appendConsultBubble('AI', `エラーが発生しました: ${err.message}`);
-        if (fromVoice && isConsultListening && activeMicController) {
-          activeMicController.setPaused(false);
+        if (fromVoice && isConsultAutoContinuous) {
+          startConsultListening(true);
         }
       }
     }
@@ -3465,9 +3266,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function stopConsultListening() {
       isConsultListening = false;
       isConsultAutoContinuous = false;
-      if (activeMicController) {
-        activeMicController.stop();
-        activeMicController = null;
+      if (consultRecognition) {
+        try { consultRecognition.abort(); } catch (e) {}
+        consultRecognition = null;
       }
       if (consultMicBtn) {
         consultMicBtn.className = 'px-2.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold shrink-0 transition-colors';
@@ -3476,7 +3277,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (consultVoiceStatus) consultVoiceStatus.classList.add('hidden');
     }
 
-    async function startConsultListening(keepContinuous = true) {
+    function startConsultListening(keepContinuous = true) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('このブラウザは音声認識に対応していません');
+        return;
+      }
       stopAllVoiceRecognitions('consult');
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
@@ -3486,28 +3292,50 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       isConsultAutoContinuous = keepContinuous;
       consultMicBtn.className = 'px-2.5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0 animate-pulse';
       consultMicBtn.textContent = '⏹';
-      if (consultVoiceStatusText) consultVoiceStatusText.textContent = '🎙 マイク起動中...';
+      if (consultVoiceStatusText) consultVoiceStatusText.textContent = '🎙 音声聞き取り中... 話しかけてください';
       consultVoiceStatus.classList.remove('hidden');
 
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.continuous = false;
+      rec.interimResults = true;
+      consultRecognition = rec;
+
+      rec.onresult = async (ev) => {
+        let interim = '';
+        let finalTxt = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalTxt += t;
+          else interim += t;
+        }
+        if (interim && consultVoiceStatusText) {
+          consultVoiceStatusText.textContent = `🗣️ ${interim}`;
+        }
+        if (finalTxt.trim()) {
+          isConsultListening = false;
+          consultVoiceStatus.classList.add('hidden');
+          consultInput.value = '';
+          await sendConsultMessage(finalTxt.trim(), true);
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === 'not-allowed') {
+          showToast('マイクの使用が許可されていません');
+          stopConsultListening();
+        }
+      };
+
+      rec.onend = () => {
+        if (isConsultListening && isConsultAutoContinuous) {
+          try { rec.start(); } catch (e) {}
+        }
+      };
+
       try {
-        await startDirectMicRecorder({
-          meterEl: consultMicMeter,
-          onStatus: (st) => {
-            if (isConsultListening && consultVoiceStatusText) consultVoiceStatusText.textContent = st;
-          },
-          onTranscript: async (spokenText) => {
-            if (!isConsultListening) return;
-            if (activeMicController) activeMicController.setPaused(true);
-            consultInput.value = '';
-            await sendConsultMessage(spokenText, true);
-          },
-          onError: (errMsg) => {
-            if (consultVoiceStatusText) consultVoiceStatusText.textContent = '⚠️ ' + errMsg;
-            showToast(errMsg);
-          }
-        });
+        rec.start();
       } catch (e) {
-        showToast(e.message || 'マイクの起動に失敗しました');
         stopConsultListening();
       }
     }
@@ -3576,11 +3404,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         else startConsultListening(true);
       });
     }
-    if (consultFlushBtn) {
-      consultFlushBtn.addEventListener('click', () => {
-        if (activeMicController) activeMicController.flush();
-      });
-    }
     if (consultInsertLastBtn) {
       consultInsertLastBtn.addEventListener('click', () => {
         if (!lastConsultReply) { showToast('挿入できる回答がありません'); return; }
@@ -3607,7 +3430,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // ==========================================
-    // 8. 💬 AI音声会話アシスタント（直接マイク録音＋高音質Gemini TTS＋リアルタイム話速調整）
+    // 8. 💬 AI音声会話アシスタント（v0.956 と同じ高速音声認識 ＋ 高音質AI声 ＋ リアルタイム話速調整）
     // ==========================================
     const aiVoiceChatBtn = document.getElementById('ai-voice-chat-btn');
     const aiVoicePanel = document.getElementById('ai-voice-panel');
@@ -3619,9 +3442,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const aiLiveIndicator = document.getElementById('ai-live-indicator');
     const aiVoiceModeBtn = document.getElementById('ai-voice-mode-btn');
     const aiVoiceSelect = document.getElementById('ai-voice-select');
-    const aiMicSelect = document.getElementById('ai-mic-select');
-    const aiMicMeter = document.getElementById('ai-mic-meter');
-    const aiFlushSpeechBtn = document.getElementById('ai-flush-speech-btn');
     const aiMuteToggleBtn = document.getElementById('ai-mute-toggle-btn');
     const aiSpeedRange = document.getElementById('ai-speed-range');
     const aiSpeedLabel = document.getElementById('ai-speed-label');
@@ -3630,11 +3450,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const aiInsertLastBtn = document.getElementById('ai-insert-last-btn');
     const aiInsertAllBtn = document.getElementById('ai-insert-all-btn');
 
+    let isLiveConnected = false;
     let isAiSpeaking = false;
     let isHumanVoiceMode = true;
     let isAiMuted = false;
     let aiSpeechRate = parseFloat(localStorage.getItem('sejipad_ai_speed') || '1.2');
     let activeAiAudio = null;
+    let liveRecognition = null;
     let activeSession = null;
     let lastAiReplyText = '';
     const aiConversationHistory = [];
@@ -3759,6 +3581,43 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
     }
 
+    function startLiveSpeechLoop(onUserSpoken) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || !isLiveConnected || isAiSpeaking) return;
+      if (liveRecognition) {
+        try { liveRecognition.abort(); } catch (e) {}
+      }
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.continuous = false;
+      rec.interimResults = true;
+      liveRecognition = rec;
+
+      rec.onresult = async (ev) => {
+        let interim = '';
+        let finalTxt = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) finalTxt += t;
+          else interim += t;
+        }
+        if (interim && !isAiSpeaking && aiLiveSubText) {
+          aiLiveSubText.textContent = `🗣️ ${interim}`;
+        }
+        if (finalTxt.trim() && !isAiSpeaking && isLiveConnected) {
+          await onUserSpoken(finalTxt.trim());
+        }
+      };
+
+      rec.onend = () => {
+        if (isLiveConnected && !isAiSpeaking) {
+          setTimeout(() => startLiveSpeechLoop(onUserSpoken), 120);
+        }
+      };
+
+      try { rec.start(); } catch (e) {}
+    }
+
     async function startLiveSession() {
       const apiKey = (localStorage.getItem('sejipad_gemini_api_key') || '').trim();
       if (!apiKey) {
@@ -3768,13 +3627,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return;
       }
 
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('このブラウザは音声認識に対応していません');
+        return;
+      }
+
       stopAllVoiceRecognitions('live');
       const chatHistory = [];
 
       async function sendTextTurnToGemini(userText) {
         if (!userText.trim() || !isLiveConnected) return;
         isAiSpeaking = true;
-        if (activeMicController) activeMicController.setPaused(true);
+        if (liveRecognition) { try { liveRecognition.abort(); } catch (e) {} }
         aiLiveStatusText.textContent = 'AIが返答を考えています...';
         if (aiLiveSubText) aiLiveSubText.textContent = 'Gemini が回答を作成中です';
         chatHistory.push({ role: 'user', parts: [{ text: userText }] });
@@ -3803,7 +3668,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             if (!isLiveConnected) return;
             aiLiveStatusText.textContent = '会話中（話しかけてください）';
             if (aiLiveSubText) aiLiveSubText.textContent = '話しかけると音声と文字で返答します';
-            if (activeMicController) activeMicController.setPaused(false);
+            startLiveSpeechLoop(async (spokenText) => {
+              appendTranscriptLine('あなた', spokenText, true);
+              await sendTextTurnToGemini(spokenText);
+            });
           };
 
           if (isHumanVoiceMode) {
@@ -3816,53 +3684,35 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           appendTranscriptLine('AI', `通信エラー: ${err.message}`, false);
           if (isLiveConnected) {
             aiLiveStatusText.textContent = '会話中（話しかけてください）';
-            if (activeMicController) activeMicController.setPaused(false);
+            startLiveSpeechLoop(async (spokenText) => {
+              appendTranscriptLine('あなた', spokenText, true);
+              await sendTextTurnToGemini(spokenText);
+            });
           }
         }
       }
 
-      try {
-        isLiveConnected = true;
-        aiLiveStatusText.textContent = 'マイクを起動中...';
-        aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0';
-        toggleAiSessionBtn.textContent = '会話終了';
-        toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition-colors shrink-0';
-        if (aiFlushSpeechBtn) aiFlushSpeechBtn.classList.remove('hidden');
+      isLiveConnected = true;
+      aiLiveStatusText.textContent = '会話中（話しかけてください）';
+      aiLiveSubText.textContent = '話しかけると音声と文字で返答します';
+      aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0';
+      toggleAiSessionBtn.textContent = '会話終了';
+      toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition-colors shrink-0';
 
-        await startDirectMicRecorder({
-          meterEl: aiMicMeter,
-          onStatus: (st) => {
-            if (isLiveConnected && !isAiSpeaking && aiLiveSubText) aiLiveSubText.textContent = st;
-          },
-          onTranscript: async (spokenText) => {
-            if (!isLiveConnected || isAiSpeaking) return;
-            appendTranscriptLine('あなた', spokenText, true);
-            await sendTextTurnToGemini(spokenText);
-          },
-          onError: (errMsg) => {
-            if (aiLiveSubText) aiLiveSubText.textContent = '⚠️ ' + errMsg;
-            appendTranscriptLine('AI', errMsg, false);
-          }
-        });
+      activeSession = {
+        sendRealtimeInput: ({ text }) => { if (text) sendTextTurnToGemini(text); },
+        close: () => {
+          if (liveRecognition) { try { liveRecognition.abort(); } catch (e) {} }
+          if (activeAiAudio) { try { activeAiAudio.pause(); } catch (e) {} }
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+      };
 
-        activeSession = {
-          sendRealtimeInput: ({ text }) => { if (text) sendTextTurnToGemini(text); },
-          close: () => {
-            if (activeMicController) {
-              activeMicController.stop();
-              activeMicController = null;
-            }
-            if (activeAiAudio) { try { activeAiAudio.pause(); } catch (e) {} }
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          }
-        };
-
-        aiLiveStatusText.textContent = '会話中（話しかけてください）';
-        appendTranscriptLine('AI', '直接マイク録音モードで接続しました！話しかけてください。', false);
-      } catch (e) {
-        showToast(e.message || 'マイクの起動に失敗しました');
-        stopLiveSession();
-      }
+      appendTranscriptLine('AI', '接続しました！話しかけてください。', false);
+      startLiveSpeechLoop(async (spokenText) => {
+        appendTranscriptLine('あなた', spokenText, true);
+        await sendTextTurnToGemini(spokenText);
+      });
     }
 
     function stopLiveSession() {
@@ -3872,15 +3722,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         try { activeSession.close(); } catch (e) {}
         activeSession = null;
       }
-      if (activeMicController) {
-        activeMicController.stop();
-        activeMicController = null;
+      if (liveRecognition) {
+        try { liveRecognition.abort(); } catch (e) {}
+        liveRecognition = null;
       }
       if (activeAiAudio) { try { activeAiAudio.pause(); } catch (e) {} }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      if (aiFlushSpeechBtn) aiFlushSpeechBtn.classList.add('hidden');
       if (aiLiveStatusText) aiLiveStatusText.textContent = '待機中';
       if (aiLiveSubText) aiLiveSubText.textContent = '話しかけると音声と文字で返答します';
       if (aiLiveIndicator) aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-purple-300 shrink-0';
@@ -3894,7 +3743,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       aiVoiceChatBtn.addEventListener('click', () => {
         if (geminiConsultPanel) geminiConsultPanel.classList.add('hidden');
         aiVoicePanel.classList.toggle('hidden');
-        refreshMicDeviceSelectors();
       });
     }
     if (closeAiPanelBtn) {
@@ -3913,18 +3761,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       toggleAiSessionBtn.addEventListener('click', () => {
         if (isLiveConnected) stopLiveSession();
         else startLiveSession();
-      });
-    }
-    if (aiMicSelect) {
-      aiMicSelect.addEventListener('change', () => {
-        syncMicSelection(aiMicSelect.value, () => {
-          if (isLiveConnected) startLiveSession();
-        });
-      });
-    }
-    if (aiFlushSpeechBtn) {
-      aiFlushSpeechBtn.addEventListener('click', () => {
-        if (activeMicController) activeMicController.flush();
       });
     }
     if (aiVoiceModeBtn) {
@@ -4275,7 +4111,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
       }
-      refreshMicDeviceSelectors();
       onEditorChange(true);
       resetHistoryStack();
     })();
