@@ -321,7 +321,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.973</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.974</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -712,7 +712,7 @@
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
   <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
@@ -1081,8 +1081,8 @@
       <button id="consult-voice-stop-btn" type="button" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px] shrink-0">■ 停止</button>
     </div>
     <div class="p-2.5 bg-white border-t border-slate-200 flex items-end gap-1.5">
-      <button id="consult-mic-btn" type="button" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs shrink-0 transition-colors" title="音声で質問を入力">
-        🎙
+      <button id="consult-mic-btn" type="button" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold shrink-0 flex items-center justify-center transition-colors" title="音声で質問を入力" aria-label="音声入力">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line><line x1="8" y1="22" x2="16" y2="22"></line></svg>
       </button>
       <textarea id="consult-input" rows="2" placeholder="相談したい内容を入力... (Shift+Enterで改行 / Enterで送信)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-xs resize-none leading-relaxed"></textarea>
       <button id="consult-send-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 shadow-xs transition-colors">
@@ -1435,7 +1435,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.973';
+    const APP_VERSION = 'v0.974';
     let isDocTitleManuallyEdited = false;
     let baseFontSizePx = 16;
 
@@ -1753,7 +1753,6 @@
           }
         }
       } else {
-        // 明示的な改ページがない場合は本文の途中にオーバーレイを重ねず、用紙の最上部と最下部にのみ配置
         if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
           const hDiv = document.createElement('div');
           hDiv.className = 'paper-header-line';
@@ -5286,6 +5285,8 @@
     const consultMicBtn = document.getElementById('consult-mic-btn');
     const consultInput = document.getElementById('consult-input');
     const consultSendBtn = document.getElementById('consult-send-btn');
+    const CONSULT_MIC_SVG = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line><line x1="8" y1="22" x2="16" y2="22"></line></svg>';
+    const CONSULT_STOP_SVG = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';
     let consultChatHistory = [];
     let isConsultSending = false;
     let isConsultTtsEnabled = localStorage.getItem('sejipad_consult_tts') !== 'false';
@@ -5346,8 +5347,8 @@
       }
       if (consultVoiceBar) consultVoiceBar.classList.add('hidden');
       if (consultMicBtn) {
-        consultMicBtn.className = 'px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs shrink-0 transition-colors';
-        consultMicBtn.textContent = '🎙';
+        consultMicBtn.className = 'p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold shrink-0 flex items-center justify-center transition-colors';
+        consultMicBtn.innerHTML = CONSULT_MIC_SVG;
       }
     }
 
@@ -5368,8 +5369,8 @@
       if (consultVoiceBar) consultVoiceBar.classList.remove('hidden');
       if (consultVoiceInterim) consultVoiceInterim.textContent = '🎙 話しかけてください...';
       if (consultMicBtn) {
-        consultMicBtn.className = 'px-2.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs shrink-0 animate-pulse';
-        consultMicBtn.textContent = '⏹';
+        consultMicBtn.className = 'p-2 rounded-xl bg-rose-600 text-white font-bold shrink-0 flex items-center justify-center animate-pulse';
+        consultMicBtn.innerHTML = CONSULT_STOP_SVG;
       }
 
       consultRecognition = new SR();
