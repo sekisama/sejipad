@@ -28,12 +28,16 @@
     /* エディタ内タイポグラフィ */
     .editor-content {
       outline: none;
+      font-size: var(--editor-base-font-size, 16px);
       line-height: var(--editor-line-height, 1.8);
       color: #1e293b;
       word-break: break-word;
     }
+    .preview-content {
+      font-size: var(--editor-base-font-size, 16px);
+    }
     .editor-content h1, .preview-content h1 {
-      font-size: 1.75rem;
+      font-size: 1.75em;
       font-weight: 700;
       margin-top: 1.5rem;
       margin-bottom: 0.75rem;
@@ -43,7 +47,7 @@
       position: relative;
     }
     .editor-content h2, .preview-content h2 {
-      font-size: 1.35rem;
+      font-size: 1.35em;
       font-weight: 700;
       margin-top: 1.25rem;
       margin-bottom: 0.5rem;
@@ -51,7 +55,7 @@
       position: relative;
     }
     .editor-content h3, .preview-content h3 {
-      font-size: 1.125rem;
+      font-size: 1.125em;
       font-weight: 700;
       margin-top: 1rem;
       margin-bottom: 0.4rem;
@@ -317,7 +321,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.970</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.971</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -470,6 +474,17 @@
       <option value="'JetBrains Mono', 'BIZ UDGothic', monospace">等幅ゴシック</option>
       <option value="'Noto Sans JP', sans-serif">ゴシック体</option>
       <option value="'Noto Serif JP', 'BIZ UDMincho', serif">明朝体</option>
+    </select>
+
+    <!-- 標準テキストのフォントサイズ切替 -->
+    <select id="base-font-size-select" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-bold focus:outline-none" title="標準テキストのフォントサイズを変更">
+      <option value="12">12px (極小)</option>
+      <option value="14">14px (小)</option>
+      <option value="16" selected="">16px (標準)</option>
+      <option value="18">18px (やや大)</option>
+      <option value="20">20px (大)</option>
+      <option value="22">22px (特大)</option>
+      <option value="24">24px (最大)</option>
     </select>
 
     <div class="h-4 w-px bg-slate-200 mx-0.5 shrink-0"></div>
@@ -682,7 +697,7 @@
         <div id="paper-hf-overlay" aria-hidden="true"></div>
         <!-- Markdown非対応理由バッジ表示レイヤー -->
         <div id="paper-md-reasons-overlay" aria-hidden="true"></div>
-        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh] text-sm sm:text-base" spellcheck="false"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
+        <div id="editor" contenteditable="true" class="editor-content min-h-[75vh]" spellcheck="false" style="--editor-base-font-size: 16px; font-size: 16px;"><h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p></div>
       </div>
     </main>
   </div>
@@ -697,7 +712,7 @@
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
   <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
@@ -866,7 +881,7 @@
           <button id="close-preview-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">✕ 閉じる</button>
         </div>
       </div>
-      <div id="preview-body" class="p-6 sm:p-10 overflow-y-auto preview-content text-sm sm:text-base leading-relaxed select-text"></div>
+      <div id="preview-body" class="p-6 sm:p-10 overflow-y-auto preview-content leading-relaxed select-text" style="--editor-base-font-size: 16px; font-size: 16px;"></div>
     </div>
   </div>
 
@@ -1318,6 +1333,7 @@
     const redoBtn = document.getElementById('redo-btn');
     const blockFormatSelect = document.getElementById('block-format-select');
     const fontFamilySelect = document.getElementById('font-family-select');
+    const baseFontSizeSelect = document.getElementById('base-font-size-select');
     const foreColorApplyBtn = document.getElementById('fore-color-apply-btn');
     const foreColorBar = document.getElementById('fore-color-bar');
     const foreColorPopover = document.getElementById('fore-color-popover');
@@ -1419,8 +1435,34 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.970';
+    const APP_VERSION = 'v0.971';
     let isDocTitleManuallyEdited = false;
+    let baseFontSizePx = 16;
+
+    function applyBaseFontSize(pxVal, triggerSave = true) {
+      const parsed = parseInt(pxVal, 10);
+      baseFontSizePx = (!isNaN(parsed) && parsed >= 10 && parsed <= 36) ? parsed : 16;
+      const pxStr = `${baseFontSizePx}px`;
+      editor.style.setProperty('--editor-base-font-size', pxStr);
+      editor.style.fontSize = pxStr;
+      if (previewBody) {
+        previewBody.style.setProperty('--editor-base-font-size', pxStr);
+        previewBody.style.fontSize = pxStr;
+      }
+      if (baseFontSizeSelect) {
+        baseFontSizeSelect.value = String(baseFontSizePx);
+      }
+      renderHeaderAndFooterOverlay();
+      if (triggerSave) saveToAutoSave();
+    }
+
+    if (baseFontSizeSelect) {
+      baseFontSizeSelect.addEventListener('change', () => {
+        applyBaseFontSize(baseFontSizeSelect.value, true);
+        showToast(`標準テキストの文字サイズを ${baseFontSizePx}px に変更しました`);
+      });
+    }
+
     let spacingConfig = {
       lineHeight: 1.8,
       paraSpacingRem: 0.75
@@ -1911,7 +1953,8 @@
     function captureSnapshot() {
       return {
         html: getCleanEditorClone().innerHTML,
-        fontFamily: editor.style.fontFamily || ''
+        fontFamily: editor.style.fontFamily || '',
+        baseFontSize: baseFontSizePx
       };
     }
 
@@ -1937,7 +1980,7 @@
     function commitHistorySnapshot() {
       if (isRestoringHistory) return;
       const snap = captureSnapshot();
-      if (currentEditorSnapshot && currentEditorSnapshot.html === snap.html && currentEditorSnapshot.fontFamily === snap.fontFamily) {
+      if (currentEditorSnapshot && currentEditorSnapshot.html === snap.html && currentEditorSnapshot.fontFamily === snap.fontFamily && currentEditorSnapshot.baseFontSize === snap.baseFontSize) {
         return;
       }
       if (currentEditorSnapshot) {
@@ -2016,6 +2059,7 @@
         currentEditorSnapshot = prev;
         editor.innerHTML = prev.html;
         editor.style.fontFamily = prev.fontFamily || '';
+        applyBaseFontSize(prev.baseFontSize || 16, false);
         fontFamilySelect.value = 'KEEP';
         syncTitleWithFirstLine();
         applyFoldingState();
@@ -2049,6 +2093,7 @@
         currentEditorSnapshot = next;
         editor.innerHTML = next.html;
         editor.style.fontFamily = next.fontFamily || '';
+        applyBaseFontSize(next.baseFontSize || 16, false);
         fontFamilySelect.value = 'KEEP';
         syncTitleWithFirstLine();
         applyFoldingState();
@@ -2075,6 +2120,7 @@
             title: getSuggestedDocumentTitle(),
             html: getCleanEditorClone().innerHTML,
             fontFamily: editor.style.fontFamily || '',
+            baseFontSize: baseFontSizePx,
             savedAt: new Date().toLocaleTimeString('ja-JP')
           };
           localStorage.setItem(AUTOSAVE_STORAGE_KEY, JSON.stringify(payload));
@@ -2143,6 +2189,7 @@
       isDocTitleManuallyEdited = false;
       docTitleInput.value = '無題のドキュメント';
       editor.style.fontFamily = '';
+      applyBaseFontSize(16, false);
       fontFamilySelect.value = 'KEEP';
       editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="placeholder-guide">ここに本文を入力してください...</span></p>';
       headerConfig.enabled = true;
@@ -3771,6 +3818,7 @@
       const title = getSuggestedDocumentTitle();
       const cleanBody = getCleanEditorClone().innerHTML;
       const font = editor.style.fontFamily || "'JetBrains Mono', 'BIZ UDGothic', monospace";
+      const fsStr = `${baseFontSizePx}px`;
       const lhStr = String(spacingConfig.lineHeight || 1.8);
       const psStr = `${spacingConfig.paraSpacingRem ?? 0.75}rem`;
       const { rawPages } = computeDocumentPages();
@@ -3789,7 +3837,7 @@
 
       const pageRuleCss = `@page { margin: 20mm; ${headerConfig.enabled && dateStr ? `@top-right { content: "${dateStr}"; font-size: 11pt; color: #64748b; }` : ''} ${footerConfig.enabled ? `@bottom-center { content: counter(page) " / " counter(pages); font-size: 11pt; color: #64748b; }` : ''} } @media print { .sejipad-auto-header, .sejipad-auto-footer { display: none !important; } body { margin: 0 auto; max-width: none; padding: 0; } }`;
 
-      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};line-height:${lhStr};color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}p,ul,ol{margin-bottom:${psStr};}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${pageRuleCss}</style>\n</head>\n<body>\n${headerHtml}${cleanBody}${footerHtml}\n</body>\n</html>`;
+      return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};font-size:${fsStr};line-height:${lhStr};color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}p,ul,ol{margin-bottom:${psStr};}h1{font-size:1.75em;border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}h2{font-size:1.35em;}h3{font-size:1.125em;}${pageRuleCss}</style>\n</head>\n<body>\n${headerHtml}${cleanBody}${footerHtml}\n</body>\n</html>`;
     }
 
     function applyHtmlDocumentWithFont(rawHtml) {
@@ -4110,6 +4158,7 @@
       const { Document, Packer, Paragraph, TextRun, ImageRun, ExternalHyperlink, Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, HeadingLevel, AlignmentType } = window.docx;
       const cleanNode = getCleanEditorClone();
       const childrenBlocks = [];
+      const docxHalfPtSize = Math.max(16, Math.round(baseFontSizePx * 1.5));
 
       function buildLinkCardTable(anchorEl) {
         const href = anchorEl.getAttribute('href') || '';
@@ -4293,6 +4342,7 @@
                 underline: styles.underline ? {} : undefined,
                 strike: !!styles.strike,
                 color: styles.color || undefined,
+                size: styles.isHeading ? undefined : docxHalfPtSize,
                 font: 'BIZ UDGothic'
               }));
             }
@@ -4316,6 +4366,7 @@
                       italics: !!styles.italics,
                       underline: {},
                       color: '0284C7',
+                      size: styles.isHeading ? undefined : docxHalfPtSize,
                       font: 'BIZ UDGothic'
                     })
                   ]
@@ -4361,9 +4412,9 @@
           if (imgRun) childrenBlocks.push(new Paragraph({ children: [imgRun], alignment: AlignmentType.CENTER }));
         } else if (el.classList && el.classList.contains('sejipad-page-break')) {
           childrenBlocks.push(new Paragraph({ children: [], pageBreakBefore: true }));
-        } else if (tag === 'H1') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
-        else if (tag === 'H2') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
-        else if (tag === 'H3') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+        } else if (tag === 'H1') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el, { isHeading: true }), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+        else if (tag === 'H2') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el, { isHeading: true }), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
+        else if (tag === 'H3') childrenBlocks.push(new Paragraph({ children: await extractRunsAndImages(el, { isHeading: true }), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
         else if (tag === 'HR') childrenBlocks.push(new Paragraph({ text: '────────────────────────────────────────', alignment: AlignmentType.CENTER }));
         else if (tag === 'UL' || tag === 'OL') {
           for (const li of Array.from(el.querySelectorAll('li'))) {
@@ -4798,7 +4849,7 @@
       }
       const firstBlockText = cleanClone.firstElementChild ? cleanClone.firstElementChild.textContent.trim() : '';
       if (title && title !== '無題のドキュメント' && firstBlockText !== title) {
-        html += `<h1 style="font-size:1.75rem;font-weight:700;border-bottom:2px solid #cbd5e1;padding-bottom:0.35rem;margin-bottom:1rem;">${title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h1>`;
+        html += `<h1 style="font-size:1.75em;font-weight:700;border-bottom:2px solid #cbd5e1;padding-bottom:0.35rem;margin-bottom:1rem;">${title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h1>`;
       }
       html += cleanClone.innerHTML;
       if (footerConfig.enabled) {
@@ -4809,6 +4860,7 @@
       }
       previewBody.innerHTML = html;
       previewBody.style.fontFamily = editor.style.fontFamily || '';
+      previewBody.style.fontSize = `${baseFontSizePx}px`;
       previewModal.classList.remove('hidden');
     }
 
