@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.955</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.956</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1304,7 +1304,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.955';
+    const APP_VERSION = 'v0.956';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -1797,27 +1797,49 @@
 
     function clearInitialPlaceholder(isAfterInput = false) {
       const ph = document.getElementById('initial-placeholder');
+      const firstH1 = editor.firstElementChild;
+      const isInitialH1 = firstH1 && firstH1.tagName === 'H1' && firstH1.textContent.trim() === '見出し 1';
+
+      // カーソルまたは入力位置が「見出し 1」自体にあるかどうかを判定
+      let cursorInInitialH1 = false;
+      const sel = window.getSelection();
+      if (isInitialH1 && sel && sel.rangeCount > 0) {
+        const anchor = sel.anchorNode;
+        if (anchor && (anchor === firstH1 || firstH1.contains(anchor))) {
+          cursorInInitialH1 = true;
+        }
+      }
+
+      if (cursorInInitialH1 && isInitialH1) {
+        if (!isAfterInput) {
+          firstH1.innerHTML = '<br>';
+          const range = document.createRange();
+          range.setStart(firstH1, 0);
+          range.collapse(true);
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+        return;
+      }
+
       if (!ph) return;
       const p = ph.parentElement;
-      const prevH1 = p ? p.previousElementSibling : null;
-      const isInitialH1 = prevH1 && prevH1.tagName === 'H1' && prevH1.textContent.trim() === '見出し 1' && prevH1 === editor.firstElementChild;
 
       if (isAfterInput) {
         const text = ph.textContent.replace('ここに本文を入力してください...', '');
         ph.remove();
-        if (isInitialH1) prevH1.remove();
         if (p && text) {
           p.appendChild(document.createTextNode(text));
         }
       } else {
         ph.remove();
-        if (isInitialH1) prevH1.remove();
         if (p && !p.textContent.trim()) {
           p.innerHTML = '<br>';
           const range = document.createRange();
           range.setStart(p, 0);
           range.collapse(true);
-          const sel = window.getSelection();
           if (sel) {
             sel.removeAllRanges();
             sel.addRange(range);
@@ -2511,13 +2533,82 @@
           return;
         }
         const label = urlModalText.value.trim() || href;
-        const openInNewTab = urlModalNewtab.checked;
-        const asCard = urlModalAsCard.checked;
-
+        const targetRangeBeforeClear = (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer))
+          ? savedUrlRange.cloneRange()
+          : null;
         clearInitialPlaceholder(false);
         editor.focus();
 
-        if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+        if (asCard) {
+          let hostname = href;
+          try { hostname = new URL(href).hostname; } catch (e) {}
+          const cardTitle = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label;
+          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
+          const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+
+          const cardP = document.createElement('p');
+          cardP.style.margin = '0.75rem 0';
+          const a = document.createElement('a');
+          a.href = href;
+          if (openInNewTab) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.style.display = 'flex';
+          a.style.alignItems = 'flex-start';
+          a.style.gap = '10px';
+          a.style.padding = '10px 14px';
+          a.style.border = '1px solid #cbd5e1';
+          a.style.borderRadius = '10px';
+          a.style.backgroundColor = '#f8fafc';
+          a.style.textDecoration = 'none';
+          a.style.color = '#0f172a';
+          a.innerHTML = `<img src="${faviconUrl}" alt="" style="width:28px;height:28px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;padding:2px;margin:2px 0 0 0;flex-shrink:0;"><span style="display:block;min-width:0;flex:1;"><span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;">${cardTitle.replace(/</g, '&lt;')}</span><span style="display:block;color:#475569;font-size:0.82em;margin-top:2px;">${cardDesc.replace(/</g, '&lt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:3px;">${hostname.replace(/</g, '&lt;')}</span></span>`;
+          cardP.appendChild(a);
+
+          const trailingP = document.createElement('p');
+          trailingP.innerHTML = '<br>';
+
+          if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+            const parentBlock = selectedEditorLink.closest('p, div, li');
+            if (parentBlock && parentBlock !== editor && parentBlock.textContent.trim() === selectedEditorLink.textContent.trim()) {
+              parentBlock.replaceWith(cardP);
+            } else {
+              selectedEditorLink.replaceWith(a);
+            }
+            selectedEditorLink = null;
+          } else if (targetRangeBeforeClear && editor.contains(targetRangeBeforeClear.commonAncestorContainer)) {
+            const startNode = targetRangeBeforeClear.startContainer;
+            const startEl = startNode.nodeType === Node.ELEMENT_NODE ? startNode : startNode.parentElement;
+            const hostBlock = startEl ? startEl.closest('h1, h2, h3, p, div, li') : null;
+            if (hostBlock && hostBlock !== editor && hostBlock.parentNode === editor) {
+              if (hostBlock.tagName === 'P' && !hostBlock.textContent.trim()) {
+                hostBlock.replaceWith(cardP);
+              } else {
+                hostBlock.parentNode.insertBefore(cardP, hostBlock.nextSibling);
+              }
+              cardP.parentNode.insertBefore(trailingP, cardP.nextSibling);
+            } else {
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(targetRangeBeforeClear);
+              targetRangeBeforeClear.deleteContents();
+              targetRangeBeforeClear.insertNode(cardP);
+              cardP.parentNode.insertBefore(trailingP, cardP.nextSibling);
+            }
+            const nextRange = document.createRange();
+            nextRange.setStart(trailingP, 0);
+            nextRange.collapse(true);
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(nextRange);
+            }
+          } else {
+            editor.appendChild(cardP);
+            editor.appendChild(trailingP);
+          }
+        } else if (selectedEditorLink && editor.contains(selectedEditorLink)) {
           selectedEditorLink.setAttribute('href', href);
           selectedEditorLink.textContent = label;
           if (openInNewTab) {
@@ -2528,42 +2619,6 @@
             selectedEditorLink.removeAttribute('rel');
           }
           selectedEditorLink = null;
-        } else if (asCard) {
-          let hostname = href;
-          try { hostname = new URL(href).hostname; } catch (e) {}
-          const cardTitle = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label;
-          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
-
-          const cardP = document.createElement('p');
-          const a = document.createElement('a');
-          a.href = href;
-          if (openInNewTab) {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          }
-          a.style.display = 'block';
-          a.style.padding = '10px 14px';
-          a.style.border = '1px solid #cbd5e1';
-          a.style.borderRadius = '10px';
-          a.style.backgroundColor = '#f8fafc';
-          a.style.textDecoration = 'none';
-          a.style.color = '#0f172a';
-          a.innerHTML = `<span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;">🔗 ${cardTitle.replace(/</g, '&lt;')}</span><span style="display:block;color:#475569;font-size:0.82em;margin-top:2px;">${cardDesc.replace(/</g, '&lt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:3px;">${hostname.replace(/</g, '&lt;')}</span>`;
-          cardP.appendChild(a);
-
-          if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-            savedUrlRange.deleteContents();
-            savedUrlRange.insertNode(cardP);
-            savedUrlRange.setStartAfter(cardP);
-            savedUrlRange.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-          } else {
-            editor.appendChild(cardP);
-          }
         } else {
           const a = document.createElement('a');
           a.href = href;
@@ -2573,15 +2628,15 @@
             a.rel = 'noopener noreferrer';
           }
           const sel = window.getSelection();
-          if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
+          if (targetRangeBeforeClear && editor.contains(targetRangeBeforeClear.commonAncestorContainer)) {
             sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-            savedUrlRange.deleteContents();
-            savedUrlRange.insertNode(a);
-            savedUrlRange.setStartAfter(a);
-            savedUrlRange.collapse(true);
+            sel.addRange(targetRangeBeforeClear);
+            targetRangeBeforeClear.deleteContents();
+            targetRangeBeforeClear.insertNode(a);
+            targetRangeBeforeClear.setStartAfter(a);
+            targetRangeBeforeClear.collapse(true);
             sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
+            sel.addRange(targetRangeBeforeClear);
           } else {
             const p = document.createElement('p');
             p.appendChild(a);
@@ -2589,10 +2644,10 @@
           }
         }
 
-        urlInsertModal.classList.add('hidden');
+        closeUrlInsertModal();
         onEditorChange();
         scheduleHistoryCommit(true);
-        showToast('URLリンクを挿入しました');
+        showToast(asCard ? 'プレビューカード形式でリンクを挿入しました' : 'URLリンクを挿入しました');
       });
     }
 
