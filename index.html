@@ -302,7 +302,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.957</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.958</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -605,8 +605,8 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
-  <div id="toolbar-hover-tooltip" style="z-index: 99999; left: 157.333px; top: 102.333px;" class="fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700 hidden">
-    <div id="toolbar-hover-tooltip-text">水平区切り線：Markdown対応の横線を挿入 (---)</div>
+  <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
+    <div id="toolbar-hover-tooltip-text"></div>
   </div>
 
   <!-- 非表示のファイル選択input -->
@@ -1283,7 +1283,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.957';
+    const APP_VERSION = 'v0.958';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -3508,7 +3508,7 @@
         ? `\n<div class="sejipad-auto-footer" style="width:100%;display:flex;justify-content:center;text-align:center;font-size:1rem;color:#64748b;border-top:1px solid #cbd5e1;padding-top:0.5rem;margin-top:2.5rem;">${footerLabel}</div>`
         : '';
 
-      const pageRuleCss = `@page { margin: 20mm; ${headerConfig.enabled && dateStr ? `@top-right { content: "${dateStr}"; font-size: 11pt; color: #64748b; }` : ''} ${footerConfig.enabled ? `@bottom-center { content: counter(page) " / " counter(pages); font-size: 11pt; color: #64748b; }` : ''} }`;
+      const pageRuleCss = `@page { margin: 20mm; ${headerConfig.enabled && dateStr ? `@top-right { content: "${dateStr}"; font-size: 11pt; color: #64748b; }` : ''} ${footerConfig.enabled ? `@bottom-center { content: counter(page) " / " counter(pages); font-size: 11pt; color: #64748b; }` : ''} } @media print { .sejipad-auto-header, .sejipad-auto-footer { display: none !important; } }`;
 
       return `<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="UTF-8">\n<title>${title}</title>\n<style>body{font-family:${font};line-height:1.8;color:#1e293b;max-width:800px;margin:2rem auto;padding:0 1.5rem;}h1{border-bottom:2px solid #cbd5e1;padding-bottom:.35rem;}${pageRuleCss}</style>\n</head>\n<body>\n${headerHtml}${cleanBody}${footerHtml}\n</body>\n</html>`;
     }
