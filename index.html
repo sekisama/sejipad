@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.958</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.959</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -626,8 +626,8 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
-  <div id="toolbar-hover-tooltip" style="z-index: 99999; left: 620px; top: 103px;" class="fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700 hidden">
-    <div id="toolbar-hover-tooltip-text">画像を挿入：PCから画像を選択（貼り付け・ドラッグ＆ドロップも対応）</div>
+  <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
+    <div id="toolbar-hover-tooltip-text"></div>
   </div>
 
   <!-- 非表示のファイル選択input -->
@@ -1110,6 +1110,9 @@
   <!-- メインアプリケーションスクリプト -->
   
 
+  <!-- AI音声会話（Gemini Live / 高音質AI声アシスタント）スクリプト -->
+  
+
   <script id="main-app-script">
     // ==========================================
     // 1. DOM要素の取得
@@ -1287,7 +1290,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.958';
+    const APP_VERSION = 'v0.959';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -5090,15 +5093,43 @@
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+      if (window._activeConsultAudio) {
+        try {
+          window._activeConsultAudio.pause();
+          window._activeConsultAudio.currentTime = 0;
+        } catch (e) {}
+        window._activeConsultAudio = null;
+      }
     }
 
-    function speakConsultText(rawText) {
-      if (!('speechSynthesis' in window)) {
-        showToast('このブラウザは音声読み上げに対応していません');
-        return;
-      }
+    function pcm16ToWavBlobForConsult(base64Pcm, sampleRate = 24000) {
+      const binStr = atob(base64Pcm);
+      const pcmLen = binStr.length;
+      const wavBuffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(wavBuffer);
+      const writeStr = (offset, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(wavBuffer, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = binStr.charCodeAt(i);
+      return new Blob([wavBuffer], { type: 'audio/wav' });
+    }
+
+    async function speakConsultText(rawText) {
       stopConsultTts();
-      // マークダウン記号やURLなどを読み上げやすい自然文に整形
       const cleanSpeech = rawText
         .replace(/```[\s\S]*?```/g, 'コードブロックを省略します。')
         .replace(/[#*`~>\-•◦▪]/g, ' ')
@@ -5106,10 +5137,53 @@
         .trim();
       if (!cleanSpeech) return;
 
+      const speedPct = parseInt(localStorage.getItem('my_wordpad_ai_speed_pct') || '120', 10) || 120;
+      const rateVal = Number((speedPct / 100).toFixed(2));
+      const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '').trim();
+      const voiceName = (document.getElementById('ai-voice-select')?.value) || 'Zephyr';
+
+      // Gemini APIキーがある場合は人間の自然な高音質AI声（Gemini TTS）を使用
+      if (apiKey) {
+        try {
+          const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(ttsUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `自然で落ち着いた日本語で分かりやすく読み上げてください:\n${cleanSpeech.slice(0, 1500)}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+                }
+              }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part?.inlineData?.data) {
+              const mime = part.inlineData.mimeType || '';
+              const rateMatch = mime.match(/rate=(\d+)/);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const wavBlob = pcm16ToWavBlobForConsult(part.inlineData.data, sampleRate);
+              const audioUrl = URL.createObjectURL(wavBlob);
+              const audio = new Audio(audioUrl);
+              audio.playbackRate = rateVal;
+              window._activeConsultAudio = audio;
+              audio.onended = () => URL.revokeObjectURL(audioUrl);
+              await audio.play();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // フォールバック：ブラウザ音声合成
+      if (!('speechSynthesis' in window)) return;
       const utter = new SpeechSynthesisUtterance(cleanSpeech);
       utter.lang = 'ja-JP';
-      const speedPct = parseInt(localStorage.getItem('my_wordpad_ai_speed_pct') || '115', 10) || 115;
-      utter.rate = Number((speedPct / 100).toFixed(2));
+      utter.rate = rateVal;
       utter.pitch = 1.03;
       const voices = window.speechSynthesis.getVoices();
       const jaVoice =
@@ -5446,6 +5520,447 @@
       });
     }
   </script>
-  <script type="module" id="gemini-live-script"></script>
+  <script type="module" id="gemini-live-script">
+    const toggleAiSessionBtn = document.getElementById('toggle-ai-session-btn');
+    const closeAiLiveBtn = document.getElementById('close-ai-live-btn');
+    const aiOpenKeyBtn = document.getElementById('ai-open-key-btn');
+    const aiLivePanel = document.getElementById('ai-live-panel');
+    const aiLiveStatusText = document.getElementById('ai-live-status-text');
+    const aiLiveIndicator = document.getElementById('ai-live-indicator');
+    const aiLiveTranscript = document.getElementById('ai-live-transcript');
+    const modeHumanVoiceBtn = document.getElementById('mode-human-voice-btn');
+    const modeFreeVoiceBtn = document.getElementById('mode-free-voice-btn');
+    const aiVoiceSelect = document.getElementById('ai-voice-select');
+    const toggleAiSoundBtn = document.getElementById('toggle-ai-sound-btn');
+    const aiSpeedRange = document.getElementById('ai-speed-range');
+    const aiSpeedResetBtn = document.getElementById('ai-speed-reset-btn');
+    const sendDocContextBtn = document.getElementById('send-doc-context-btn');
+    const insertAiReplyBtn = document.getElementById('insert-ai-reply-btn');
+    const insertAllChatBtn = document.getElementById('insert-all-chat-btn');
+
+    let isAiSessionActive = false;
+    let isHumanVoiceMode = localStorage.getItem('my_wordpad_human_voice') === 'true';
+    let isAiSoundOn = true;
+    let aiRecognition = null;
+    let aiChatHistory = [];
+    let aiTranscriptLogs = [];
+    let lastAiReply = '';
+    let activeAiAudio = null;
+    let isAiSpeakingNow = false;
+
+    function updateVoiceModeUI() {
+      if (!modeHumanVoiceBtn || !modeFreeVoiceBtn) return;
+      if (isHumanVoiceMode) {
+        modeHumanVoiceBtn.className = 'px-2 py-0.5 rounded bg-purple-600 text-white text-[11px] font-bold transition-colors';
+        modeFreeVoiceBtn.className = 'px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors';
+      } else {
+        modeHumanVoiceBtn.className = 'px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-300 text-[11px] font-medium hover:bg-slate-100 transition-colors';
+        modeFreeVoiceBtn.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold transition-colors';
+      }
+    }
+    updateVoiceModeUI();
+
+    if (modeHumanVoiceBtn) {
+      modeHumanVoiceBtn.addEventListener('click', () => {
+        isHumanVoiceMode = true;
+        localStorage.setItem('my_wordpad_human_voice', 'true');
+        updateVoiceModeUI();
+        showToast('✨ 高音質AI声（Gemini TTS・自然な人間の声）に切り替えました');
+      });
+    }
+    if (modeFreeVoiceBtn) {
+      modeFreeVoiceBtn.addEventListener('click', () => {
+        isHumanVoiceMode = false;
+        localStorage.setItem('my_wordpad_human_voice', 'false');
+        updateVoiceModeUI();
+        showToast('無料枠（ブラウザ音声合成）に切り替えました');
+      });
+    }
+
+    if (toggleAiSoundBtn) {
+      toggleAiSoundBtn.addEventListener('click', () => {
+        isAiSoundOn = !isAiSoundOn;
+        toggleAiSoundBtn.textContent = isAiSoundOn ? '🔔 音ON' : '🔕 音OFF';
+        toggleAiSoundBtn.className = isAiSoundOn
+          ? 'px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-bold border border-purple-200 shrink-0 transition-colors'
+          : 'px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold border border-slate-200 shrink-0 transition-colors';
+        if (!isAiSoundOn) stopAllAiSpeech();
+      });
+    }
+
+    const savedSpeedPct = parseInt(localStorage.getItem('my_wordpad_ai_speed_pct') || '120', 10) || 120;
+    if (aiSpeedRange) aiSpeedRange.value = String(savedSpeedPct);
+    if (aiSpeedResetBtn) aiSpeedResetBtn.textContent = `${savedSpeedPct}%`;
+
+    if (aiSpeedRange) {
+      aiSpeedRange.addEventListener('input', () => {
+        const val = aiSpeedRange.value;
+        localStorage.setItem('my_wordpad_ai_speed_pct', val);
+        if (aiSpeedResetBtn) aiSpeedResetBtn.textContent = `${val}%`;
+      });
+    }
+    if (aiSpeedResetBtn) {
+      aiSpeedResetBtn.addEventListener('click', () => {
+        if (aiSpeedRange) aiSpeedRange.value = '120';
+        localStorage.setItem('my_wordpad_ai_speed_pct', '120');
+        aiSpeedResetBtn.textContent = '120%';
+      });
+    }
+
+    if (aiOpenKeyBtn) {
+      aiOpenKeyBtn.addEventListener('click', () => {
+        const mClient = localStorage.getItem('sejipad_ms_client_id') || '00000000-0000-0000-0000-000000000000';
+        const gKey = localStorage.getItem('my_wordpad_gemini_api_key') || '';
+        const inMs = document.getElementById('input-ms-client-id');
+        const inGem = document.getElementById('input-gemini-api-key');
+        if (inMs) inMs.value = mClient;
+        if (inGem) inGem.value = gKey;
+        const tabSettings = document.getElementById('tab-cloud-settings');
+        const cloudMod = document.getElementById('cloud-modal');
+        if (tabSettings) tabSettings.click();
+        if (cloudMod) cloudMod.classList.remove('hidden');
+      });
+    }
+
+    if (closeAiLiveBtn && aiLivePanel) {
+      closeAiLiveBtn.addEventListener('click', () => {
+        stopAiVoiceSession();
+        aiLivePanel.classList.add('hidden');
+      });
+    }
+
+    function stopAllAiSpeech() {
+      isAiSpeakingNow = false;
+      if (activeAiAudio) {
+        try {
+          activeAiAudio.pause();
+          activeAiAudio.currentTime = 0;
+        } catch (e) {}
+        activeAiAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binStr = atob(base64Pcm);
+      const pcmLen = binStr.length;
+      const wavBuffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(wavBuffer);
+      const writeStr = (offset, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(wavBuffer, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = binStr.charCodeAt(i);
+      return new Blob([wavBuffer], { type: 'audio/wav' });
+    }
+
+    async function speakAiLiveReply(text, apiKey, onComplete) {
+      if (!isAiSoundOn || !text) {
+        if (onComplete) onComplete();
+        return;
+      }
+      stopAllAiSpeech();
+      isAiSpeakingNow = true;
+      const speedPct = parseInt(aiSpeedRange?.value || '120', 10) || 120;
+      const rateVal = Number((speedPct / 100).toFixed(2));
+      const voiceName = aiVoiceSelect?.value || 'Zephyr';
+
+      if (isHumanVoiceMode && apiKey) {
+        try {
+          const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(ttsUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `自然で親しみやすい日本語の会話調で話してください:\n${text.slice(0, 1200)}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+                }
+              }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part?.inlineData?.data) {
+              const mime = part.inlineData.mimeType || '';
+              const rateMatch = mime.match(/rate=(\d+)/);
+              const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const wavBlob = pcm16ToWavBlob(part.inlineData.data, sampleRate);
+              const audioUrl = URL.createObjectURL(wavBlob);
+              const audio = new Audio(audioUrl);
+              audio.playbackRate = rateVal;
+              activeAiAudio = audio;
+              audio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                isAiSpeakingNow = false;
+                if (onComplete) onComplete();
+              };
+              audio.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                isAiSpeakingNow = false;
+                if (onComplete) onComplete();
+              };
+              await audio.play();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(text.replace(/[#*`~>\-•◦▪]/g, ' '));
+        utter.lang = 'ja-JP';
+        utter.rate = rateVal;
+        utter.pitch = 1.04;
+        const voices = window.speechSynthesis.getVoices();
+        const jaVoice =
+          voices.find(v => v.lang && v.lang.includes('ja') && v.name.includes('Natural')) ||
+          voices.find(v => v.lang && v.lang.includes('ja') && (v.name.includes('Nanami') || v.name.includes('Keita'))) ||
+          voices.find(v => v.lang && v.lang.includes('ja') && v.name.includes('Google')) ||
+          voices.find(v => v.lang && v.lang.includes('ja'));
+        if (jaVoice) utter.voice = jaVoice;
+        utter.onend = () => {
+          isAiSpeakingNow = false;
+          if (onComplete) onComplete();
+        };
+        utter.onerror = () => {
+          isAiSpeakingNow = false;
+          if (onComplete) onComplete();
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        isAiSpeakingNow = false;
+        if (onComplete) onComplete();
+      }
+    }
+
+    function appendAiLiveMessage(speaker, text) {
+      if (!aiLiveTranscript) return;
+      if (aiTranscriptLogs.length === 0) {
+        aiLiveTranscript.innerHTML = '';
+      }
+      aiTranscriptLogs.push({ speaker, text });
+      if (insertAllChatBtn) insertAllChatBtn.disabled = false;
+      if (speaker === 'AI') {
+        lastAiReply = text;
+        if (insertAiReplyBtn) insertAiReplyBtn.disabled = false;
+      }
+
+      const div = document.createElement('div');
+      div.className = speaker === 'あなた'
+        ? 'bg-white border border-slate-200 text-slate-800 p-2 rounded-xl ml-4'
+        : 'bg-purple-50 border border-purple-200 text-purple-950 p-2 rounded-xl mr-2';
+      div.innerHTML = `<div class="text-[10px] font-bold ${speaker === 'あなた' ? 'text-slate-400' : 'text-purple-600'} mb-0.5">${speaker}</div><div class="whitespace-pre-wrap">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+      aiLiveTranscript.appendChild(div);
+      aiLiveTranscript.scrollTop = aiLiveTranscript.scrollHeight;
+    }
+
+    async function processAiVoiceTurn(userSpeechText) {
+      const text = (userSpeechText || '').trim();
+      if (!text) return;
+      const apiKey = (localStorage.getItem('my_wordpad_gemini_api_key') || '').trim();
+      if (!apiKey) return;
+
+      appendAiLiveMessage('あなた', text);
+      if (aiLiveStatusText) aiLiveStatusText.textContent = 'AIが返答を考えています...';
+
+      aiChatHistory.push({ role: 'user', parts: [{ text }] });
+      const models = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+      let reply = '';
+      for (const m of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: 'あなたはワープロソフト「SejiPad」の親しみやすい日本語AI音声アシスタントです。音声会話のため、2〜4文程度の自然でテンポの良い日本語で返答してください。記号（アスタリスク等）は使わないでください。' }]
+              },
+              contents: aiChatHistory.slice(-10)
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (reply) break;
+          }
+        } catch (e) {}
+      }
+
+      if (reply) {
+        const cleanReply = reply.trim();
+        aiChatHistory.push({ role: 'model', parts: [{ text: cleanReply }] });
+        appendAiLiveMessage('AI', cleanReply);
+        if (aiLiveStatusText) aiLiveStatusText.textContent = 'AIが話しています...';
+        await speakAiLiveReply(cleanReply, apiKey, () => {
+          if (isAiSessionActive) {
+            if (aiLiveStatusText) aiLiveStatusText.textContent = '会話中（話しかけてください）';
+            startAiListeningLoop();
+          }
+        });
+      } else {
+        aiChatHistory.pop();
+        if (isAiSessionActive) {
+          if (aiLiveStatusText) aiLiveStatusText.textContent = '会話中（話しかけてください）';
+          startAiListeningLoop();
+        }
+      }
+    }
+
+    function startAiListeningLoop() {
+      if (!isAiSessionActive || isAiSpeakingNow) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      if (aiRecognition) {
+        try { aiRecognition.onend = null; aiRecognition.abort(); } catch (e) {}
+      }
+      aiRecognition = new SR();
+      aiRecognition.lang = 'ja-JP';
+      aiRecognition.continuous = false;
+      aiRecognition.interimResults = false;
+
+      let captured = '';
+      aiRecognition.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) captured += e.results[i][0].transcript;
+        }
+      };
+      aiRecognition.onend = () => {
+        if (!isAiSessionActive || isAiSpeakingNow) return;
+        if (captured.trim()) {
+          processAiVoiceTurn(captured.trim());
+        } else {
+          setTimeout(() => {
+            if (isAiSessionActive && !isAiSpeakingNow) startAiListeningLoop();
+          }, 180);
+        }
+      };
+      aiRecognition.onerror = (ev) => {
+        if (ev.error === 'not-allowed') {
+          showToast('マイクの使用が許可されていません');
+          stopAiVoiceSession();
+          return;
+        }
+        if (isAiSessionActive && !isAiSpeakingNow) {
+          setTimeout(() => {
+            if (isAiSessionActive && !isAiSpeakingNow) startAiListeningLoop();
+          }, 300);
+        }
+      };
+      try {
+        aiRecognition.start();
+      } catch (e) {}
+    }
+
+    function stopAiVoiceSession() {
+      isAiSessionActive = false;
+      stopAllAiSpeech();
+      if (aiRecognition) {
+        try { aiRecognition.onend = null; aiRecognition.abort(); } catch (e) {}
+        aiRecognition = null;
+      }
+      if (toggleAiSessionBtn) {
+        toggleAiSessionBtn.textContent = '会話開始';
+        toggleAiSessionBtn.className = 'bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition-colors shrink-0';
+      }
+      if (aiLiveStatusText) aiLiveStatusText.textContent = '待機中';
+      if (aiLiveIndicator) aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-purple-300 shrink-0';
+    }
+
+    function startAiVoiceSession() {
+      const apiKey = (localStorage.getItem('my_wordpad_gemini_api_key') || '').trim();
+      if (!apiKey) {
+        showToast('先に「⚙ キー設定」から Gemini APIキー を登録してください');
+        if (aiOpenKeyBtn) aiOpenKeyBtn.click();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('このブラウザは音声認識に対応していません');
+        return;
+      }
+      if (typeof isDictating !== 'undefined' && isDictating && typeof stopDictationSession === 'function') {
+        stopDictationSession();
+      }
+      isAiSessionActive = true;
+      if (toggleAiSessionBtn) {
+        toggleAiSessionBtn.textContent = '会話終了';
+        toggleAiSessionBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs shadow-sm transition-colors shrink-0';
+      }
+      if (aiLiveStatusText) aiLiveStatusText.textContent = '会話中（話しかけてください）';
+      if (aiLiveIndicator) aiLiveIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0';
+      appendAiLiveMessage('AI', '接続しました！話しかけてください。');
+      startAiListeningLoop();
+    }
+
+    if (toggleAiSessionBtn) {
+      toggleAiSessionBtn.addEventListener('click', () => {
+        if (isAiSessionActive) {
+          stopAiVoiceSession();
+          showToast('AI音声会話を終了しました');
+        } else {
+          startAiVoiceSession();
+        }
+      });
+    }
+
+    if (sendDocContextBtn) {
+      sendDocContextBtn.addEventListener('click', () => {
+        const title = document.getElementById('doc-title')?.value?.trim() || '無題のドキュメント';
+        const bodyText = getCleanEditorClone().innerText.trim();
+        const prompt = `現在作成中の文書「${title}」の内容を共有します。感想や改善アドバイスを教えてください。\n\n${bodyText.slice(0, 4000)}`;
+        if (!isAiSessionActive) {
+          const apiKey = (localStorage.getItem('my_wordpad_gemini_api_key') || '').trim();
+          if (!apiKey) {
+            if (aiOpenKeyBtn) aiOpenKeyBtn.click();
+            return;
+          }
+        }
+        processAiVoiceTurn(prompt);
+      });
+    }
+
+    if (insertAiReplyBtn) {
+      insertAiReplyBtn.addEventListener('click', () => {
+        if (!lastAiReply) return;
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand('insertText', false, lastAiReply);
+        onEditorChange();
+        showToast('AIの返答を本文へ挿入しました');
+      });
+    }
+
+    if (insertAllChatBtn) {
+      insertAllChatBtn.addEventListener('click', () => {
+        if (aiTranscriptLogs.length === 0) return;
+        const formatted = aiTranscriptLogs.map(item => `${item.speaker}: ${item.text}`).join('\n\n');
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand('insertText', false, formatted);
+        onEditorChange();
+        showToast('AI音声会話の履歴を本文へ挿入しました');
+      });
+    }
+  </script>
 </body>
 </html>
