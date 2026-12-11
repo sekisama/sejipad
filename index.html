@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.952</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.954</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1304,7 +1304,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.952';
+    const APP_VERSION = 'v0.954';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -1353,24 +1353,22 @@
 
     document.querySelectorAll('.toolbar-tip-btn').forEach(btn => {
       btn.addEventListener('mouseenter', () => {
-        const desc = btn.getAttribute('data-tooltip');
-        if (!desc || !toolbarHoverTooltip || !toolbarHoverTooltipText) return;
+        const tip = btn.getAttribute('data-tooltip');
+        if (!tip || !toolbarHoverTooltip || !toolbarHoverTooltipText) return;
         clearTimeout(tooltipShowTimer);
         tooltipShowTimer = setTimeout(() => {
-          toolbarHoverTooltipText.textContent = desc;
+          toolbarHoverTooltipText.textContent = tip;
           toolbarHoverTooltip.classList.remove('hidden');
           const rect = btn.getBoundingClientRect();
-          const tipRect = toolbarHoverTooltip.getBoundingClientRect();
-          const leftPos = Math.max(8, Math.min(rect.left + rect.width / 2 - tipRect.width / 2, window.innerWidth - tipRect.width - 8));
-          const topPos = rect.bottom + 6;
+          const tipWidth = toolbarHoverTooltip.offsetWidth || 220;
+          const leftPos = Math.max(8, Math.min(rect.left + rect.width / 2 - tipWidth / 2, window.innerWidth - tipWidth - 8));
           toolbarHoverTooltip.style.left = `${leftPos}px`;
-          toolbarHoverTooltip.style.top = `${topPos}px`;
+          toolbarHoverTooltip.style.top = `${rect.bottom + 6}px`;
         }, 120);
       });
       btn.addEventListener('mouseleave', hideToolbarHoverTooltip);
-      btn.addEventListener('mousedown', hideToolbarHoverTooltip);
+      btn.addEventListener('click', hideToolbarHoverTooltip);
     });
-    window.addEventListener('scroll', hideToolbarHoverTooltip, true);
 
     function getTodayIsoDate() {
       const now = new Date();
@@ -1385,128 +1383,135 @@
       const parts = isoStr.split('-').map(Number);
       if (parts.length !== 3 || parts.some(isNaN)) return isoStr;
       const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      const days = ['日', '月', '火', '水', '木', '金', '土'];
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      return `${y}/${m}/${d}(${days[dt.getDay()]})`;
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const w = weekdays[dt.getDay()];
+      return `${parts[0]}/${String(parts[1]).padStart(2, '0')}/${String(parts[2]).padStart(2, '0')}(${w})`;
     }
 
-    const headerConfig = {
+    let headerConfig = {
       enabled: true,
       dateIso: getTodayIsoDate(),
       includeCover: true
     };
-    const footerConfig = {
+    let footerConfig = {
       enabled: true,
       includeCover: true
     };
 
     function formatPageLabel(rawPageNum, rawTotalPages) {
-      if (!footerConfig.enabled) return '';
       if (footerConfig.includeCover) {
         return `- ${rawPageNum} / ${rawTotalPages} -`;
-      } else {
-        if (rawPageNum === 1) return '';
-        const adjTotal = Math.max(1, rawTotalPages - 1);
-        return `- ${rawPageNum - 1} / ${adjTotal} -`;
       }
+      if (rawPageNum === 1) return '';
+      const adjTotal = Math.max(1, rawTotalPages - 1);
+      return `- ${rawPageNum - 1} / ${adjTotal} -`;
     }
 
     function computeDocumentPages() {
-      const pageUnitPx = 980;
-      const explicitBreaks = editor ? Array.from(editor.querySelectorAll('.sejipad-page-break')).filter(b => !b.closest('.folded-hidden')) : [];
-
-      if (explicitBreaks.length > 0) {
-        const paperRect = paperSheet ? paperSheet.getBoundingClientRect() : { top: 0, height: 900 };
-        const pageTops = [0];
-        const breakTops = [];
-        explicitBreaks.forEach(br => {
-          const r = br.getBoundingClientRect();
-          const relTop = Math.max(0, r.top - paperRect.top);
-          const relBottom = Math.max(0, r.bottom - paperRect.top);
-          breakTops.push(relTop);
-          pageTops.push(relBottom);
-        });
-        return { rawPages: pageTops.length, pageUnitPx, pageTops, breakTops };
-      }
-
-      // 実際のコンテンツ末尾位置を測定（min-h-[85vh]の空余白で2ページ目扱いになる不具合を防止）
-      let contentHeight = 0;
-      if (editor) {
-        const editorRect = editor.getBoundingClientRect();
-        const visibleChildren = Array.from(editor.children).filter(el => !el.classList.contains('folded-hidden'));
-        if (visibleChildren.length > 0) {
-          const lastEl = visibleChildren[visibleChildren.length - 1];
-          const lastRect = lastEl.getBoundingClientRect();
-          contentHeight = Math.max(0, lastRect.bottom - editorRect.top);
-        }
-      }
-
-      const rawPages = contentHeight <= pageUnitPx ? 1 : Math.ceil(contentHeight / pageUnitPx);
-      const pageTops = [];
-      const breakTops = [];
-      for (let i = 0; i < rawPages; i++) {
-        pageTops.push(i * pageUnitPx);
-        if (i > 0) breakTops.push(i * pageUnitPx);
-      }
-      return { rawPages, pageUnitPx, pageTops, breakTops };
+      const pageBreaks = Array.from(editor.querySelectorAll('.sejipad-page-break')).filter(el => !el.closest('.folded-hidden'));
+      const editorHeight = editor.scrollHeight || 0;
+      const heightPages = Math.max(1, Math.ceil(editorHeight / 1050));
+      const breakPages = pageBreaks.length + 1;
+      const rawPages = Math.max(breakPages, heightPages);
+      return { rawPages, pageBreaks };
     }
 
     function renderHeaderAndFooterOverlay() {
-      if (!paperHfOverlay) return;
+      if (!paperHfOverlay || !paperSheet) return;
       paperHfOverlay.innerHTML = '';
-      const { rawPages, pageUnitPx, pageTops, breakTops } = computeDocumentPages();
+
+      const { rawPages, pageBreaks } = computeDocumentPages();
+      const sheetHeight = paperSheet.offsetHeight || 960;
+      const paperRect = paperSheet.getBoundingClientRect();
       const dateStr = formatJapaneseHeaderDate(headerConfig.dateIso);
 
+      // ページ番号表示更新
       if (pageCountInfo) {
-        if (footerConfig.enabled && !footerConfig.includeCover) {
-          pageCountInfo.textContent = rawPages > 1 ? `ページ: 1〜${rawPages - 1} (表紙除く)` : 'ページ: 表紙のみ';
-        } else {
+        if (!footerConfig.enabled) {
+          pageCountInfo.textContent = `ページ: ${rawPages}枚`;
+        } else if (footerConfig.includeCover) {
           pageCountInfo.textContent = `ページ: 1 / ${rawPages}`;
+        } else {
+          pageCountInfo.textContent = rawPages > 1 ? `ページ: 表紙 + ${rawPages - 1}ページ` : 'ページ: 表紙のみ';
         }
       }
 
-      const sheetHeight = paperSheet ? paperSheet.offsetHeight : 900;
+      if (pageBreaks.length > 0) {
+        let prevBottom = 0;
+        pageBreaks.forEach((pb, idx) => {
+          const pageNum = idx + 1;
+          const pbRect = pb.getBoundingClientRect();
+          const pbTop = pbRect.top - paperRect.top;
+          const pbBottom = pbRect.bottom - paperRect.top;
 
-      for (let p = 1; p <= rawPages; p++) {
-        const pageTopPx = pageTops[p - 1] !== undefined ? pageTops[p - 1] : (p - 1) * pageUnitPx;
-        const pageBottomBoundary = p < rawPages
-          ? (breakTops && breakTops[p - 1] !== undefined ? breakTops[p - 1] : p * pageUnitPx)
-          : sheetHeight;
+          if (headerConfig.enabled && dateStr && (headerConfig.includeCover || pageNum > 1)) {
+            const hDiv = document.createElement('div');
+            hDiv.className = 'paper-header-line';
+            hDiv.style.top = `${prevBottom + 10}px`;
+            hDiv.textContent = dateStr;
+            paperHfOverlay.appendChild(hDiv);
+          }
 
-        if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
-          const hLine = document.createElement('div');
-          hLine.className = 'paper-header-line';
-          hLine.style.top = `${pageTopPx + 10}px`;
-          hLine.textContent = dateStr;
-          paperHfOverlay.appendChild(hLine);
+          if (footerConfig.enabled) {
+            const label = formatPageLabel(pageNum, rawPages);
+            if (label) {
+              const fDiv = document.createElement('div');
+              fDiv.className = 'paper-footer-line';
+              fDiv.style.top = `${Math.max(prevBottom + 40, pbTop - 28)}px`;
+              fDiv.textContent = label;
+              paperHfOverlay.appendChild(fDiv);
+            }
+          }
+          prevBottom = pbBottom;
+        });
+
+        const lastPageNum = pageBreaks.length + 1;
+        if (headerConfig.enabled && dateStr && (headerConfig.includeCover || lastPageNum > 1)) {
+          const hDiv = document.createElement('div');
+          hDiv.className = 'paper-header-line';
+          hDiv.style.top = `${prevBottom + 10}px`;
+          hDiv.textContent = dateStr;
+          paperHfOverlay.appendChild(hDiv);
         }
         if (footerConfig.enabled) {
-          const label = formatPageLabel(p, rawPages);
+          const label = formatPageLabel(lastPageNum, rawPages);
           if (label) {
-            const fLine = document.createElement('div');
-            fLine.className = 'paper-footer-line';
-            const footerTop = p === rawPages
-              ? Math.max(pageTopPx + 40, sheetHeight - 34)
-              : Math.max(pageTopPx + 40, pageBottomBoundary - 32);
-            fLine.style.top = `${footerTop}px`;
-            fLine.textContent = label;
-            paperHfOverlay.appendChild(fLine);
+            const fDiv = document.createElement('div');
+            fDiv.className = 'paper-footer-line';
+            fDiv.style.top = `${Math.max(prevBottom + 60, sheetHeight - 36)}px`;
+            fDiv.textContent = label;
+            paperHfOverlay.appendChild(fDiv);
+          }
+        }
+      } else {
+        const pageSliceHeight = sheetHeight / rawPages;
+        for (let p = 1; p <= rawPages; p++) {
+          const pageTop = (p - 1) * pageSliceHeight;
+          const pageBottom = p * pageSliceHeight;
+
+          if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
+            const hDiv = document.createElement('div');
+            hDiv.className = 'paper-header-line';
+            hDiv.style.top = `${pageTop + 10}px`;
+            hDiv.textContent = dateStr;
+            paperHfOverlay.appendChild(hDiv);
+          }
+
+          if (footerConfig.enabled) {
+            const label = formatPageLabel(p, rawPages);
+            if (label) {
+              const fDiv = document.createElement('div');
+              fDiv.className = 'paper-footer-line';
+              fDiv.style.top = `${pageBottom - 36}px`;
+              fDiv.textContent = label;
+              paperHfOverlay.appendChild(fDiv);
+            }
           }
         }
       }
     }
 
     function updateHeaderFooterUI() {
-      if (headerToggleLabel) {
-        headerToggleLabel.textContent = headerConfig.enabled ? 'ヘッダー: ON' : 'ヘッダー: OFF';
-      }
-      if (headerToggleBtn) {
-        headerToggleBtn.className = headerConfig.enabled
-          ? 'px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold flex items-center gap-1 transition-colors'
-          : 'px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 font-medium flex items-center gap-1 transition-colors';
-      }
       if (headerDateInput) headerDateInput.value = headerConfig.dateIso;
       if (headerDatePreview) {
         headerDatePreview.textContent = `表示プレビュー: ${formatJapaneseHeaderDate(headerConfig.dateIso)}`;
@@ -1514,18 +1519,27 @@
       if (headerCoverSelect) {
         headerCoverSelect.value = headerConfig.includeCover ? 'include' : 'exclude';
       }
+      if (headerToggleLabel) {
+        headerToggleLabel.textContent = `ヘッダー: ${headerConfig.enabled ? 'ON' : 'OFF'}`;
+      }
+      if (headerToggleBtn) {
+        headerToggleBtn.className = headerConfig.enabled
+          ? 'px-2 py-1 hover:bg-sky-50 font-bold text-sky-800 flex items-center gap-1'
+          : 'px-2 py-1 hover:bg-slate-50 font-medium text-slate-500 flex items-center gap-1';
+      }
 
-      if (footerToggleLabel) {
-        footerToggleLabel.textContent = footerConfig.enabled ? 'フッター: ON' : 'フッター: OFF';
-      }
-      if (footerToggleBtn) {
-        footerToggleBtn.className = footerConfig.enabled
-          ? 'px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold flex items-center gap-1 transition-colors'
-          : 'px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 font-medium flex items-center gap-1 transition-colors';
-      }
       if (footerCoverSelect) {
         footerCoverSelect.value = footerConfig.includeCover ? 'include' : 'exclude';
       }
+      if (footerToggleLabel) {
+        footerToggleLabel.textContent = `フッター: ${footerConfig.enabled ? 'ON' : 'OFF'}`;
+      }
+      if (footerToggleBtn) {
+        footerToggleBtn.className = footerConfig.enabled
+          ? 'px-2 py-1 hover:bg-sky-50 font-bold text-sky-800 flex items-center gap-1'
+          : 'px-2 py-1 hover:bg-slate-50 font-medium text-slate-500 flex items-center gap-1';
+      }
+
       renderHeaderAndFooterOverlay();
     }
 
@@ -2341,99 +2355,21 @@
     }
 
     if (executeUrlInsertBtn) {
-      executeUrlInsertBtn.addEventListener('click', async () => {
+      executeUrlInsertBtn.addEventListener('click', () => {
         const href = normalizeUrlInput(urlModalHref.value);
         if (!href) {
           showToast('URLを入力してください');
           urlModalHref.focus();
           return;
         }
+        const label = urlModalText.value.trim() || href;
         const openInNewTab = urlModalNewtab.checked;
         const asCard = urlModalAsCard.checked;
-
-        if (asCard && latestUrlPreviewMeta.url !== href) {
-          executeUrlInsertBtn.disabled = true;
-          executeUrlInsertBtn.textContent = 'カード生成中...';
-          try {
-            await loadUrlPreview(href);
-          } catch (e) {}
-          executeUrlInsertBtn.disabled = false;
-          executeUrlInsertBtn.textContent = 'リンクを挿入する';
-        }
-
-        const label = urlModalText.value.trim() || ((latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : href);
 
         clearInitialPlaceholder(false);
         editor.focus();
 
-        if (asCard) {
-          let hostname = href;
-          try { hostname = new URL(href).hostname; } catch (e) {}
-          const cardTitle = urlModalText.value.trim() || ((latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label);
-          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
-          const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
-
-          const cardBox = document.createElement('div');
-          cardBox.className = 'sejipad-url-card';
-          cardBox.contentEditable = 'false';
-          cardBox.style.margin = '0.75rem 0';
-
-          const a = document.createElement('a');
-          a.href = href;
-          if (openInNewTab) {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          }
-          a.style.display = 'flex';
-          a.style.alignItems = 'flex-start';
-          a.style.gap = '12px';
-          a.style.padding = '12px 14px';
-          a.style.border = '1px solid #cbd5e1';
-          a.style.borderRadius = '12px';
-          a.style.backgroundColor = '#f8fafc';
-          a.style.textDecoration = 'none';
-          a.style.color = '#0f172a';
-          a.innerHTML = `<img src="${faviconUrl}" alt="" style="width:28px;height:28px;border-radius:6px;border:1px solid #e2e8f0;background:#ffffff;padding:2px;flex-shrink:0;margin:0;"><span style="min-width:0;flex:1;display:block;"><span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;line-height:1.4;">${cardTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span style="display:block;color:#475569;font-size:0.82em;line-height:1.5;margin-top:3px;">${cardDesc.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:4px;word-break:break-all;">${href.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></span>`;
-          cardBox.appendChild(a);
-
-          const trailingP = document.createElement('p');
-          trailingP.innerHTML = '<br>';
-
-          if (selectedEditorLink && editor.contains(selectedEditorLink)) {
-            const parentBlock = selectedEditorLink.closest('.sejipad-url-card, p, div, li');
-            if (parentBlock && parentBlock !== editor && parentBlock.parentNode === editor) {
-              parentBlock.replaceWith(cardBox);
-              cardBox.parentNode.insertBefore(trailingP, cardBox.nextSibling);
-            } else {
-              selectedEditorLink.replaceWith(cardBox);
-            }
-            selectedEditorLink = null;
-          } else if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
-            let blockNode = savedUrlRange.commonAncestorContainer;
-            while (blockNode && blockNode.parentNode !== editor) {
-              blockNode = blockNode.parentNode;
-            }
-            if (blockNode && blockNode.parentNode === editor) {
-              blockNode.parentNode.insertBefore(cardBox, blockNode.nextSibling);
-              cardBox.parentNode.insertBefore(trailingP, cardBox.nextSibling);
-            } else {
-              editor.appendChild(cardBox);
-              editor.appendChild(trailingP);
-            }
-          } else {
-            editor.appendChild(cardBox);
-            editor.appendChild(trailingP);
-          }
-
-          const sel = window.getSelection();
-          if (sel && trailingP.parentNode) {
-            const r = document.createRange();
-            r.setStart(trailingP, 0);
-            r.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(r);
-          }
-        } else if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+        if (selectedEditorLink && editor.contains(selectedEditorLink)) {
           selectedEditorLink.setAttribute('href', href);
           selectedEditorLink.textContent = label;
           if (openInNewTab) {
@@ -2444,6 +2380,42 @@
             selectedEditorLink.removeAttribute('rel');
           }
           selectedEditorLink = null;
+        } else if (asCard) {
+          let hostname = href;
+          try { hostname = new URL(href).hostname; } catch (e) {}
+          const cardTitle = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label;
+          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
+
+          const cardP = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = href;
+          if (openInNewTab) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.style.display = 'block';
+          a.style.padding = '10px 14px';
+          a.style.border = '1px solid #cbd5e1';
+          a.style.borderRadius = '10px';
+          a.style.backgroundColor = '#f8fafc';
+          a.style.textDecoration = 'none';
+          a.style.color = '#0f172a';
+          a.innerHTML = `<span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;">🔗 ${cardTitle.replace(/</g, '&lt;')}</span><span style="display:block;color:#475569;font-size:0.82em;margin-top:2px;">${cardDesc.replace(/</g, '&lt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:3px;">${hostname.replace(/</g, '&lt;')}</span>`;
+          cardP.appendChild(a);
+
+          if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(savedUrlRange);
+            savedUrlRange.deleteContents();
+            savedUrlRange.insertNode(cardP);
+            savedUrlRange.setStartAfter(cardP);
+            savedUrlRange.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(savedUrlRange);
+          } else {
+            editor.appendChild(cardP);
+          }
         } else {
           const a = document.createElement('a');
           a.href = href;
@@ -2472,7 +2444,7 @@
         urlInsertModal.classList.add('hidden');
         onEditorChange();
         scheduleHistoryCommit(true);
-        showToast(asCard ? 'プレビューカードを本文に挿入しました' : 'URLリンクを挿入しました');
+        showToast('URLリンクを挿入しました');
       });
     }
 
