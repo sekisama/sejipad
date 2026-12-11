@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.943</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.945</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1304,7 +1304,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.943';
+    const APP_VERSION = 'v0.945';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -1784,16 +1784,20 @@
     function clearInitialPlaceholder(isAfterInput = false) {
       const ph = document.getElementById('initial-placeholder');
       if (!ph) return;
+      const p = ph.parentElement;
+      const prevH1 = p ? p.previousElementSibling : null;
+      const isInitialH1 = prevH1 && prevH1.tagName === 'H1' && prevH1.textContent.trim() === '見出し 1' && prevH1 === editor.firstElementChild;
+
       if (isAfterInput) {
         const text = ph.textContent.replace('ここに本文を入力してください...', '');
-        const p = ph.parentElement;
         ph.remove();
+        if (isInitialH1) prevH1.remove();
         if (p && text) {
           p.appendChild(document.createTextNode(text));
         }
       } else {
-        const p = ph.parentElement;
         ph.remove();
+        if (isInitialH1) prevH1.remove();
         if (p && !p.textContent.trim()) {
           p.innerHTML = '<br>';
           const range = document.createRange();
@@ -3077,8 +3081,12 @@
     function clearVoiceVisualIndicators() {
       editor.querySelectorAll('.voice-caret-marker, .voice-interim-span').forEach(el => el.remove());
       editor.querySelectorAll('.voice-active-block').forEach(el => el.classList.remove('voice-active-block'));
-      paperSheet.classList.remove('ring-2', 'ring-rose-400');
+      if (paperSheet) {
+        paperSheet.classList.remove('ring-2', 'ring-rose-400', 'ring-blue-500');
+      }
+      savedVoiceRange = null;
       if (voiceLiveBar) voiceLiveBar.classList.add('hidden');
+      if (voiceLiveInterimText) voiceLiveInterimText.textContent = '';
     }
 
     function placeVoiceCaretMarker(range) {
@@ -3124,7 +3132,12 @@
     function stopDictationSession() {
       isDictating = false;
       if (dictationRec) {
-        try { dictationRec.stop(); } catch (e) {}
+        const recToStop = dictationRec;
+        dictationRec = null;
+        try { recToStop.onend = null; } catch (e) {}
+        try { recToStop.onresult = null; } catch (e) {}
+        try { recToStop.abort(); } catch (e) {}
+        try { recToStop.stop(); } catch (e) {}
       }
       clearVoiceVisualIndicators();
       voiceInputBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors';
