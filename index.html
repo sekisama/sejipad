@@ -302,7 +302,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.958</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.959</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -602,7 +602,7 @@
   </footer>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
+  <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">アプリ本体 (index.html) を保存しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
   <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
@@ -1283,7 +1283,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.958';
+    const APP_VERSION = 'v0.959';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -3827,9 +3827,9 @@
 
     async function generateDocxBlob() {
       if (!window.docx) throw new Error('Word変換ライブラリの読み込み中です');
-      const { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel, AlignmentType } = window.docx;
+      const { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, ExternalHyperlink } = window.docx;
       const cleanNode = getCleanEditorClone();
-      const paragraphs = [];
+      const children = [];
 
       async function imgElementToImageRun(imgEl) {
         try {
@@ -3903,6 +3903,106 @@
         }
       }
 
+      // プレビューカード形式の <a> 要素を Word 内のカード枠（枠線付きセル）に変換する
+      function linkElementToCardTable(anchorEl) {
+        const href = anchorEl.getAttribute('href') || '';
+        const spans = Array.from(anchorEl.querySelectorAll('span')).filter(sp => sp.children.length === 0 && sp.textContent.trim());
+        const cardTitle = spans[0] ? spans[0].textContent.trim() : (anchorEl.textContent.trim() || href);
+        const cardDesc = spans[1] ? spans[1].textContent.trim() : '';
+        const cardDomain = spans[2] ? spans[2].textContent.trim() : href;
+
+        const cellParagraphs = [];
+
+        const titleRuns = [];
+        if (href && /^https?:\/\//i.test(href) && ExternalHyperlink) {
+          titleRuns.push(new ExternalHyperlink({
+            link: href,
+            children: [
+              new TextRun({
+                text: cardTitle,
+                bold: true,
+                color: '0284C7',
+                underline: {},
+                size: 22,
+                font: 'BIZ UDGothic'
+              })
+            ]
+          }));
+        } else {
+          titleRuns.push(new TextRun({
+            text: cardTitle,
+            bold: true,
+            color: '0284C7',
+            size: 22,
+            font: 'BIZ UDGothic'
+          }));
+        }
+        cellParagraphs.push(new Paragraph({
+          children: titleRuns,
+          spacing: { after: 60 }
+        }));
+
+        if (cardDesc) {
+          cellParagraphs.push(new Paragraph({
+            children: [
+              new TextRun({
+                text: cardDesc,
+                color: '475569',
+                size: 19,
+                font: 'BIZ UDGothic'
+              })
+            ],
+            spacing: { after: 60 }
+          }));
+        }
+
+        if (cardDomain) {
+          cellParagraphs.push(new Paragraph({
+            children: [
+              new TextRun({
+                text: cardDomain,
+                color: '0F766E',
+                size: 17,
+                font: 'BIZ UDGothic'
+              })
+            ],
+            spacing: { after: 0 }
+          }));
+        }
+
+        const singleBorder = { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' };
+
+        return new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  children: cellParagraphs,
+                  shading: {
+                    type: ShadingType.CLEAR,
+                    color: 'auto',
+                    fill: 'F8FAFC'
+                  },
+                  borders: {
+                    top: singleBorder,
+                    bottom: singleBorder,
+                    left: singleBorder,
+                    right: singleBorder
+                  },
+                  margins: {
+                    top: 140,
+                    bottom: 140,
+                    left: 200,
+                    right: 200
+                  }
+                })
+              ]
+            })
+          ]
+        });
+      }
+
       async function extractRunsAndImages(node, styles = {}) {
         const runs = [];
         for (const child of Array.from(node.childNodes)) {
@@ -3952,25 +4052,33 @@
       for (const el of Array.from(cleanNode.children)) {
         const tag = el.tagName ? el.tagName.toUpperCase() : '';
         if (!tag) continue;
-        if (tag === 'IMG') {
+
+        const cardAnchor = (tag === 'A' && (el.querySelector('span') || el.style.display === 'flex'))
+          ? el
+          : el.querySelector('a[style*="display: flex"], a[style*="display:flex"]');
+
+        if (cardAnchor && Table && TableRow && TableCell) {
+          children.push(linkElementToCardTable(cardAnchor));
+          children.push(new Paragraph({ text: '' }));
+        } else if (tag === 'IMG') {
           const imgRun = await imgElementToImageRun(el);
-          if (imgRun) paragraphs.push(new Paragraph({ children: [imgRun], alignment: AlignmentType.CENTER }));
+          if (imgRun) children.push(new Paragraph({ children: [imgRun], alignment: AlignmentType.CENTER }));
         } else if (el.classList && el.classList.contains('sejipad-page-break')) {
-          paragraphs.push(new Paragraph({ children: [], pageBreakBefore: true }));
-        } else if (tag === 'H1') paragraphs.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
-        else if (tag === 'H2') paragraphs.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
-        else if (tag === 'H3') paragraphs.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
-        else if (tag === 'HR') paragraphs.push(new Paragraph({ text: '────────────────────────────────────────', alignment: AlignmentType.CENTER }));
+          children.push(new Paragraph({ children: [], pageBreakBefore: true }));
+        } else if (tag === 'H1') children.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_1, alignment: getAlignment(el) }));
+        else if (tag === 'H2') children.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_2, alignment: getAlignment(el) }));
+        else if (tag === 'H3') children.push(new Paragraph({ children: await extractRunsAndImages(el), heading: HeadingLevel.HEADING_3, alignment: getAlignment(el) }));
+        else if (tag === 'HR') children.push(new Paragraph({ text: '────────────────────────────────────────', alignment: AlignmentType.CENTER }));
         else if (tag === 'UL' || tag === 'OL') {
           for (const li of Array.from(el.querySelectorAll('li'))) {
-            paragraphs.push(new Paragraph({
+            children.push(new Paragraph({
               children: await extractRunsAndImages(li),
               bullet: tag === 'UL' ? { level: 0 } : undefined,
               numbering: tag === 'OL' ? { reference: 'default-numbering', level: 0 } : undefined
             }));
           }
         } else {
-          paragraphs.push(new Paragraph({ children: await extractRunsAndImages(el), alignment: getAlignment(el) }));
+          children.push(new Paragraph({ children: await extractRunsAndImages(el), alignment: getAlignment(el) }));
         }
       }
 
@@ -3981,7 +4089,7 @@
             levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: AlignmentType.START }]
           }]
         },
-        sections: [{ children: paragraphs.length > 0 ? paragraphs : [new Paragraph('')] }]
+        sections: [{ children: children.length > 0 ? children : [new Paragraph('')] }]
       });
       return await Packer.toBlob(doc);
     }
