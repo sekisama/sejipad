@@ -317,7 +317,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.969</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.970</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1419,7 +1419,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.969';
+    const APP_VERSION = 'v0.970';
     let isDocTitleManuallyEdited = false;
     let spacingConfig = {
       lineHeight: 1.8,
@@ -4796,7 +4796,10 @@
       if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
         html += `<div class="preview-header-bar">${dateStr}</div>`;
       }
-      html += `<h1 style="font-size:1.75rem;font-weight:700;border-bottom:2px solid #cbd5e1;padding-bottom:0.35rem;margin-bottom:1rem;">${title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h1>`;
+      const firstBlockText = cleanClone.firstElementChild ? cleanClone.firstElementChild.textContent.trim() : '';
+      if (title && title !== '無題のドキュメント' && firstBlockText !== title) {
+        html += `<h1 style="font-size:1.75rem;font-weight:700;border-bottom:2px solid #cbd5e1;padding-bottom:0.35rem;margin-bottom:1rem;">${title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h1>`;
+      }
       html += cleanClone.innerHTML;
       if (footerConfig.enabled) {
         const label = formatPageLabel(1, rawPages);
