@@ -1119,12 +1119,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div class="flex items-center gap-2 px-1 text-[11px] text-slate-500 truncate">
           <span id="storage-target-badge" class="truncate">ブラウザ自動保存済み</span>
-          <span id="last-saved-time">(11:26:55)</span>
+          <span id="last-saved-time">(11:36:06)</span>
         </div>
       </div>
 
       <span id="app-version-badge" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-        ローカル v0.964
+        ローカル v0.968
       </span>
     </div>
 
@@ -1151,9 +1151,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <span>🕒 最近開いたファイル (最大20件)</span>
             <button id="clear-recent-files-btn" type="button" class="text-slate-400 hover:text-rose-600 font-normal">履歴消去</button>
           </div>
-          <div id="recent-files-list" class="max-h-56 overflow-y-auto px-1.5 py-0.5 space-y-0.5">
-            <div class="px-2 py-2 text-slate-400 text-[11px]">履歴はありません</div>
-          </div>
+          <div id="recent-files-list" class="max-h-56 overflow-y-auto px-1.5 py-0.5 space-y-0.5"><div class="px-2 py-2 text-slate-400 text-[11px]">履歴はありません</div></div>
         </div>
       </div>
 
@@ -1211,8 +1209,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </div>
   </header>
 
-  <!-- Markdown (.md) 非対応装飾 警告バー（常時表示） -->
-  <div id="md-warning-bar" class="bg-amber-50 border-b border-amber-200 px-3 sm:px-4 py-1 flex items-center justify-between gap-2 text-xs text-amber-900 shrink-0 z-20">
+  <!-- Markdown (.md) 非対応装飾 警告バー（非対応がある場合のみ表示） -->
+  <div id="md-warning-bar" class="hidden bg-amber-50 border-b border-amber-200 px-3 sm:px-4 py-1 flex items-center justify-between gap-2 text-xs text-amber-900 shrink-0 z-20">
     <div class="flex items-center gap-2 min-w-0">
       <span class="shrink-0">⚠️</span>
       <span id="md-warning-text" class="truncate font-medium">Markdown (.md) 非対応の装飾はありません</span>
@@ -1232,90 +1230,83 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     <div class="h-4 w-px bg-slate-200 shrink-0"></div>
 
-    <!-- 段落スタイル選択 -->
-    <select id="block-format-select" class="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs font-medium text-slate-700 outline-none hover:border-slate-300 shrink-0" title="段落スタイル">
-      <option value="P">標準テキスト</option>
-      <option value="H1">大見出し (H1)</option>
-      <option value="H2">中見出し (H2)</option>
-      <option value="H3">小見出し (H3)</option>
-    </select>
-
-    <!-- フォント選択 -->
-    <select id="font-family-select" class="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-xs font-medium text-slate-700 outline-none hover:border-slate-300 shrink-0 max-w-[130px]" title="フォント">
-      <option value="">フォント (保持)</option>
-      <option value="'Noto Sans JP', sans-serif">ゴシック (Noto Sans)</option>
-      <option value="'Noto Serif JP', serif">明朝 (Noto Serif)</option>
-      <option value="'M PLUS 1p', sans-serif">丸ゴシック風 (M PLUS)</option>
-      <option value="'Kosugi Maru', sans-serif">小杉丸ゴシック</option>
-      <option value="'Shippori Mincho', serif">しっぽり明朝</option>
-      <option value="monospace">等幅フォント</option>
-    </select>
-
-    <div class="h-4 w-px bg-slate-200 shrink-0"></div>
-
-    <!-- 太字・斜体・下線・取り消し線 -->
+    <!-- リスト＆配置（Microsoft Word 準拠デザイン） -->
     <div class="flex items-center gap-0.5 shrink-0">
-      <button data-cmd="bold" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 font-bold text-slate-700" data-tip="太字 (Ctrl+B)">B</button>
-      <button data-cmd="italic" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 italic font-serif text-slate-700" data-tip="斜体 (Ctrl+I)">I</button>
-      <button data-cmd="underline" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 underline text-slate-700" data-tip="下線 (Ctrl+U)">U</button>
-      <button data-cmd="strikeThrough" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 line-through text-slate-700" data-tip="取り消し線">S</button>
-    </div>
+      <!-- 箇条書き（Word風：青い丸点＋横線） -->
+      <button data-cmd="insertUnorderedList" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="箇条書き">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <circle cx="2.6" cy="3.5" r="1.25" fill="#2563eb"></circle>
+          <rect x="5.5" y="2.8" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+          <circle cx="2.6" cy="8" r="1.25" fill="#2563eb"></circle>
+          <rect x="5.5" y="7.3" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+          <circle cx="2.6" cy="12.5" r="1.25" fill="#2563eb"></circle>
+          <rect x="5.5" y="11.8" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+        </svg>
+      </button>
+      <!-- 段落番号（Word風：青い 1 2 3 ＋横線） -->
+      <button data-cmd="insertOrderedList" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="段落番号">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <text x="1.4" y="4.9" font-size="4.6" font-weight="bold" fill="#2563eb" font-family="sans-serif">1</text>
+          <rect x="5.5" y="2.8" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+          <text x="1.4" y="9.4" font-size="4.6" font-weight="bold" fill="#2563eb" font-family="sans-serif">2</text>
+          <rect x="5.5" y="7.3" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+          <text x="1.4" y="13.9" font-size="4.6" font-weight="bold" fill="#2563eb" font-family="sans-serif">3</text>
+          <rect x="5.5" y="11.8" width="8.5" height="1.4" rx="0.4" fill="#475569"></rect>
+        </svg>
+      </button>
+      <!-- インデント解除（Word風：左向き青矢印＋横線） -->
+      <button data-cmd="outdent" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="インデント解除">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.4" width="12" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="7" y="5.6" width="7" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="7" y="8.8" width="7" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="2" y="12.0" width="12" height="1.3" rx="0.4" fill="#475569"></rect>
+          <path d="M5.2 5.3L2 7.85L5.2 10.4V5.3Z" fill="#2563eb"></path>
+        </svg>
+      </button>
+      <!-- インデントを増やす（Word風：右向き青矢印＋横線） -->
+      <button data-cmd="indent" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="インデントを増やす">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.4" width="12" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="7" y="5.6" width="7" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="7" y="8.8" width="7" height="1.3" rx="0.4" fill="#475569"></rect>
+          <rect x="2" y="12.0" width="12" height="1.3" rx="0.4" fill="#475569"></rect>
+          <path d="M2 5.3L5.2 7.85L2 10.4V5.3Z" fill="#2563eb"></path>
+        </svg>
+      </button>
 
-    <div class="h-4 w-px bg-slate-200 shrink-0"></div>
+      <div class="h-3.5 w-px bg-slate-200 mx-0.5"></div>
 
-    <!-- 文字色＆蛍光ペン（Office 365風モダンパレット） -->
-    <div class="flex items-center gap-1 shrink-0">
-      <div class="relative">
-        <button id="fore-color-btn" type="button" class="px-2 h-7 rounded hover:bg-slate-100 border border-slate-200 font-bold text-slate-800 flex flex-col items-center justify-center leading-none" data-tip="文字色を変更">
-          <span>A</span>
-          <span id="fore-color-bar" class="w-4 h-1 bg-rose-600 mt-0.5 rounded-xs"></span>
-        </button>
-        <div id="fore-color-popover" class="hidden fixed mt-1 w-60 bg-white rounded-xl shadow-2xl border border-slate-200 p-3 z-[9999] text-xs">
-          <div class="font-bold text-slate-600 mb-1.5">テーマの色</div>
-          <div id="fore-theme-swatches" class="grid grid-cols-10 gap-1 mb-2.5"><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(255, 255, 255);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(0, 0, 0);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(51, 65, 85);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(37, 99, 235);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 88, 12);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 179, 8);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(2, 132, 199);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(22, 163, 74);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(248, 250, 252);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(219, 234, 254);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(255, 237, 213);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(241, 245, 249);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 249, 195);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(224, 242, 254);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(220, 252, 231);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(241, 245, 249);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(51, 65, 85);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(148, 163, 184);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(15, 23, 42);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(147, 197, 253);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(253, 186, 116);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 240, 138);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(125, 211, 252);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(134, 239, 172);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(2, 6, 23);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(59, 130, 246);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(249, 115, 22);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(148, 163, 184);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(250, 204, 21);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(56, 189, 248);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(74, 222, 128);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(15, 23, 42);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(0, 0, 0);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(29, 78, 216);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(194, 65, 12);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(202, 138, 4);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(3, 105, 161);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(21, 128, 61);"></button></div>
-          <div class="font-bold text-slate-600 mb-1.5">標準の色</div>
-          <div id="fore-standard-swatches" class="grid grid-cols-10 gap-1 mb-2.5"><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(153, 27, 27);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(220, 38, 38);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 88, 12);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 179, 8);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(101, 163, 13);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(22, 163, 74);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(13, 148, 136);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(2, 132, 199);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(29, 78, 216);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(126, 34, 206);"></button></div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
-              <span>🎨 詳細色:</span>
-              <input id="fore-custom-picker" type="color" value="#e11d48" class="w-6 h-6 rounded cursor-pointer border-0">
-            </label>
-            <button id="fore-reset-btn" type="button" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">自動に戻す</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative">
-        <button id="back-color-btn" type="button" class="px-2 h-7 rounded bg-amber-200 hover:bg-amber-300 border border-amber-300 font-bold text-slate-800 flex items-center justify-center" data-tip="蛍光ペン（背景色）">
-          黄
-        </button>
-        <div id="back-color-popover" class="hidden fixed mt-1 w-60 bg-white rounded-xl shadow-2xl border border-slate-200 p-3 z-[9999] text-xs">
-          <div class="font-bold text-slate-600 mb-1.5">蛍光ペン・背景色</div>
-          <div id="back-theme-swatches" class="grid grid-cols-10 gap-1 mb-2.5"><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(255, 255, 255);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(0, 0, 0);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(51, 65, 85);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(37, 99, 235);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 88, 12);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(234, 179, 8);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(2, 132, 199);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(22, 163, 74);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(248, 250, 252);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(219, 234, 254);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(255, 237, 213);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(241, 245, 249);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 249, 195);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(224, 242, 254);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(220, 252, 231);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(241, 245, 249);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(51, 65, 85);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(148, 163, 184);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(15, 23, 42);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(147, 197, 253);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(253, 186, 116);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 240, 138);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(125, 211, 252);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(134, 239, 172);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(30, 41, 59);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(100, 116, 139);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(2, 6, 23);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(59, 130, 246);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(249, 115, 22);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(148, 163, 184);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(250, 204, 21);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(56, 189, 248);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(74, 222, 128);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(203, 213, 225);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(15, 23, 42);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(0, 0, 0);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(29, 78, 216);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(194, 65, 12);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(71, 85, 105);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(202, 138, 4);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(3, 105, 161);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(21, 128, 61);"></button></div>
-          <div class="font-bold text-slate-600 mb-1.5">ハイライト標準色</div>
-          <div id="back-standard-swatches" class="grid grid-cols-10 gap-1 mb-2.5"><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 240, 138);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(187, 247, 208);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(186, 230, 253);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(251, 207, 232);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(221, 214, 254);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 215, 170);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(254, 202, 202);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(226, 232, 240);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(153, 246, 228);"></button><button type="button" class="w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform" style="background-color: rgb(253, 224, 71);"></button></div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
-              <span>🖍 詳細色:</span>
-              <input id="back-custom-picker" type="color" value="#fef08a" class="w-6 h-6 rounded cursor-pointer border-0">
-            </label>
-            <button id="back-reset-btn" type="button" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">色なし</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="h-4 w-px bg-slate-200 shrink-0"></div>
-
-    <!-- リスト＆配置 -->
-    <div class="flex items-center gap-0.5 shrink-0">
-      <button data-cmd="insertUnorderedList" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="箇条書きリスト">•≡</button>
-      <button data-cmd="insertOrderedList" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="番号付きリスト">1≡</button>
-      <button data-cmd="justifyLeft" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="左揃え">⫷</button>
-      <button data-cmd="justifyCenter" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="中央揃え">⫸</button>
-      <button data-cmd="justifyRight" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="右揃え">⫹</button>
-      <button data-cmd="indent" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="インデント増">⇥</button>
-      <button data-cmd="outdent" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700" data-tip="インデント減">⇤</button>
+      <!-- 左揃え（Word風：長短交互の5本横線） -->
+      <button data-cmd="justifyLeft" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="左揃え (Ctrl+L)">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="#334155">
+          <rect x="2" y="2.2" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="4.9" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="7.6" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="10.3" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="13.0" width="10.5" height="1.3" rx="0.4"></rect>
+        </svg>
+      </button>
+      <!-- 中央揃え（Word風：長短交互の5本横線） -->
+      <button data-cmd="justifyCenter" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="中央揃え (Ctrl+E)">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="#334155">
+          <rect x="2" y="2.2" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="3.75" y="4.9" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="7.6" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="3.75" y="10.3" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="2.75" y="13.0" width="10.5" height="1.3" rx="0.4"></rect>
+        </svg>
+      </button>
+      <!-- 右揃え（Word風：長短交互の5本横線） -->
+      <button data-cmd="justifyRight" type="button" class="fmt-btn w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="右揃え (Ctrl+R)">
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="#334155">
+          <rect x="2" y="2.2" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="5.5" y="4.9" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="2" y="7.6" width="12" height="1.3" rx="0.4"></rect>
+          <rect x="5.5" y="10.3" width="8.5" height="1.3" rx="0.4"></rect>
+          <rect x="3.5" y="13.0" width="10.5" height="1.3" rx="0.4"></rect>
+        </svg>
+      </button>
     </div>
 
     <div class="h-4 w-px bg-slate-200 shrink-0"></div>
@@ -1331,27 +1322,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     <div class="h-4 w-px bg-slate-200 shrink-0"></div>
 
-    <!-- 全角・半角＆見出し折りたたみアイコン群 -->
+    <!-- 展開・畳むアイコン群（ホバー説明ポップアップ付き） -->
     <div class="flex items-center gap-1 shrink-0">
-      <button id="to-fullwidth-btn" type="button" class="px-2 h-7 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold" data-tip="選択文字を全角に変換">全</button>
-      <button id="toggle-width-btn" type="button" class="px-2 h-7 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium" data-tip="半角に変換 / 大文字小文字切替">A / A</button>
-      <button id="expand-all-btn" type="button" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center" data-tip="すべての見出しを展開">︾</button>
-      <button id="collapse-all-btn" type="button" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center" data-tip="すべての見出しを折りたたむ">︽</button>
+      <button id="expand-all-btn" type="button" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="すべての見出しセクションを展開">︾</button>
+      <button id="collapse-all-btn" type="button" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-700 flex items-center justify-center" data-tip="すべての見出しセクションを畳む">︽</button>
     </div>
 
-    <!-- 右側スペーサー＆AI・音声系ボタン群 -->
     <div class="flex-1"></div>
 
+    <!-- 右側：音声入力・AI音声会話・Gemini相談 -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="voice-input-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors" data-tip="マイクから直接音声で本文入力">
+      <button id="voice-input-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors" title="マイクから本文へ音声入力">
         <span>🎙</span><span>音声入力</span>
       </button>
-
-      <button id="ai-voice-chat-btn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors" data-tip="AIとリアルタイム音声対話">
+      <button id="ai-voice-chat-btn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors" title="AIとリアルタイム音声会話">
         <span>💬</span><span>AI音声会話</span>
       </button>
-
-      <button id="gemini-consult-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors" data-tip="Geminiに文章作成・要約・推敲を相談">
+      <button id="gemini-consult-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-1 shrink-0 shadow-xs transition-colors" title="Geminiと文書について相談">
         <span>✨</span><span>Gemini相談</span>
       </button>
     </div>
@@ -1385,7 +1372,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <button id="close-sidebar-inner-btn" type="button" class="text-slate-400 hover:text-slate-600 text-[10px]">◀</button>
       </div>
-      <div id="outline-list" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"><button type="button" class="w-full text-left py-1 px-2 rounded hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 truncate flex items-center gap-1.5 transition-colors" style="padding-left: 8px;"><span class="text-slate-400 text-[10px]">•</span><span class="truncate">見出し 1</span></button></div>
+      <div id="outline-list" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"><button type="button" class="w-full text-left py-1 px-2 rounded hover:bg-indigo-50 hover:text-indigo-700 truncate block pl-1 font-bold text-slate-800">• 見出し 1</button></div>
     </aside>
 
     <!-- 右：用紙スクロールエリア -->
@@ -1408,12 +1395,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <span id="page-count-status">ページ: 1 / 1</span>
     </div>
     <div>
-      <span id="char-count-status">文字数: 21</span>
+      <span id="char-count-status">文字数: 22</span>
     </div>
   </footer>
 
   <!-- カスタムホバーツールチップ -->
-  <div id="toolbar-hover-tooltip" class="fixed bg-slate-900/95 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg shadow-lg pointer-events-none z-[99999] whitespace-nowrap hidden" style="left: 708px; top: 129.833px;">Geminiに文章作成・要約・推敲を相談</div>
+  <div id="toolbar-hover-tooltip" class="hidden fixed bg-slate-900/95 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg shadow-lg pointer-events-none z-[99999] whitespace-nowrap"></div>
 
   <!-- 画像操作フローティングバー -->
   <div id="image-float-toolbar" class="hidden fixed bg-slate-900 text-white rounded-xl shadow-xl px-2.5 py-1.5 flex items-center gap-1.5 text-xs z-[99980]">
@@ -1776,14 +1763,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- 📱 PWA・単一HTMLアプリ化モーダル -->
-  <div id="pwa-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[99990] flex items-center justify-center p-4">
+  <div id="pwa-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[99990] flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><span>📱</span><span>単一HTMLアプリとして保存・インストール</span></h3>
         <button id="close-pwa-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs text-slate-600 leading-relaxed">
-        <p>現在の <strong>SejiPad-0.9 (<span id="pwa-version-text">v0.964</span>)</strong> を、そのままダブルクリックや GitHub Pages で動作する単一の <code>index.html</code> ファイルとしてダウンロード保存できます。</p>
+        <p>現在の <strong>SejiPad-0.9 (<span id="pwa-version-text">v0.968</span>)</strong> を、そのままダブルクリックや GitHub Pages で動作する単一の <code>index.html</code> ファイルとしてダウンロード保存できます。</p>
         <button id="download-app-html-btn" type="button" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm flex items-center justify-center gap-2">
           <span>📦</span><span>index.html をダウンロード保存</span>
         </button>
@@ -1837,7 +1824,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- メインアプリケーションスクリプト -->
   <script id="main-app-script">
-    const APP_VERSION = 'v0.964';
+    const APP_VERSION = 'v0.968';
     const STORAGE_KEY_CONTENT = 'sejipad_autosave_content_v1';
     const STORAGE_KEY_TITLE = 'sejipad_autosave_title_v1';
     const RECENT_FILES_KEY = 'sejipad_recent_files_v1';
@@ -2087,6 +2074,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     if (closeHfPopoverBtn) closeHfPopoverBtn.addEventListener('click', () => headerFooterPopover.classList.add('hidden'));
 
     // Markdown非対応装飾チェック
+    const mdWarningBar = document.getElementById('md-warning-bar');
     const mdWarningText = document.getElementById('md-warning-text');
     const toggleMdHighlightBtn = document.getElementById('toggle-md-highlight-btn');
     let isMdHighlightOn = false;
@@ -2100,10 +2088,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (editor.querySelector('[style*="text-align"]')) reasons.push('文字配置');
       if (editor.querySelector('.sejipad-page-break')) reasons.push('改ページ');
 
-      if (mdWarningText) {
-        mdWarningText.textContent = reasons.length > 0
-          ? `Markdown (.md) 非対応の装飾があります【理由: ${reasons.join(' / ')}】`
-          : 'Markdown (.md) 非対応の装飾はありません';
+      if (reasons.length > 0) {
+        if (mdWarningBar) mdWarningBar.classList.remove('hidden');
+        if (mdWarningText) {
+          mdWarningText.textContent = `Markdown (.md) 非対応の装飾があります【理由: ${reasons.join(' / ')}】`;
+        }
+      } else {
+        if (mdWarningBar) mdWarningBar.classList.add('hidden');
+        if (mdWarningText) {
+          mdWarningText.textContent = 'Markdown (.md) 非対応の装飾はありません';
+        }
       }
     }
 
@@ -2111,12 +2105,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       toggleMdHighlightBtn.addEventListener('click', () => {
         isMdHighlightOn = !isMdHighlightOn;
         document.body.classList.toggle('md-highlight-active', isMdHighlightOn);
-        toggleMdHighlightBtn.textContent = `🔍 強調表示: ${isMdHighlightOn ? 'ON' : 'OFF'}`;
+        toggleMdHighlightBtn.textContent = isMdHighlightOn ? '🔍 強調表示: ON' : '🔍 強調表示: OFF';
       });
     }
 
-    // アウトライン（目次）更新＆見出し折りたたみ
-    function updateOutline() {
+    function updateOutlineSidebar() {
       if (!outlineList) return;
       const headings = Array.from(editor.querySelectorAll('h1, h2, h3'));
       if (headings.length === 0) {
@@ -2124,13 +2117,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return;
       }
       outlineList.innerHTML = '';
-      headings.forEach((h, idx) => {
-        const level = h.tagName === 'H1' ? 0 : (h.tagName === 'H2' ? 1 : 2);
+      headings.forEach((h) => {
+        const text = h.textContent.trim() || '(無題の見出し)';
         const item = document.createElement('button');
         item.type = 'button';
-        item.className = 'w-full text-left py-1 px-2 rounded hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 truncate flex items-center gap-1.5 transition-colors';
-        item.style.paddingLeft = `${8 + level * 12}px`;
-        item.innerHTML = `<span class="text-slate-400 text-[10px]">•</span><span class="truncate">${escapeHtmlAttr(h.textContent.trim() || `見出し ${idx + 1}`)}</span>`;
+        const indentClass = h.tagName === 'H1' ? 'pl-1 font-bold text-slate-800' : h.tagName === 'H2' ? 'pl-4 text-slate-700' : 'pl-7 text-slate-500';
+        item.className = `w-full text-left py-1 px-2 rounded hover:bg-indigo-50 hover:text-indigo-700 truncate block ${indentClass}`;
+        item.textContent = `• ${text}`;
         item.addEventListener('click', () => {
           h.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
@@ -2138,24 +2131,69 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     }
 
-    function toggleHeadingCollapse(headingEl) {
+    function updateStatus() {
+      const text = (editor.innerText || '').replace(/\n/g, '');
+      if (charCountStatus) charCountStatus.textContent = `文字数: ${text.length}`;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && currentBlockStatus) {
+        const el = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+        const blk = el?.closest('h1, h2, h3, p, li');
+        const map = { H1: '大見出し (H1)', H2: '中見出し (H2)', H3: '小見出し (H3)', LI: 'リスト項目', P: '標準テキスト' };
+        currentBlockStatus.textContent = `現在の段落: ${map[blk?.tagName] || '標準テキスト'}`;
+      }
+    }
+
+    let autoSaveTimer = null;
+    function onEditorChange(skipHistory = false) {
+      updateOutlineSidebar();
+      updateStatus();
+      checkMarkdownCompatibility();
+      renderHeaderAndFooterOverlay();
+      if (!skipHistory) scheduleHistoryCommit();
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY_CONTENT, editor.innerHTML);
+          localStorage.setItem(STORAGE_KEY_TITLE, docTitleInput.value);
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          if (lastSavedTimeEl) lastSavedTimeEl.textContent = `(${hh}:${mm}:${ss})`;
+        } catch (e) {}
+      }, 400);
+    }
+
+    editor.addEventListener('input', () => {
+      if (document.getElementById('initial-placeholder')) {
+        clearInitialPlaceholder(isSelectionInsideInitialH1());
+      }
+      onEditorChange(false);
+    });
+    editor.addEventListener('keyup', updateStatus);
+    editor.addEventListener('mouseup', updateStatus);
+    docTitleInput.addEventListener('input', () => onEditorChange(false));
+
+    // 見出し折りたたみ機能
+    function toggleHeadingCollapse(headingEl, forceCollapse = null) {
       const level = parseInt(headingEl.tagName.replace('H', ''), 10);
-      const willCollapse = !headingEl.classList.contains('heading-collapsed');
-      headingEl.classList.toggle('heading-collapsed', willCollapse);
+      const shouldCollapse = forceCollapse !== null ? forceCollapse : !headingEl.classList.contains('heading-collapsed');
+      headingEl.classList.toggle('heading-collapsed', shouldCollapse);
       let curr = headingEl.nextElementSibling;
       while (curr) {
         if (/^H[1-3]$/.test(curr.tagName)) {
           const nextLevel = parseInt(curr.tagName.replace('H', ''), 10);
           if (nextLevel <= level) break;
         }
-        curr.classList.toggle('collapsed-content-hidden', willCollapse);
+        curr.classList.toggle('collapsed-content-hidden', shouldCollapse);
         curr = curr.nextElementSibling;
       }
+      renderHeaderAndFooterOverlay();
     }
 
-    editor.addEventListener('click', (e) => {
+    editor.addEventListener('dblclick', (e) => {
       const h = e.target.closest('h1, h2, h3');
-      if (h && e.detail === 2) {
+      if (h && editor.contains(h)) {
         toggleHeadingCollapse(h);
       }
     });
@@ -2164,77 +2202,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const collapseAllBtn = document.getElementById('collapse-all-btn');
     if (expandAllBtn) {
       expandAllBtn.addEventListener('click', () => {
-        editor.querySelectorAll('.heading-collapsed').forEach(h => h.classList.remove('heading-collapsed'));
-        editor.querySelectorAll('.collapsed-content-hidden').forEach(el => el.classList.remove('collapsed-content-hidden'));
+        editor.querySelectorAll('h1, h2, h3').forEach(h => toggleHeadingCollapse(h, false));
+        showToast('すべての見出しセクションを展開しました');
       });
     }
     if (collapseAllBtn) {
       collapseAllBtn.addEventListener('click', () => {
-        editor.querySelectorAll('h1, h2, h3').forEach(h => {
-          if (!h.classList.contains('heading-collapsed')) toggleHeadingCollapse(h);
-        });
+        editor.querySelectorAll('h1, h2, h3').forEach(h => toggleHeadingCollapse(h, true));
+        showToast('すべての見出しセクションを畳みました');
       });
     }
 
-    function updateStatus() {
-      const clone = editor.cloneNode(true);
-      clone.querySelectorAll('.sejipad-page-break, .voice-caret-marker').forEach(el => el.remove());
-      const text = clone.textContent || '';
-      if (charCountStatus) charCountStatus.textContent = `文字数: ${text.replace(/\s+/g, '').length}`;
-
-      const sel = window.getSelection();
-      let blockLabel = '標準テキスト';
-      if (sel && sel.rangeCount > 0) {
-        const node = sel.anchorNode;
-        const el = node && node.nodeType === 1 ? node : node?.parentElement;
-        const block = el ? el.closest('h1, h2, h3, p, li') : null;
-        if (block) {
-          if (block.tagName === 'H1') blockLabel = '大見出し (H1)';
-          else if (block.tagName === 'H2') blockLabel = '中見出し (H2)';
-          else if (block.tagName === 'H3') blockLabel = '小見出し (H3)';
-          else if (block.tagName === 'LI') blockLabel = 'リスト';
-          const blockSelect = document.getElementById('block-format-select');
-          if (blockSelect && ['P', 'H1', 'H2', 'H3'].includes(block.tagName)) {
-            blockSelect.value = block.tagName;
-          }
-        }
-      }
-      if (currentBlockStatus) currentBlockStatus.textContent = `現在の段落: ${blockLabel}`;
-    }
-
-    function saveToBrowserAutoSave() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CONTENT, editor.innerHTML);
-        localStorage.setItem(STORAGE_KEY_TITLE, docTitleInput.value);
-        const now = new Date();
-        const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-        if (lastSavedTimeEl) lastSavedTimeEl.textContent = `(${t})`;
-      } catch (e) {}
-    }
-
-    function onEditorChange(skipHistory = false) {
-      updateOutline();
-      checkMarkdownCompatibility();
-      renderHeaderAndFooterOverlay();
-      updateStatus();
-      saveToBrowserAutoSave();
-      if (!skipHistory) scheduleHistoryCommit();
-    }
-
-    editor.addEventListener('keydown', (e) => {
-      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
-        clearInitialPlaceholder(isSelectionInsideInitialH1());
-      }
-    });
-    editor.addEventListener('input', () => onEditorChange(false));
-    editor.addEventListener('keyup', updateStatus);
-    editor.addEventListener('mouseup', updateStatus);
-    docTitleInput.addEventListener('input', () => onEditorChange(false));
-
     // ==========================================
-    // 3. 書式ツールバー・カラーパレット・変換・改ページ・画像・URL挿入
+    // 3. 書式ツールバー・カラーパレット（Office 365風）
     // ==========================================
     const blockFormatSelect = document.getElementById('block-format-select');
+    const fontFamilySelect = document.getElementById('font-family-select');
+    const clearFormatBtn = document.getElementById('clear-format-btn');
+
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInitialPlaceholder(false);
+        editor.focus();
+        document.execCommand(btn.getAttribute('data-cmd'), false, null);
+        commitHistorySnapshot();
+        onEditorChange(true);
+      });
+    });
+
     if (blockFormatSelect) {
       blockFormatSelect.addEventListener('change', () => {
         clearInitialPlaceholder(false);
@@ -2245,7 +2240,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     }
 
-    const fontFamilySelect = document.getElementById('font-family-select');
     if (fontFamilySelect) {
       fontFamilySelect.addEventListener('change', () => {
         if (!fontFamilySelect.value) return;
@@ -2257,116 +2251,71 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     }
 
-    document.querySelectorAll('.fmt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cmd = btn.getAttribute('data-cmd');
-        if (!cmd) return;
-        clearInitialPlaceholder(false);
+    if (clearFormatBtn) {
+      clearFormatBtn.addEventListener('click', () => {
         editor.focus();
-        document.execCommand(cmd, false, null);
+        document.execCommand('removeFormat', false, null);
         commitHistorySnapshot();
         onEditorChange(true);
-      });
-    });
-
-    // Office 365風カラーパレット構築
-    const THEME_COLORS = [
-      '#ffffff', '#000000', '#e2e8f0', '#334155', '#2563eb', '#ea580c', '#64748b', '#eab308', '#0284c7', '#16a34a',
-      '#f8fafc', '#475569', '#cbd5e1', '#1e293b', '#dbeafe', '#ffedd5', '#f1f5f9', '#fef9c3', '#e0f2fe', '#dcfce7',
-      '#f1f5f9', '#334155', '#94a3b8', '#0f172a', '#93c5fd', '#fdba74', '#cbd5e1', '#fef08a', '#7dd3fc', '#86efac',
-      '#e2e8f0', '#1e293b', '#64748b', '#020617', '#3b82f6', '#f97316', '#94a3b8', '#facc15', '#38bdf8', '#4ade80',
-      '#cbd5e1', '#0f172a', '#475569', '#000000', '#1d4ed8', '#c2410c', '#475569', '#ca8a04', '#0369a1', '#15803d'
-    ];
-    const STANDARD_COLORS = ['#991b1b', '#dc2626', '#ea580c', '#eab308', '#65a30d', '#16a34a', '#0d9488', '#0284c7', '#1d4ed8', '#7e22ce'];
-    const HIGHLIGHT_COLORS = ['#fef08a', '#bbf7d0', '#bae6fd', '#fbcfe8', '#ddd6fe', '#fed7aa', '#fecaca', '#e2e8f0', '#99f6e4', '#fde047'];
-
-    let savedColorRange = null;
-    function saveCurrentSelection() {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
-        savedColorRange = sel.getRangeAt(0).cloneRange();
-      }
-    }
-    function restoreSavedSelection() {
-      editor.focus();
-      if (savedColorRange) {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(savedColorRange);
-      }
-    }
-
-    function applyColorCommand(cmd, color) {
-      clearInitialPlaceholder(false);
-      restoreSavedSelection();
-      document.execCommand(cmd, false, color);
-      if (cmd === 'foreColor') {
-        const bar = document.getElementById('fore-color-bar');
-        if (bar) bar.style.backgroundColor = color;
-      }
-      commitHistorySnapshot();
-      onEditorChange(true);
-    }
-
-    function buildColorSwatches() {
-      const foreTheme = document.getElementById('fore-theme-swatches');
-      const foreStd = document.getElementById('fore-standard-swatches');
-      const backTheme = document.getElementById('back-theme-swatches');
-      const backStd = document.getElementById('back-standard-swatches');
-      if (!foreTheme || !foreStd || !backTheme || !backStd) return;
-
-      foreTheme.innerHTML = '';
-      foreStd.innerHTML = '';
-      backTheme.innerHTML = '';
-      backStd.innerHTML = '';
-
-      THEME_COLORS.forEach(c => {
-        const b1 = document.createElement('button');
-        b1.type = 'button';
-        b1.className = 'w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform';
-        b1.style.backgroundColor = c;
-        b1.addEventListener('click', () => { applyColorCommand('foreColor', c); foreColorPopover.classList.add('hidden'); });
-        foreTheme.appendChild(b1);
-
-        const b2 = document.createElement('button');
-        b2.type = 'button';
-        b2.className = 'w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform';
-        b2.style.backgroundColor = c;
-        b2.addEventListener('click', () => { applyColorCommand('hiliteColor', c); backColorPopover.classList.add('hidden'); });
-        backTheme.appendChild(b2);
-      });
-
-      STANDARD_COLORS.forEach(c => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform';
-        b.style.backgroundColor = c;
-        b.addEventListener('click', () => { applyColorCommand('foreColor', c); foreColorPopover.classList.add('hidden'); });
-        foreStd.appendChild(b);
-      });
-
-      HIGHLIGHT_COLORS.forEach(c => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'w-4 h-4 rounded-xs border border-slate-300 hover:scale-125 transition-transform';
-        b.style.backgroundColor = c;
-        b.addEventListener('click', () => { applyColorCommand('hiliteColor', c); backColorPopover.classList.add('hidden'); });
-        backStd.appendChild(b);
+        showToast('選択範囲の書式を解除しました');
       });
     }
 
     const foreColorBtn = document.getElementById('fore-color-btn');
     const foreColorPopover = document.getElementById('fore-color-popover');
+    const foreColorBar = document.getElementById('fore-color-bar');
+    const foreCustomPicker = document.getElementById('fore-custom-picker');
+    const foreResetBtn = document.getElementById('fore-reset-btn');
+
     const backColorBtn = document.getElementById('back-color-btn');
     const backColorPopover = document.getElementById('back-color-popover');
+    const backCustomPicker = document.getElementById('back-custom-picker');
+    const backResetBtn = document.getElementById('back-reset-btn');
+
+    const THEME_COLORS = ['#0f172a', '#334155', '#64748b', '#94a3b8', '#e2e8f0', '#1e3a8a', '#0369a1', '#0f766e', '#15803d', '#b45309'];
+    const STANDARD_COLORS = ['#dc2626', '#ea580c', '#d97706', '#65a30d', '#16a34a', '#0d9488', '#0284c7', '#2563eb', '#7c3aed', '#db2777'];
+    const HIGHLIGHT_COLORS = ['#fef08a', '#fed7aa', '#fecaca', '#fbcfe8', '#e9d5ff', '#c7d2fe', '#bae6fd', '#a7f3d0', '#d9f99d', '#e2e8f0'];
+
+    function applyTextColor(cmd, color) {
+      clearInitialPlaceholder(false);
+      editor.focus();
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand(cmd, false, color);
+      if (cmd === 'foreColor' && foreColorBar) foreColorBar.style.backgroundColor = color;
+      commitHistorySnapshot();
+      onEditorChange(true);
+    }
+
+    function buildColorSwatches() {
+      const pairs = [
+        { el: document.getElementById('fore-theme-swatches'), colors: THEME_COLORS, cmd: 'foreColor', pop: foreColorPopover },
+        { el: document.getElementById('fore-standard-swatches'), colors: STANDARD_COLORS, cmd: 'foreColor', pop: foreColorPopover },
+        { el: document.getElementById('back-theme-swatches'), colors: HIGHLIGHT_COLORS, cmd: 'hiliteColor', pop: backColorPopover },
+        { el: document.getElementById('back-standard-swatches'), colors: STANDARD_COLORS, cmd: 'hiliteColor', pop: backColorPopover }
+      ];
+      pairs.forEach(({ el, colors, cmd, pop }) => {
+        if (!el) return;
+        el.innerHTML = '';
+        colors.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform';
+          btn.style.backgroundColor = hex;
+          btn.addEventListener('click', () => {
+            applyTextColor(cmd, hex);
+            if (pop) pop.classList.add('hidden');
+          });
+          el.appendChild(btn);
+        });
+      });
+    }
 
     if (foreColorBtn && foreColorPopover) {
       foreColorBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        saveCurrentSelection();
         if (backColorPopover) backColorPopover.classList.add('hidden');
         const r = foreColorBtn.getBoundingClientRect();
-        foreColorPopover.style.left = `${Math.min(window.innerWidth - 250, r.left)}px`;
+        foreColorPopover.style.left = `${Math.min(window.innerWidth - 260, r.left)}px`;
         foreColorPopover.style.top = `${r.bottom + 4}px`;
         foreColorPopover.classList.toggle('hidden');
       });
@@ -2374,35 +2323,32 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     if (backColorBtn && backColorPopover) {
       backColorBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        saveCurrentSelection();
         if (foreColorPopover) foreColorPopover.classList.add('hidden');
         const r = backColorBtn.getBoundingClientRect();
-        backColorPopover.style.left = `${Math.min(window.innerWidth - 250, r.left)}px`;
+        backColorPopover.style.left = `${Math.min(window.innerWidth - 260, r.left)}px`;
         backColorPopover.style.top = `${r.bottom + 4}px`;
         backColorPopover.classList.toggle('hidden');
       });
     }
+    if (foreCustomPicker) foreCustomPicker.addEventListener('input', () => applyTextColor('foreColor', foreCustomPicker.value));
+    if (backCustomPicker) backCustomPicker.addEventListener('input', () => applyTextColor('hiliteColor', backCustomPicker.value));
+    if (foreResetBtn) foreResetBtn.addEventListener('click', () => { applyTextColor('foreColor', '#1f2937'); foreColorPopover.classList.add('hidden'); });
+    if (backResetBtn) backResetBtn.addEventListener('click', () => { applyTextColor('hiliteColor', 'transparent'); backColorPopover.classList.add('hidden'); });
 
-    const foreCustomPicker = document.getElementById('fore-custom-picker');
-    const foreResetBtn = document.getElementById('fore-reset-btn');
-    const backCustomPicker = document.getElementById('back-custom-picker');
-    const backResetBtn = document.getElementById('back-reset-btn');
-
-    if (foreCustomPicker) foreCustomPicker.addEventListener('input', () => applyColorCommand('foreColor', foreCustomPicker.value));
-    if (foreResetBtn) foreResetBtn.addEventListener('click', () => { applyColorCommand('foreColor', '#1f2937'); foreColorPopover.classList.add('hidden'); });
-    if (backCustomPicker) backCustomPicker.addEventListener('input', () => applyColorCommand('hiliteColor', backCustomPicker.value));
-    if (backResetBtn) backResetBtn.addEventListener('click', () => { applyColorCommand('hiliteColor', 'transparent'); backColorPopover.classList.add('hidden'); });
-
-    // 区切り線・改ページ・書式解除
+    // ==========================================
+    // 4. 区切り線・改ページ・画像挿入・URLリンク挿入＆プレビュー
+    // ==========================================
     const insertHrBtn = document.getElementById('insert-hr-btn');
     const insertPagebreakBtn = document.getElementById('insert-pagebreak-btn');
-    const clearFormatBtn = document.getElementById('clear-format-btn');
+    const insertImageBtn = document.getElementById('insert-image-btn');
+    const localImageInput = document.getElementById('local-image-input');
+    const insertUrlBtn = document.getElementById('insert-url-btn');
 
     if (insertHrBtn) {
       insertHrBtn.addEventListener('click', () => {
         clearInitialPlaceholder(false);
         editor.focus();
-        document.execCommand('insertHorizontalRule', false, null);
+        document.execCommand('insertHTML', false, '<hr><p><br></p>');
         commitHistorySnapshot();
         onEditorChange(true);
       });
@@ -2411,7 +2357,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function insertPageBreakAtCursor() {
       clearInitialPlaceholder(false);
       editor.focus();
-      const pbHtml = `<div class="sejipad-page-break" contenteditable="false"><span class="sejipad-page-break-badge">📄 改ページ（ここから次のページ）</span></div><p><br></p>`;
+      const pbHtml = '<div class="sejipad-page-break" contenteditable="false" data-page-break="true"><span class="sejipad-page-break-badge">📄 改ページ（ここから次のページ）</span></div><p><br></p>';
       document.execCommand('insertHTML', false, pbHtml);
       commitHistorySnapshot();
       onEditorChange(true);
@@ -2419,116 +2365,72 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
     if (insertPagebreakBtn) insertPagebreakBtn.addEventListener('click', insertPageBreakAtCursor);
 
-    if (clearFormatBtn) {
-      clearFormatBtn.addEventListener('click', () => {
-        editor.focus();
-        document.execCommand('removeFormat', false, null);
-        commitHistorySnapshot();
-        onEditorChange(true);
+    function insertImageDataUrl(dataUrl, widthPct = '80%') {
+      clearInitialPlaceholder(false);
+      editor.focus();
+      const imgHtml = `<p><img src="${dataUrl}" class="sejipad-inserted-img" style="width: ${widthPct};" alt="挿入画像"></p><p><br></p>`;
+      document.execCommand('insertHTML', false, imgHtml);
+      commitHistorySnapshot();
+      onEditorChange(true);
+    }
+
+    function handleImageFiles(files) {
+      Array.from(files || []).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          insertImageDataUrl(ev.target.result, '80%');
+          showToast(`画像「${file.name}」を挿入しました`);
+        };
+        reader.readAsDataURL(file);
       });
     }
 
-    // 全角・半角変換
-    const toFullwidthBtn = document.getElementById('to-fullwidth-btn');
-    const toggleWidthBtn = document.getElementById('toggle-width-btn');
-    if (toFullwidthBtn) {
-      toFullwidthBtn.addEventListener('click', () => {
-        const sel = window.getSelection();
-        if (!sel || sel.isCollapsed) { showToast('変換したい文字を選択してください'); return; }
-        const text = sel.toString();
-        const converted = text.replace(/[!-~]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0)).replace(/ /g, '　');
-        document.execCommand('insertText', false, converted);
-        commitHistorySnapshot();
-        onEditorChange(true);
+    if (insertImageBtn && localImageInput) {
+      insertImageBtn.addEventListener('click', () => {
+        localImageInput.value = '';
+        localImageInput.click();
       });
-    }
-    if (toggleWidthBtn) {
-      toggleWidthBtn.addEventListener('click', () => {
-        const sel = window.getSelection();
-        if (!sel || sel.isCollapsed) { showToast('変換したい文字を選択してください'); return; }
-        const text = sel.toString();
-        const converted = text.replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/　/g, ' ');
-        document.execCommand('insertText', false, converted);
-        commitHistorySnapshot();
-        onEditorChange(true);
-      });
+      localImageInput.addEventListener('change', () => handleImageFiles(localImageInput.files));
     }
 
-    // 画像挿入・サイズ調整・ペースト・D&D
-    const insertImageBtn = document.getElementById('insert-image-btn');
-    const localImageInput = document.getElementById('local-image-input');
+    editor.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) handleImageFiles([file]);
+          return;
+        }
+      }
+    });
+    editor.addEventListener('dragover', (e) => e.preventDefault());
+    editor.addEventListener('drop', (e) => {
+      if (e.dataTransfer?.files?.length) {
+        const imgs = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (imgs.length > 0) {
+          e.preventDefault();
+          handleImageFiles(imgs);
+        }
+      }
+    });
+
+    // 画像サイズ調整フローティングバー
     const imageFloatToolbar = document.getElementById('image-float-toolbar');
     const deleteSelectedImgBtn = document.getElementById('delete-selected-img-btn');
     let selectedEditorImg = null;
 
-    function optimizeAndInsertImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const rawDataUrl = reader.result;
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1200;
-          let w = img.naturalWidth || 600;
-          let h = img.naturalHeight || 400;
-          let finalUrl = rawDataUrl;
-          if (w > maxW && file.type !== 'image/svg+xml' && file.type !== 'image/gif') {
-            const ratio = maxW / w;
-            w = maxW;
-            h = Math.round(h * ratio);
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            finalUrl = canvas.toDataURL('image/jpeg', 0.88);
-          }
-          clearInitialPlaceholder(false);
-          editor.focus();
-          const html = `<p><img src="${finalUrl}" alt="${escapeHtmlAttr(file.name)}" class="sejipad-inserted-img" style="width: 75%;"></p><p><br></p>`;
-          document.execCommand('insertHTML', false, html);
-          commitHistorySnapshot();
-          onEditorChange(true);
-          showToast('画像を挿入しました');
-        };
-        img.src = rawDataUrl;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    if (insertImageBtn && localImageInput) {
-      insertImageBtn.addEventListener('click', () => localImageInput.click());
-      localImageInput.addEventListener('change', () => {
-        Array.from(localImageInput.files || []).forEach(optimizeAndInsertImageFile);
-        localImageInput.value = '';
-      });
-    }
-
-    editor.addEventListener('paste', (e) => {
-      const items = Array.from(e.clipboardData?.items || []);
-      const imgItem = items.find(it => it.type.startsWith('image/'));
-      if (imgItem) {
-        e.preventDefault();
-        optimizeAndInsertImageFile(imgItem.getAsFile());
-      }
-    });
-    editor.addEventListener('drop', (e) => {
-      const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
-      if (files.length > 0) {
-        e.preventDefault();
-        files.forEach(optimizeAndInsertImageFile);
-      }
-    });
-
     editor.addEventListener('click', (e) => {
       const img = e.target.closest('img.sejipad-inserted-img');
-      editor.querySelectorAll('img.selected-img').forEach(el => el.classList.remove('selected-img'));
+      editor.querySelectorAll('img.selected-img').forEach(i => i.classList.remove('selected-img'));
       if (img) {
         selectedEditorImg = img;
         img.classList.add('selected-img');
         const r = img.getBoundingClientRect();
         imageFloatToolbar.style.left = `${Math.max(12, r.left)}px`;
-        imageFloatToolbar.style.top = `${Math.max(56, r.top - 42)}px`;
+        imageFloatToolbar.style.top = `${Math.max(50, r.top - 42)}px`;
         imageFloatToolbar.classList.remove('hidden');
       } else {
         selectedEditorImg = null;
@@ -2555,105 +2457,94 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     }
 
-    // 🔗 URLリンク挿入・プレビューモーダル
-    const insertUrlBtn = document.getElementById('insert-url-btn');
+    // URLリンク挿入＆プレビューモーダル
     const urlInsertModal = document.getElementById('url-insert-modal');
     const closeUrlModalBtn = document.getElementById('close-url-modal-btn');
     const cancelUrlModalBtn = document.getElementById('cancel-url-modal-btn');
+    const executeUrlInsertBtn = document.getElementById('execute-url-insert-btn');
     const urlInputField = document.getElementById('url-input-field');
     const urlTextField = document.getElementById('url-text-field');
     const urlNewtabChk = document.getElementById('url-newtab-chk');
     const urlAsCardChk = document.getElementById('url-as-card-chk');
     const urlFetchPreviewBtn = document.getElementById('url-fetch-preview-btn');
+    const urlPreviewTitle = document.getElementById('url-preview-title');
+    const urlPreviewDesc = document.getElementById('url-preview-desc');
+    const urlPreviewDomain = document.getElementById('url-preview-domain');
+    const urlPreviewFavicon = document.getElementById('url-preview-favicon');
+    const urlPreviewExternalLink = document.getElementById('url-preview-external-link');
     const urlPreviewTabCard = document.getElementById('url-preview-tab-card');
     const urlPreviewTabIframe = document.getElementById('url-preview-tab-iframe');
     const urlPreviewCardPane = document.getElementById('url-preview-card-pane');
     const urlPreviewIframePane = document.getElementById('url-preview-iframe-pane');
     const urlPreviewIframe = document.getElementById('url-preview-iframe');
-    const urlPreviewExternalLink = document.getElementById('url-preview-external-link');
-    const urlPreviewFavicon = document.getElementById('url-preview-favicon');
-    const urlPreviewTitle = document.getElementById('url-preview-title');
-    const urlPreviewDesc = document.getElementById('url-preview-desc');
-    const urlPreviewDomain = document.getElementById('url-preview-domain');
-    const executeUrlInsertBtn = document.getElementById('execute-url-insert-btn');
 
     let savedUrlRange = null;
     let selectedEditorLink = null;
-    let currentPreviewMeta = { title: '', desc: '', favicon: '', domain: '' };
+    let currentFetchedMeta = { title: '', desc: '', domain: '', favicon: '' };
 
-    function normalizeUrlInput(raw) {
-      const s = (raw || '').trim();
-      if (!s) return '';
-      return /^https?:\/\//i.test(s) ? s : 'https://' + s;
+    function normalizeUrl(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return '';
+      return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
     }
 
-    async function loadUrlPreviewMetadata(rawUrl) {
-      const url = normalizeUrlInput(rawUrl);
+    async function fetchUrlMetadata(rawUrl) {
+      const url = normalizeUrl(rawUrl);
       if (!url) return null;
-      let domain = url;
-      try { domain = new URL(url).hostname; } catch (e) {}
-      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-      urlPreviewFavicon.src = favicon;
-      urlPreviewFavicon.classList.remove('hidden');
+      let domain = '';
+      try { domain = new URL(url).hostname; } catch (e) { domain = url; }
+      const favicon = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`;
       urlPreviewDomain.textContent = domain;
       urlPreviewExternalLink.href = url;
+      urlPreviewFavicon.src = favicon;
+      urlPreviewFavicon.classList.remove('hidden');
       urlPreviewTitle.textContent = 'ページ情報を読み込み中...';
       urlPreviewDesc.textContent = url;
 
+      let title = urlTextField.value.trim() || domain;
+      let desc = `${domain} のWebページリンク`;
       try {
         const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(url)}`);
         const json = await res.json();
-        const d = json?.data || {};
-        currentPreviewMeta = {
-          title: d.title || urlTextField.value.trim() || domain,
-          desc: d.description || url,
-          favicon,
-          domain
-        };
-      } catch (e) {
-        currentPreviewMeta = {
-          title: urlTextField.value.trim() || domain,
-          desc: url,
-          favicon,
-          domain
-        };
-      }
-
-      urlPreviewTitle.textContent = currentPreviewMeta.title;
-      urlPreviewDesc.textContent = currentPreviewMeta.desc;
-      if (!urlTextField.value.trim()) {
-        urlTextField.value = currentPreviewMeta.title;
-      }
-      if (!urlPreviewIframePane.classList.contains('hidden')) {
-        urlPreviewIframe.src = url;
-      }
-      return currentPreviewMeta;
+        if (json?.data) {
+          if (json.data.title) title = json.data.title;
+          if (json.data.description) desc = json.data.description;
+        }
+      } catch (e) {}
+      currentFetchedMeta = { title, desc, domain, favicon };
+      urlPreviewTitle.textContent = title;
+      urlPreviewDesc.textContent = desc;
+      if (!urlTextField.value.trim()) urlTextField.value = title;
+      return currentFetchedMeta;
     }
 
     function openUrlInsertModal(existingAnchor = null) {
       selectedEditorLink = existingAnchor;
       const sel = window.getSelection();
-      if (!existingAnchor && sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
         savedUrlRange = sel.getRangeAt(0).cloneRange();
-      } else if (!existingAnchor) {
+      } else {
         savedUrlRange = null;
       }
 
       if (existingAnchor) {
         urlInputField.value = existingAnchor.getAttribute('href') || '';
-        urlTextField.value = existingAnchor.textContent || '';
+        urlTextField.value = existingAnchor.textContent.trim();
         urlAsCardChk.checked = existingAnchor.classList.contains('sejipad-link-card');
-        loadUrlPreviewMetadata(urlInputField.value);
+        fetchUrlMetadata(urlInputField.value);
       } else {
         urlInputField.value = '';
         urlTextField.value = savedUrlRange ? savedUrlRange.toString().trim() : '';
         urlAsCardChk.checked = false;
-        urlPreviewFavicon.classList.add('hidden');
+        currentFetchedMeta = { title: '', desc: '', domain: '', favicon: '' };
         urlPreviewTitle.textContent = 'URLを入力するとプレビューが表示されます';
         urlPreviewDesc.textContent = '「👁 プレビュー読込」を押すとページのタイトルと概要を取得します。';
         urlPreviewDomain.textContent = '';
+        urlPreviewFavicon.classList.add('hidden');
       }
 
+      urlPreviewCardPane.classList.remove('hidden');
+      urlPreviewIframePane.classList.add('hidden');
       urlInsertModal.classList.remove('hidden');
       urlInsertModal.style.display = 'flex';
       setTimeout(() => urlInputField.focus(), 40);
@@ -2662,7 +2553,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     function closeUrlInsertModal() {
       urlInsertModal.classList.add('hidden');
       urlInsertModal.style.display = 'none';
-      urlPreviewIframe.src = 'about:blank';
     }
 
     if (insertUrlBtn) {
@@ -2673,9 +2563,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
     if (closeUrlModalBtn) closeUrlModalBtn.addEventListener('click', closeUrlInsertModal);
     if (cancelUrlModalBtn) cancelUrlModalBtn.addEventListener('click', closeUrlInsertModal);
-    if (urlFetchPreviewBtn) {
-      urlFetchPreviewBtn.addEventListener('click', () => loadUrlPreviewMetadata(urlInputField.value));
-    }
+    if (urlFetchPreviewBtn) urlFetchPreviewBtn.addEventListener('click', () => fetchUrlMetadata(urlInputField.value));
     if (urlPreviewTabCard) {
       urlPreviewTabCard.addEventListener('click', () => {
         urlPreviewCardPane.classList.remove('hidden');
@@ -2686,44 +2574,39 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
     if (urlPreviewTabIframe) {
       urlPreviewTabIframe.addEventListener('click', () => {
+        const u = normalizeUrl(urlInputField.value);
+        if (u) urlPreviewIframe.src = u;
         urlPreviewCardPane.classList.add('hidden');
         urlPreviewIframePane.classList.remove('hidden');
         urlPreviewTabIframe.className = 'px-2 py-0.5 rounded bg-indigo-600 text-white font-bold text-[11px]';
         urlPreviewTabCard.className = 'px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200 font-bold text-[11px]';
-        const u = normalizeUrlInput(urlInputField.value);
-        if (u) urlPreviewIframe.src = u;
       });
     }
 
     if (executeUrlInsertBtn) {
       executeUrlInsertBtn.addEventListener('click', async () => {
-        const url = normalizeUrlInput(urlInputField.value);
-        if (!url) {
-          showToast('URLを入力してください');
-          return;
-        }
-        const targetAttr = urlNewtabChk.checked ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const url = normalizeUrl(urlInputField.value);
+        if (!url) { showToast('URLを入力してください'); return; }
         const asCard = urlAsCardChk.checked;
-
-        if (asCard && (!currentPreviewMeta.domain || currentPreviewMeta.desc === url)) {
-          await loadUrlPreviewMetadata(url);
+        const targetAttr = urlNewtabChk.checked ? ' target="_blank" rel="noopener noreferrer"' : '';
+        if (asCard && !currentFetchedMeta.domain) {
+          await fetchUrlMetadata(url);
         }
+        const label = urlTextField.value.trim() || currentFetchedMeta.title || url;
 
-        const label = urlTextField.value.trim() || currentPreviewMeta.title || url;
+        closeUrlInsertModal();
         clearInitialPlaceholder(false);
+        editor.focus();
 
         if (asCard) {
-          const domain = currentPreviewMeta.domain || url;
-          const favicon = currentPreviewMeta.favicon || `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-          const desc = currentPreviewMeta.desc || url;
-          const cardHtml = `<a href="${escapeHtmlAttr(url)}"${targetAttr} class="sejipad-link-card" contenteditable="false"><div style="display:flex;align-items:flex-start;gap:10px;"><img src="${escapeHtmlAttr(favicon)}" alt="" style="width:22px;height:22px;border-radius:4px;margin-top:2px;flex-shrink:0;"><div style="min-width:0;flex:1;"><div style="font-weight:700;color:#0284c7;font-size:14px;margin-bottom:2px;">${escapeHtmlAttr(label)}</div><div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:4px;">${escapeHtmlAttr(desc)}</div><div style="font-size:11px;color:#0f766e;">${escapeHtmlAttr(domain)}</div></div></div></a><p><br></p>`;
-
+          const domain = currentFetchedMeta.domain || url;
+          const desc = currentFetchedMeta.desc || '';
+          const favicon = currentFetchedMeta.favicon || `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`;
+          const cardHtml = `<p><a href="${escapeHtmlAttr(url)}"${targetAttr} class="sejipad-link-card" contenteditable="false"><span style="display:flex;align-items:flex-start;gap:10px;"><img src="${escapeHtmlAttr(favicon)}" style="width:24px;height:24px;border-radius:4px;margin-top:2px;" alt=""><span style="display:block;min-width:0;flex:1;"><strong style="display:block;color:#0284c7;font-size:14px;">🔗 ${escapeHtmlAttr(label)}</strong><span style="display:block;color:#475569;font-size:12px;margin-top:2px;">${escapeHtmlAttr(desc)}</span><span style="display:block;color:#0f766e;font-size:11px;margin-top:4px;">${escapeHtmlAttr(domain)}</span></span></span></a></p><p><br></p>`;
           if (selectedEditorLink && editor.contains(selectedEditorLink)) {
-            const wrapper = document.createElement('div');
-            wrapper.innerHTML = cardHtml;
-            selectedEditorLink.replaceWith(...wrapper.childNodes);
+            const p = selectedEditorLink.closest('p') || selectedEditorLink;
+            p.outerHTML = cardHtml;
           } else {
-            editor.focus();
             if (savedUrlRange) {
               const sel = window.getSelection();
               sel.removeAllRanges();
@@ -2732,498 +2615,286 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             document.execCommand('insertHTML', false, cardHtml);
           }
         } else {
-          if (selectedEditorLink && editor.contains(selectedEditorLink) && !selectedEditorLink.classList.contains('sejipad-link-card')) {
-            selectedEditorLink.setAttribute('href', url);
-            selectedEditorLink.textContent = label;
+          const linkHtml = `<a href="${escapeHtmlAttr(url)}"${targetAttr}>${escapeHtmlAttr(label)}</a>`;
+          if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+            selectedEditorLink.outerHTML = linkHtml;
           } else {
-            const linkHtml = `<a href="${escapeHtmlAttr(url)}"${targetAttr}>${escapeHtmlAttr(label)}</a>`;
-            if (selectedEditorLink && editor.contains(selectedEditorLink)) {
-              const wrapper = document.createElement('span');
-              wrapper.innerHTML = linkHtml;
-              selectedEditorLink.replaceWith(...wrapper.childNodes);
-            } else {
-              editor.focus();
-              if (savedUrlRange) {
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(savedUrlRange);
-              }
-              document.execCommand('insertHTML', false, linkHtml);
+            if (savedUrlRange) {
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(savedUrlRange);
             }
+            document.execCommand('insertHTML', false, linkHtml);
           }
         }
-
-        closeUrlInsertModal();
         commitHistorySnapshot();
         onEditorChange(true);
-        showToast(asCard ? 'プレビューカードを挿入しました' : 'URLリンクを挿入しました');
-      });
-    }
-
-    // 本文内リンククリック時のフローティングバー
-    const linkFloatToolbar = document.getElementById('link-float-toolbar');
-    const linkFloatOpen = document.getElementById('link-float-open');
-    const linkFloatPreviewBtn = document.getElementById('link-float-preview-btn');
-    const linkFloatEditBtn = document.getElementById('link-float-edit-btn');
-    const linkFloatUnlinkBtn = document.getElementById('link-float-unlink-btn');
-    let activeFloatLink = null;
-
-    editor.addEventListener('click', (e) => {
-      const a = e.target.closest('a');
-      if (a && editor.contains(a)) {
-        e.preventDefault();
-        activeFloatLink = a;
-        const href = a.getAttribute('href') || '#';
-        linkFloatOpen.href = href;
-        linkFloatOpen.textContent = href;
-        const r = a.getBoundingClientRect();
-        linkFloatToolbar.style.left = `${Math.max(12, r.left)}px`;
-        linkFloatToolbar.style.top = `${Math.max(56, r.bottom + 6)}px`;
-        linkFloatToolbar.classList.remove('hidden');
-      } else {
-        activeFloatLink = null;
-        linkFloatToolbar.classList.add('hidden');
-      }
-    });
-
-    if (linkFloatPreviewBtn) {
-      linkFloatPreviewBtn.addEventListener('click', () => {
-        if (!activeFloatLink) return;
-        linkFloatToolbar.classList.add('hidden');
-        openUrlInsertModal(activeFloatLink);
-      });
-    }
-    if (linkFloatEditBtn) {
-      linkFloatEditBtn.addEventListener('click', () => {
-        if (!activeFloatLink) return;
-        linkFloatToolbar.classList.add('hidden');
-        openUrlInsertModal(activeFloatLink);
-      });
-    }
-    if (linkFloatUnlinkBtn) {
-      linkFloatUnlinkBtn.addEventListener('click', () => {
-        if (!activeFloatLink) return;
-        const txt = document.createTextNode(activeFloatLink.textContent || activeFloatLink.href);
-        activeFloatLink.replaceWith(txt);
-        activeFloatLink = null;
-        linkFloatToolbar.classList.add('hidden');
-        commitHistorySnapshot();
-        onEditorChange(true);
+        showToast('リンクを挿入しました');
       });
     }
 
     // ==========================================
-    // 4. ファイル操作（新規・開く・保存・最近開いたファイル20件・閉じる）
+    // 5. ファイル開閉・上書き保存・各形式エクスポート・新規/閉じる
     // ==========================================
-    const newDocBtn = document.getElementById('new-doc-btn');
-    const closeDocBtn = document.getElementById('close-doc-btn');
     const openMenuBtn = document.getElementById('open-menu-btn');
     const openDropdown = document.getElementById('open-dropdown');
-    const saveMenuBtn = document.getElementById('save-menu-btn');
-    const saveDropdown = document.getElementById('save-dropdown');
-
-    function updateStorageTargetUI() {
-      if (!storageTargetBadge) return;
-      if (activeFileContext.source === 'local-handle') {
-        storageTargetBadge.textContent = `📁 PCファイル連動中 (${activeFileContext.fileName})`;
-      } else if (activeFileContext.source === 'onedrive') {
-        storageTargetBadge.textContent = `☁️ OneDrive連動中 (${activeFileContext.fileName})`;
-      } else {
-        storageTargetBadge.textContent = 'ブラウザ自動保存済み';
-      }
-    }
-
-    function resetToInitialDocument(actionLabel = '新規ドキュメント') {
-      docTitleInput.value = '無題のドキュメント';
-      editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="text-slate-400">ここに本文を入力してください...</span></p>';
-      activeFileContext = {
-        source: 'browser',
-        fileHandle: null,
-        oneDriveId: null,
-        oneDriveParentId: 'root',
-        fileName: '無題のドキュメント',
-        format: 'docx'
-      };
-      updateStorageTargetUI();
-      onEditorChange(true);
-      resetHistoryStack();
-      showToast(`${actionLabel}を作成しました`);
-    }
-
-    if (newDocBtn) newDocBtn.addEventListener('click', () => resetToInitialDocument('新規ドキュメント'));
-    if (closeDocBtn) closeDocBtn.addEventListener('click', () => resetToInitialDocument('ドキュメントを閉じて新規画面'));
-
-    if (openMenuBtn && openDropdown) {
-      openMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (saveDropdown) saveDropdown.classList.add('hidden');
-        renderRecentFilesList();
-        openDropdown.classList.toggle('hidden');
-      });
-    }
-    if (saveMenuBtn && saveDropdown) {
-      saveMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (openDropdown) openDropdown.classList.add('hidden');
-        saveDropdown.classList.toggle('hidden');
-      });
-    }
-
-    // 最近開いたファイル履歴（最大20件）
-    function getRecentFiles() {
-      try {
-        return JSON.parse(localStorage.getItem(RECENT_FILES_KEY) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-    function recordRecentFile(entry) {
-      try {
-        const list = getRecentFiles().filter(x => x.title !== entry.title || x.source !== entry.source);
-        list.unshift({ ...entry, openedAt: new Date().toLocaleString('ja-JP') });
-        if (list.length > 20) list.length = 20;
-        localStorage.setItem(RECENT_FILES_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-    function renderRecentFilesList() {
-      const container = document.getElementById('recent-files-list');
-      if (!container) return;
-      const list = getRecentFiles();
-      if (list.length === 0) {
-        container.innerHTML = '<div class="px-2 py-2 text-slate-400 text-[11px]">履歴はありません</div>';
-        return;
-      }
-      container.innerHTML = '';
-      list.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-full px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-left flex items-center justify-between gap-2';
-        btn.innerHTML = `<span class="truncate font-medium text-slate-700">${item.source === 'onedrive' ? '☁️' : '📄'} ${escapeHtmlAttr(item.title)}</span><span class="text-[10px] text-slate-400 shrink-0">${escapeHtmlAttr(item.openedAt || '')}</span>`;
-        btn.addEventListener('click', () => {
-          openDropdown.classList.add('hidden');
-          if (item.html) {
-            docTitleInput.value = item.title;
-            editor.innerHTML = item.html;
-            onEditorChange(true);
-            resetHistoryStack();
-            showToast(`履歴から「${item.title}」を開きました`);
-          }
-        });
-        container.appendChild(btn);
-      });
-    }
-    const clearRecentFilesBtn = document.getElementById('clear-recent-files-btn');
-    if (clearRecentFilesBtn) {
-      clearRecentFilesBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        localStorage.removeItem(RECENT_FILES_KEY);
-        renderRecentFilesList();
-        showToast('履歴を消去しました');
-      });
-    }
-
-    // ローカルファイル読み込み
     const openLocalBtn = document.getElementById('open-local-btn');
     const localFileInput = document.getElementById('local-file-input');
-
-    async function loadFileObjectIntoEditor(file, fileHandle = null) {
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const baseTitle = file.name.replace(/\.[^/.]+$/, '');
-      if (ext === 'docx') {
-        const buf = await file.arrayBuffer();
-        const res = await mammoth.convertToHtml({ arrayBuffer: buf });
-        editor.innerHTML = res.value || '<p><br></p>';
-      } else if (ext === 'html' || ext === 'htm') {
-        const txt = await file.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(txt, 'text/html');
-        const bodyContent = doc.querySelector('#editor-content') || doc.body;
-        editor.innerHTML = bodyContent ? bodyContent.innerHTML : txt;
-      } else if (ext === 'md') {
-        const txt = await file.text();
-        editor.innerHTML = window.marked ? marked.parse(txt) : `<p>${escapeHtmlAttr(txt)}</p>`;
-      } else {
-        const txt = await file.text();
-        editor.innerHTML = txt.split(/\r?\n/).map(line => `<p>${escapeHtmlAttr(line) || '<br>'}</p>`).join('');
-      }
-      docTitleInput.value = baseTitle;
-      activeFileContext = {
-        source: fileHandle ? 'local-handle' : 'browser',
-        fileHandle,
-        oneDriveId: null,
-        oneDriveParentId: 'root',
-        fileName: file.name,
-        format: ['docx', 'html', 'md', 'pdf', 'txt'].includes(ext) ? ext : 'docx'
-      };
-      updateStorageTargetUI();
-      onEditorChange(true);
-      resetHistoryStack();
-      recordRecentFile({ title: file.name, source: 'local', html: editor.innerHTML });
-      showToast(`「${file.name}」を読み込みました`);
-    }
-
-    if (openLocalBtn) {
-      openLocalBtn.addEventListener('click', async () => {
-        openDropdown.classList.add('hidden');
-        if (window.showOpenFilePicker) {
-          try {
-            const [handle] = await window.showOpenFilePicker({
-              types: [{
-                description: '対応ドキュメント',
-                accept: {
-                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-                  'text/html': ['.html', '.htm'],
-                  'text/markdown': ['.md'],
-                  'text/plain': ['.txt']
-                }
-              }]
-            });
-            const file = await handle.getFile();
-            await loadFileObjectIntoEditor(file, handle);
-            return;
-          } catch (e) {
-            if (e.name === 'AbortError') return;
-          }
-        }
-        localFileInput.click();
-      });
-    }
-    if (localFileInput) {
-      localFileInput.addEventListener('change', async () => {
-        const file = localFileInput.files?.[0];
-        if (file) await loadFileObjectIntoEditor(file, null);
-        localFileInput.value = '';
-      });
-    }
-
-    // ==========================================
-    // 5. 各種フォーマット生成・保存（docx画像埋め込み対応）
-    // ==========================================
-    function dataUrlToUint8Array(dataUrl) {
-      const base64 = dataUrl.split(',')[1] || '';
-      const bin = atob(base64);
-      const len = bin.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-
-    function getImageDimensionsFromDataUrl(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve({ width: img.naturalWidth || 400, height: img.naturalHeight || 300 });
-        img.onerror = () => resolve({ width: 400, height: 300 });
-        img.src = dataUrl;
-      });
-    }
-
-    async function buildDocxBlob() {
-      const { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, PageBreak, AlignmentType } = window.docx;
-      const children = [];
-
-      async function nodeToParagraphs(node) {
-        if (node.nodeType !== 1) return;
-        if (node.classList.contains('sejipad-page-break')) {
-          children.push(new Paragraph({ children: [new PageBreak()] }));
-          return;
-        }
-        const tag = node.tagName;
-        const imgs = Array.from(node.querySelectorAll('img'));
-        for (const imgEl of imgs) {
-          const src = imgEl.getAttribute('src') || '';
-          if (src.startsWith('data:image/')) {
-            try {
-              const bytes = dataUrlToUint8Array(src);
-              const dims = await getImageDimensionsFromDataUrl(src);
-              const maxDocxW = 540;
-              const ratio = dims.width > maxDocxW ? maxDocxW / dims.width : 1;
-              const finalW = Math.round(dims.width * ratio);
-              const finalH = Math.round(dims.height * ratio);
-              const imgType = src.includes('image/png') ? 'png' : 'jpg';
-              children.push(new Paragraph({
-                children: [new ImageRun({ data: bytes, transformation: { width: finalW, height: finalH }, type: imgType })]
-              }));
-            } catch (e) {}
-          }
-        }
-
-        const text = node.textContent || '';
-        if (!text.trim() && imgs.length === 0) {
-          children.push(new Paragraph({ text: '' }));
-          return;
-        }
-        if (text.trim()) {
-          let heading = undefined;
-          if (tag === 'H1') heading = HeadingLevel.HEADING_1;
-          else if (tag === 'H2') heading = HeadingLevel.HEADING_2;
-          else if (tag === 'H3') heading = HeadingLevel.HEADING_3;
-
-          let alignment = undefined;
-          const alignStyle = node.style?.textAlign;
-          if (alignStyle === 'center') alignment = AlignmentType.CENTER;
-          else if (alignStyle === 'right') alignment = AlignmentType.RIGHT;
-
-          children.push(new Paragraph({
-            heading,
-            alignment,
-            children: [new TextRun({ text })]
-          }));
-        }
-      }
-
-      for (const child of Array.from(editor.children)) {
-        await nodeToParagraphs(child);
-      }
-      if (children.length === 0) {
-        children.push(new Paragraph({ text: editor.textContent || '' }));
-      }
-      const doc = new Document({ sections: [{ properties: {}, children }] });
-      return await Packer.toBlob(doc);
-    }
-
-    function buildHtmlBlob() {
-      const title = escapeHtmlAttr(docTitleInput.value || '無題のドキュメント');
-      const clone = editor.cloneNode(true);
-      clone.querySelectorAll('.voice-caret-marker').forEach(el => el.remove());
-      const htmlStr = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:'Noto Sans JP',sans-serif;max-width:800px;margin:40px auto;padding:0 24px;line-height:1.8;color:#1f2937;}img{max-width:100%;height:auto;border-radius:8px;}.sejipad-page-break{page-break-after:always;border-top:1px dashed #cbd5e1;margin:24px 0;}</style></head><body>${clone.innerHTML}</body></html>`;
-      return new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-    }
-
-    function buildMarkdownBlob() {
-      const lines = [];
-      Array.from(editor.children).forEach(el => {
-        if (el.classList.contains('sejipad-page-break')) {
-          lines.push('\n---\n');
-          return;
-        }
-        const tag = el.tagName;
-        const img = el.querySelector('img');
-        if (img) {
-          lines.push(`![${img.alt || 'image'}](${img.src})\n`);
-        }
-        const txt = (el.textContent || '').trim();
-        if (!txt) return;
-        if (tag === 'H1') lines.push(`# ${txt}\n`);
-        else if (tag === 'H2') lines.push(`## ${txt}\n`);
-        else if (tag === 'H3') lines.push(`### ${txt}\n`);
-        else if (tag === 'UL') {
-          el.querySelectorAll('li').forEach(li => lines.push(`- ${li.textContent.trim()}`));
-          lines.push('');
-        } else if (tag === 'OL') {
-          el.querySelectorAll('li').forEach((li, i) => lines.push(`${i + 1}. ${li.textContent.trim()}`));
-          lines.push('');
-        } else {
-          lines.push(`${txt}\n`);
-        }
-      });
-      return new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-    }
-
-    function buildTextBlob() {
-      return new Blob([editor.innerText || ''], { type: 'text/plain;charset=utf-8' });
-    }
-
-    async function generateExportBlob(format) {
-      if (format === 'docx') return await buildDocxBlob();
-      if (format === 'html') return buildHtmlBlob();
-      if (format === 'md') return buildMarkdownBlob();
-      if (format === 'txt') return buildTextBlob();
-      return await buildDocxBlob();
-    }
-
-    function triggerBrowserDownload(blob, fileName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-
-    async function executeSaveWithFormat(format, dest = 'download', customBaseName = null) {
-      const baseName = (customBaseName || docTitleInput.value || '無題のドキュメント').trim().replace(/[\\/:*?"<>|]/g, '_');
-      const fullName = `${baseName}.${format}`;
-
-      if (format === 'pdf') {
-        const clone = paperSheet.cloneNode(true);
-        clone.querySelectorAll('.voice-caret-marker').forEach(el => el.remove());
-        await html2pdf().set({
-          margin: 10,
-          filename: fullName,
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(clone).save();
-        showToast(`PDF (${fullName}) を保存しました`);
-        return;
-      }
-
-      const blob = await generateExportBlob(format);
-
-      if (dest === 'local-folder' && window.showSaveFilePicker) {
-        try {
-          const handle = await window.showSaveFilePicker({ suggestedName: fullName });
-          const writable = await handle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-          activeFileContext = { ...activeFileContext, source: 'local-handle', fileHandle: handle, fileName: handle.name, format };
-          updateStorageTargetUI();
-          recordRecentFile({ title: handle.name, source: 'local', html: editor.innerHTML });
-          showToast(`フォルダへ「${handle.name}」を保存しました`);
-          return;
-        } catch (e) {
-          if (e.name === 'AbortError') return;
-        }
-      } else if (dest === 'onedrive') {
-        await uploadBlobToOneDrive(blob, fullName);
-        return;
-      }
-
-      triggerBrowserDownload(blob, fullName);
-      activeFileContext = { ...activeFileContext, fileName: fullName, format };
-      recordRecentFile({ title: fullName, source: 'local', html: editor.innerHTML });
-      showToast(`「${fullName}」をダウンロード保存しました`);
-    }
-
-    // クイック保存・上書き保存・保存オプションモーダル
-    document.querySelectorAll('.quick-save-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        saveDropdown.classList.add('hidden');
-        executeSaveWithFormat(btn.getAttribute('data-quick-format'), 'download');
-      });
-    });
-
+    const saveMenuBtn = document.getElementById('save-menu-btn');
+    const saveDropdown = document.getElementById('save-dropdown');
     const overwriteSaveBtn = document.getElementById('overwrite-save-btn');
-    async function performOverwriteSave() {
-      if (saveDropdown) saveDropdown.classList.add('hidden');
-      if (activeFileContext.source === 'local-handle' && activeFileContext.fileHandle) {
-        try {
-          const blob = await generateExportBlob(activeFileContext.format || 'docx');
-          const writable = await activeFileContext.fileHandle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-          showToast(`「${activeFileContext.fileName}」に上書き保存しました`);
-          return;
-        } catch (e) {}
-      }
-      if (activeFileContext.source === 'onedrive' && activeFileContext.fileName) {
-        const blob = await generateExportBlob(activeFileContext.format || 'docx');
-        await uploadBlobToOneDrive(blob, activeFileContext.fileName);
-        return;
-      }
-      saveToBrowserAutoSave();
-      showToast('ブラウザに上書き保存しました（ファイル出力は形式を指定してください）');
-    }
-    if (overwriteSaveBtn) overwriteSaveBtn.addEventListener('click', performOverwriteSave);
-
     const openSaveOptionsBtn = document.getElementById('open-save-options-btn');
     const saveOptionsModal = document.getElementById('save-options-modal');
     const closeSaveOptionsBtn = document.getElementById('close-save-options-btn');
     const cancelSaveOptionsBtn = document.getElementById('cancel-save-options-btn');
     const executeSaveOptionsBtn = document.getElementById('execute-save-options-btn');
     const saveFilenameInput = document.getElementById('save-filename-input');
+    const newDocBtn = document.getElementById('new-doc-btn');
+    const closeDocBtn = document.getElementById('close-doc-btn');
+    const recentFilesListEl = document.getElementById('recent-files-list');
+    const clearRecentFilesBtn = document.getElementById('clear-recent-files-btn');
 
+    function updateStorageTargetUI() {
+      if (!storageTargetBadge) return;
+      const labels = {
+        browser: 'ブラウザ自動保存済み',
+        'local-handle': `PCフォルダ保存: ${activeFileContext.fileName}`,
+        onedrive: `OneDrive: ${activeFileContext.fileName}`,
+        download: `ダウンロード保存済み (${activeFileContext.format.toUpperCase()})`
+      };
+      storageTargetBadge.textContent = labels[activeFileContext.source] || 'ブラウザ自動保存済み';
+    }
+
+    function addRecentFile(name, sourceLabel) {
+      try {
+        const list = JSON.parse(localStorage.getItem(RECENT_FILES_KEY) || '[]');
+        const filtered = list.filter(i => i.name !== name);
+        filtered.unshift({ name, source: sourceLabel, date: getTodayJapaneseDate() });
+        localStorage.setItem(RECENT_FILES_KEY, JSON.stringify(filtered.slice(0, 20)));
+        renderRecentFiles();
+      } catch (e) {}
+    }
+
+    function renderRecentFiles() {
+      if (!recentFilesListEl) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(RECENT_FILES_KEY) || '[]');
+        if (list.length === 0) {
+          recentFilesListEl.innerHTML = '<div class="px-2 py-2 text-slate-400 text-[11px]">履歴はありません</div>';
+          return;
+        }
+        recentFilesListEl.innerHTML = '';
+        list.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'px-2 py-1.5 rounded hover:bg-slate-50 flex items-center justify-between text-[11px]';
+          row.innerHTML = `<span class="truncate font-medium text-slate-700">📄 ${escapeHtmlAttr(item.name)}</span><span class="text-slate-400 text-[10px] shrink-0 ml-2">${escapeHtmlAttr(item.date || '')}</span>`;
+          recentFilesListEl.appendChild(row);
+        });
+      } catch (e) {}
+    }
+    renderRecentFiles();
+
+    if (clearRecentFilesBtn) {
+      clearRecentFilesBtn.addEventListener('click', () => {
+        localStorage.removeItem(RECENT_FILES_KEY);
+        renderRecentFiles();
+      });
+    }
+
+    function triggerBrowserDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1] || '';
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    async function buildExportBlob(format) {
+      const title = (docTitleInput.value || '無題のドキュメント').trim();
+      if (format === 'txt') {
+        return new Blob([editor.innerText || ''], { type: 'text/plain;charset=utf-8' });
+      }
+      if (format === 'md') {
+        const lines = [];
+        editor.childNodes.forEach(node => {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === 'H1') lines.push(`# ${node.innerText.trim()}\n`);
+          else if (node.tagName === 'H2') lines.push(`## ${node.innerText.trim()}\n`);
+          else if (node.tagName === 'H3') lines.push(`### ${node.innerText.trim()}\n`);
+          else if (node.tagName === 'HR') lines.push(`---\n`);
+          else if (node.tagName === 'UL') {
+            node.querySelectorAll('li').forEach(li => lines.push(`- ${li.innerText.trim()}`));
+            lines.push('');
+          } else if (node.tagName === 'OL') {
+            node.querySelectorAll('li').forEach((li, i) => lines.push(`${i + 1}. ${li.innerText.trim()}`));
+            lines.push('');
+          } else {
+            const img = node.querySelector('img');
+            if (img && img.src) lines.push(`![画像](${img.src})\n`);
+            else if (node.innerText.trim()) lines.push(`${node.innerText.trim()}\n`);
+          }
+        });
+        return new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      }
+      if (format === 'html') {
+        const clone = editor.cloneNode(true);
+        clone.querySelectorAll('.voice-caret-marker').forEach(el => el.remove());
+        const htmlDoc = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${escapeHtmlAttr(title)}</title><style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.8;}img{max-width:100%;height:auto;}.sejipad-page-break{page-break-after:always;border-top:1px dashed #ccc;margin:24px 0;}</style></head><body>${clone.innerHTML}</body></html>`;
+        return new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      }
+      if (format === 'pdf' && window.html2pdf) {
+        const clone = editor.cloneNode(true);
+        clone.querySelectorAll('.voice-caret-marker').forEach(el => el.remove());
+        const worker = html2pdf().from(clone).set({
+          margin: 15,
+          filename: `${title}.pdf`,
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        });
+        return await worker.outputPdf('blob');
+      }
+      // docx（画像データも埋め込み）
+      if (window.docx) {
+        const { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, PageBreak } = window.docx;
+        const children = [];
+        for (const node of Array.from(editor.children)) {
+          if (node.classList.contains('sejipad-page-break')) {
+            children.push(new Paragraph({ children: [new PageBreak()] }));
+            continue;
+          }
+          const img = node.querySelector('img');
+          if (img && img.src && img.src.startsWith('data:image/')) {
+            try {
+              const bytes = dataUrlToUint8Array(img.src);
+              const w = Math.min(520, img.naturalWidth || 400);
+              const h = Math.round(w * ((img.naturalHeight || 300) / (img.naturalWidth || 400)));
+              children.push(new Paragraph({
+                children: [new ImageRun({ data: bytes, transformation: { width: w, height: h } })]
+              }));
+            } catch (e) {}
+            continue;
+          }
+          const txt = node.innerText || '';
+          if (node.tagName === 'H1') children.push(new Paragraph({ text: txt, heading: HeadingLevel.HEADING_1 }));
+          else if (node.tagName === 'H2') children.push(new Paragraph({ text: txt, heading: HeadingLevel.HEADING_2 }));
+          else if (node.tagName === 'H3') children.push(new Paragraph({ text: txt, heading: HeadingLevel.HEADING_3 }));
+          else children.push(new Paragraph({ children: [new TextRun(txt)] }));
+        }
+        const doc = new Document({ sections: [{ children }] });
+        return await Packer.toBlob(doc);
+      }
+      return new Blob([editor.innerText || ''], { type: 'text/plain;charset=utf-8' });
+    }
+
+    async function executeSaveWithFormat(format = 'docx', dest = 'download', customBaseName = '') {
+      const baseName = (customBaseName || docTitleInput.value || '無題のドキュメント').replace(/\.(docx|html|md|pdf|txt)$/i, '');
+      const fullName = `${baseName}.${format}`;
+      const blob = await buildExportBlob(format);
+
+      if (dest === 'onedrive') {
+        await uploadBlobToOneDrive(blob, fullName);
+        addRecentFile(fullName, 'OneDrive');
+        return;
+      }
+      if (dest === 'local-folder' && window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({ suggestedName: fullName });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          activeFileContext.source = 'local-handle';
+          activeFileContext.fileHandle = handle;
+          activeFileContext.fileName = handle.name;
+          activeFileContext.format = format;
+          updateStorageTargetUI();
+          addRecentFile(handle.name, 'PCフォルダ');
+          showToast(`「${handle.name}」を保存しました`);
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      triggerBrowserDownload(blob, fullName);
+      activeFileContext.source = 'download';
+      activeFileContext.fileName = fullName;
+      activeFileContext.format = format;
+      updateStorageTargetUI();
+      addRecentFile(fullName, 'ダウンロード');
+      showToast(`「${fullName}」をダウンロード保存しました`);
+    }
+
+    async function performOverwriteSave() {
+      if (activeFileContext.source === 'local-handle' && activeFileContext.fileHandle) {
+        try {
+          const blob = await buildExportBlob(activeFileContext.format || 'docx');
+          const writable = await activeFileContext.fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          showToast(`「${activeFileContext.fileName}」を上書き保存しました`);
+          return;
+        } catch (e) {}
+      }
+      if (activeFileContext.source === 'onedrive') {
+        await executeSaveWithFormat(activeFileContext.format || 'docx', 'onedrive');
+        return;
+      }
+      await executeSaveWithFormat(activeFileContext.format || 'docx', 'download');
+    }
+
+    async function loadFileObjectIntoEditor(file, handle = null) {
+      const name = file.name;
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      docTitleInput.value = name.replace(/\.[^.]+$/, '');
+      if (ext === 'docx' && window.mammoth) {
+        const buf = await file.arrayBuffer();
+        const res = await mammoth.convertToHtml({ arrayBuffer: buf });
+        editor.innerHTML = res.value || '<p><br></p>';
+      } else if (ext === 'md' && window.marked) {
+        const text = await file.text();
+        editor.innerHTML = marked.parse(text);
+      } else if (ext === 'html' || ext === 'htm') {
+        const text = await file.text();
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        editor.innerHTML = doc.body.innerHTML || '<p><br></p>';
+      } else {
+        const text = await file.text();
+        editor.innerHTML = text.split(/\r?\n/).map(l => `<p>${escapeHtmlAttr(l) || '<br>'}</p>`).join('');
+      }
+      activeFileContext.source = handle ? 'local-handle' : 'browser';
+      activeFileContext.fileHandle = handle;
+      activeFileContext.fileName = name;
+      activeFileContext.format = ['docx', 'html', 'md', 'txt'].includes(ext) ? ext : 'docx';
+      updateStorageTargetUI();
+      addRecentFile(name, handle ? 'PCフォルダ' : 'ローカル');
+      onEditorChange(true);
+      resetHistoryStack();
+      showToast(`「${name}」を開きました`);
+    }
+
+    if (openMenuBtn) openMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); saveDropdown.classList.add('hidden'); openDropdown.classList.toggle('hidden'); });
+    if (saveMenuBtn) saveMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); openDropdown.classList.add('hidden'); saveDropdown.classList.toggle('hidden'); });
+    if (openLocalBtn && localFileInput) {
+      openLocalBtn.addEventListener('click', () => {
+        openDropdown.classList.add('hidden');
+        localFileInput.value = '';
+        localFileInput.click();
+      });
+      localFileInput.addEventListener('change', () => {
+        if (localFileInput.files?.[0]) loadFileObjectIntoEditor(localFileInput.files[0], null);
+      });
+    }
+    if (overwriteSaveBtn) overwriteSaveBtn.addEventListener('click', () => { saveDropdown.classList.add('hidden'); performOverwriteSave(); });
     if (openSaveOptionsBtn) {
       openSaveOptionsBtn.addEventListener('click', () => {
         saveDropdown.classList.add('hidden');
@@ -3238,14 +2909,35 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const fmt = document.querySelector('input[name="save-format-radio"]:checked')?.value || 'docx';
         const dst = document.querySelector('input[name="save-dest-radio"]:checked')?.value || 'download';
         saveOptionsModal.classList.add('hidden');
-        await executeSaveWithFormat(fmt, dst, saveFilenameInput.value);
+        await executeSaveWithFormat(fmt, dst, saveFilenameInput.value.trim());
       });
     }
+    document.querySelectorAll('.quick-save-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        saveDropdown.classList.add('hidden');
+        executeSaveWithFormat(btn.getAttribute('data-quick-format'), 'download');
+      });
+    });
+
+    function resetToInitialDocument(actionType = 'new') {
+      docTitleInput.value = '無題のドキュメント';
+      editor.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="text-slate-400">ここに本文を入力してください...</span></p>';
+      activeFileContext = { source: 'browser', fileHandle: null, oneDriveId: null, oneDriveParentId: 'root', fileName: '無題のドキュメント', format: 'docx' };
+      updateStorageTargetUI();
+      onEditorChange(true);
+      resetHistoryStack();
+      showToast(actionType === 'close' ? 'ドキュメントを閉じました' : '新規ドキュメントを作成しました');
+    }
+    if (newDocBtn) newDocBtn.addEventListener('click', () => resetToInitialDocument('new'));
+    if (closeDocBtn) closeDocBtn.addEventListener('click', () => resetToInitialDocument('close'));
 
     // ==========================================
     // 6. 直接マイク録音 ＋ Gemini 音声認識エンジン（全音声機能共通）
     // ==========================================
     let isDictating = false;
+    let isLiveConnected = false;
+    let isConsultListening = false;
+    let isConsultAutoContinuous = false;
     let savedVoiceRange = null;
     let activeMicController = null;
     let selectedMicDeviceId = localStorage.getItem('sejipad_selected_mic_id') || '';
@@ -3273,9 +2965,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             opt.textContent = m.label || `マイク ${idx + 1}`;
             sel.appendChild(opt);
           });
-          if (prev && Array.from(sel.options).some(o => o.value === prev)) {
-            sel.value = prev;
-          }
+          if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
         });
       } catch (e) {}
     }
@@ -3358,9 +3048,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 512;
@@ -3397,21 +3085,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           chunks = [];
           const wasSpeaking = isSpeaking;
           isSpeaking = false;
-          if (!isStopped && !isPaused) {
-            startNewSegmentRecorder();
-          }
+          if (!isStopped && !isPaused) startNewSegmentRecorder();
           if (!wasSpeaking || recordedChunks.length === 0) return;
           const blob = new Blob(recordedChunks, { type: recorder?.mimeType || 'audio/webm' });
           if (blob.size < 1200) return;
           try {
             if (onStatus) onStatus('✨ 音声を文字に変換中...');
             const text = await transcribeBlobWithGemini(blob, apiKey);
-            if (text && !isStopped) {
-              await onTranscript(text);
-            }
-            if (!isStopped && !isPaused && onStatus) {
-              onStatus('🎙 マイク集音中... 話しかけてください');
-            }
+            if (text && !isStopped) await onTranscript(text);
+            if (!isStopped && !isPaused && onStatus) onStatus('🎙 マイク集音中... 話しかけてください');
           } catch (err) {
             if (onError) onError(err.message);
           }
@@ -3444,14 +3126,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               if (onStatus) onStatus('🗣️ 音声を検知中...（話し終わると自動確定）');
             }
             silenceStart = 0;
-            if (now - speechStart > 15000 && recorder && recorder.state === 'recording') {
-              recorder.stop();
-            }
+            if (now - speechStart > 15000 && recorder && recorder.state === 'recording') recorder.stop();
           } else if (isSpeaking) {
             if (!silenceStart) silenceStart = now;
-            else if (now - silenceStart > 1100 && recorder && recorder.state === 'recording') {
-              recorder.stop();
-            }
+            else if (now - silenceStart > 1100 && recorder && recorder.state === 'recording') recorder.stop();
           }
         }
         rafId = requestAnimationFrame(monitorLoop);
@@ -3469,9 +3147,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           isPaused = paused;
           if (paused) {
             isSpeaking = false;
-            if (recorder && recorder.state === 'recording') {
-              try { recorder.stop(); } catch (e) {}
-            }
+            if (recorder && recorder.state === 'recording') { try { recorder.stop(); } catch (e) {} }
           } else if (!isStopped) {
             startNewSegmentRecorder();
           }
@@ -3480,9 +3156,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           isStopped = true;
           isSpeaking = false;
           if (rafId) cancelAnimationFrame(rafId);
-          if (recorder && recorder.state === 'recording') {
-            try { recorder.stop(); } catch (e) {}
-          }
+          if (recorder && recorder.state === 'recording') { try { recorder.stop(); } catch (e) {} }
           try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
           try { audioCtx.close(); } catch (e) {}
           if (meterEl) meterEl.style.width = '0%';
@@ -3500,25 +3174,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function ensureBodyInsertionRange() {
-      clearInitialPlaceholder(false);
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
-        savedVoiceRange = sel.getRangeAt(0).cloneRange();
-        return savedVoiceRange;
+        return sel.getRangeAt(0).cloneRange();
       }
-      let lastP = editor.querySelector('p:last-of-type');
-      if (!lastP) {
-        lastP = document.createElement('p');
-        lastP.innerHTML = '<br>';
-        editor.appendChild(lastP);
+      let p = editor.querySelector('p');
+      if (!p) {
+        p = document.createElement('p');
+        p.innerHTML = '<br>';
+        editor.appendChild(p);
       }
-      const range = document.createRange();
-      range.selectNodeContents(lastP);
-      range.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(range);
-      savedVoiceRange = range.cloneRange();
-      return savedVoiceRange;
+      const r = document.createRange();
+      r.selectNodeContents(p);
+      r.collapse(false);
+      return r;
     }
 
     function placeVoiceCaretMarker(range) {
@@ -3527,50 +3196,46 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (!range) return;
       const marker = document.createElement('span');
       marker.className = 'voice-caret-marker';
+      marker.contentEditable = 'false';
       range.insertNode(marker);
-      const block = marker.closest('p, h1, h2, h3, li');
-      if (block) block.classList.add('voice-active-block');
-      range.setStartAfter(marker);
-      range.collapse(true);
+      const blk = marker.closest('p, h1, h2, h3, li');
+      if (blk) blk.classList.add('voice-active-block');
+      savedVoiceRange = document.createRange();
+      savedVoiceRange.setStartAfter(marker);
+      savedVoiceRange.collapse(true);
     }
 
     function insertTextWithVoiceCommands(rawText) {
-      let text = rawText.replace(/まる$/g, '。').replace(/てん$/g, '、');
+      clearInitialPlaceholder(false);
       const marker = editor.querySelector('.voice-caret-marker');
-      editor.focus();
       const sel = window.getSelection();
+      const range = document.createRange();
       if (marker && editor.contains(marker)) {
-        const range = document.createRange();
         range.setStartBefore(marker);
         range.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(range);
-      } else if (savedVoiceRange) {
-        sel.removeAllRanges();
-        sel.addRange(savedVoiceRange);
-      }
-
-      if (/^(かいぎょう|改行)$/.test(text.trim())) {
-        document.execCommand('insertParagraph', false, null);
+      } else if (savedVoiceRange && editor.contains(savedVoiceRange.startContainer)) {
+        range.setStart(savedVoiceRange.startContainer, savedVoiceRange.startOffset);
+        range.collapse(true);
       } else {
-        document.execCommand('insertText', false, text);
+        const fallback = ensureBodyInsertionRange();
+        range.setStart(fallback.startContainer, fallback.startOffset);
+        range.collapse(true);
       }
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const cleaned = rawText.replace(/改行/g, '\n');
+      const parts = cleaned.split('\n');
+      parts.forEach((part, idx) => {
+        if (part) document.execCommand('insertText', false, part);
+        if (idx < parts.length - 1) document.execCommand('insertParagraph', false, null);
+      });
+
       if (sel.rangeCount > 0) {
-        savedVoiceRange = sel.getRangeAt(0).cloneRange();
-        placeVoiceCaretMarker(savedVoiceRange);
+        placeVoiceCaretMarker(sel.getRangeAt(0).cloneRange());
       }
       commitHistorySnapshot();
       onEditorChange(true);
-    }
-
-    let isLiveConnected = false;
-    let isConsultListening = false;
-    let isConsultAutoContinuous = false;
-
-    function stopAllVoiceRecognitions(exceptTarget = '') {
-      if (exceptTarget !== 'dictation' && isDictating) stopDictationSession();
-      if (exceptTarget !== 'live' && isLiveConnected) stopLiveSession();
-      if (exceptTarget !== 'consult' && (isConsultListening || isConsultAutoContinuous)) stopConsultListening();
     }
 
     function stopDictationSession() {
@@ -3580,22 +3245,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         activeMicController = null;
       }
       clearVoiceVisualIndicators();
-      voiceInputBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors';
-      voiceInputBtn.innerHTML = '<span>🎙</span><span>音声入力</span>';
+      if (voiceInputBtn) {
+        voiceInputBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold flex items-center gap-1 shrink-0 transition-colors';
+        voiceInputBtn.innerHTML = '<span>🎙</span><span>音声入力</span>';
+      }
     }
 
     async function startDictationSession() {
       stopAllVoiceRecognitions('dictation');
       const initialRange = ensureBodyInsertionRange();
-
       isDictating = true;
       paperSheet.classList.add('ring-2', 'ring-rose-400');
       if (voiceLiveBar) voiceLiveBar.classList.remove('hidden');
       if (voiceLiveInterimText) voiceLiveInterimText.textContent = '🎤 マイクを起動中...';
       placeVoiceCaretMarker(initialRange);
 
-      voiceInputBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold flex items-center gap-1 shrink-0 animate-pulse';
-      voiceInputBtn.innerHTML = '<span>⏹</span><span>入力中</span>';
+      if (voiceInputBtn) {
+        voiceInputBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold flex items-center gap-1 shrink-0 animate-pulse';
+        voiceInputBtn.innerHTML = '<span>⏹</span><span>入力中</span>';
+      }
 
       try {
         await startDirectMicRecorder({
@@ -3618,21 +3286,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
     }
 
+    function stopAllVoiceRecognitions(exceptTarget = '') {
+      if (exceptTarget !== 'dictation' && isDictating) stopDictationSession();
+      if (exceptTarget !== 'live' && isLiveConnected) stopLiveSession();
+      if (exceptTarget !== 'consult' && (isConsultListening || isConsultAutoContinuous)) stopConsultListening();
+    }
+
     if (voiceInputBtn) {
       voiceInputBtn.addEventListener('click', () => {
         if (isDictating) stopDictationSession();
         else startDictationSession();
       });
     }
-    if (voiceLiveFlushBtn) {
-      voiceLiveFlushBtn.addEventListener('click', () => {
-        if (activeMicController) activeMicController.flush();
-      });
-    }
+    if (voiceLiveFlushBtn) voiceLiveFlushBtn.addEventListener('click', () => { if (activeMicController) activeMicController.flush(); });
     if (voiceLiveStopBtn) voiceLiveStopBtn.addEventListener('click', stopDictationSession);
 
     // ==========================================
-    // 7. ✨ Gemini 執筆・文書相談パネル（音声入力＋即時音声出力＋専用話速調整）
+    // 7. ✨ Gemini 執筆・文書相談パネル（専用話速調整＋高速音声＋直接マイク質問）
     // ==========================================
     const geminiConsultBtn = document.getElementById('gemini-consult-btn');
     const geminiConsultPanel = document.getElementById('gemini-consult-panel');
@@ -3676,99 +3346,85 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       });
     }
 
-    function speakConsultTextImmediate(text, onDone = null) {
+    function speakConsultTextFast(text, onDone) {
       if (!isConsultTtsEnabled || !('speechSynthesis' in window)) {
         if (onDone) onDone();
         return;
       }
-      try {
-        window.speechSynthesis.cancel();
-        const clean = text.replace(/[*#`]/g, '').trim();
-        if (!clean) { if (onDone) onDone(); return; }
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = 'ja-JP';
-        utter.rate = consultSpeechRate;
-        const voices = window.speechSynthesis.getVoices();
-        const jaVoice = voices.find(v => v.lang.includes('ja') && (v.name.includes('Natural') || v.name.includes('Nanami') || v.name.includes('Google')))
-          || voices.find(v => v.lang.includes('ja'));
-        if (jaVoice) utter.voice = jaVoice;
-        utter.onend = () => { if (onDone) onDone(); };
-        utter.onerror = () => { if (onDone) onDone(); };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        if (onDone) onDone();
-      }
+      window.speechSynthesis.cancel();
+      const plain = text.replace(/[*#`]/g, '');
+      const u = new SpeechSynthesisUtterance(plain);
+      u.lang = 'ja-JP';
+      u.rate = consultSpeechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const jpVoice = voices.find(v => v.lang.includes('ja') && /Natural|Nanami|Google/i.test(v.name))
+        || voices.find(v => v.lang.includes('ja'));
+      if (jpVoice) u.voice = jpVoice;
+      u.onend = () => { if (onDone) onDone(); };
+      u.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(u);
     }
 
     function appendConsultBubble(role, text) {
       const wrap = document.createElement('div');
-      if (role === 'user') {
+      if (role === 'ユーザー') {
         wrap.className = 'bg-indigo-600 text-white rounded-xl p-2.5 ml-6 leading-relaxed shadow-2xs';
         wrap.textContent = text;
       } else {
-        wrap.className = 'bg-white border border-slate-200 rounded-xl p-2.5 mr-2 text-slate-700 leading-relaxed shadow-2xs space-y-2';
+        wrap.className = 'bg-white border border-slate-200 rounded-xl p-2.5 mr-3 text-slate-700 leading-relaxed shadow-2xs space-y-2';
         const body = document.createElement('div');
-        body.className = 'whitespace-pre-wrap';
+        body.style.whiteSpace = 'pre-wrap';
         body.textContent = text;
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-1.5 pt-1 border-t border-slate-100';
-        actions.innerHTML = `
-          <button type="button" class="speak-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px]">🔊 読み上げ</button>
-          <button type="button" class="copy-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px]">📋 コピー</button>
-          <button type="button" class="insert-btn px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">＋ 本文へ挿入</button>
-        `;
-        actions.querySelector('.speak-btn').addEventListener('click', () => speakConsultTextImmediate(text));
-        actions.querySelector('.copy-btn').addEventListener('click', () => {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('回答をコピーしました');
-        });
-        actions.querySelector('.insert-btn').addEventListener('click', () => {
+        const bar = document.createElement('div');
+        bar.className = 'flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100 text-[10px]';
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold';
+        readBtn.textContent = '🔊 読み上げ';
+        readBtn.addEventListener('click', () => speakConsultTextFast(text));
+        const insBtn = document.createElement('button');
+        insBtn.type = 'button';
+        insBtn.className = 'px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-600 text-white font-bold';
+        insBtn.textContent = '＋ 本文へ挿入';
+        insBtn.addEventListener('click', () => {
           clearInitialPlaceholder(false);
           editor.focus();
           const html = text.split(/\r?\n/).map(l => `<p>${escapeHtmlAttr(l) || '<br>'}</p>`).join('');
           document.execCommand('insertHTML', false, html);
           commitHistorySnapshot();
           onEditorChange(true);
-          showToast('本文へ挿入しました');
+          showToast('相談の回答を本文へ挿入しました');
         });
+        bar.appendChild(readBtn);
+        bar.appendChild(insBtn);
         wrap.appendChild(body);
-        wrap.appendChild(actions);
+        wrap.appendChild(bar);
       }
       consultMessages.appendChild(wrap);
       consultMessages.scrollTop = consultMessages.scrollHeight;
+      consultHistoryLog.push({ role, text });
     }
 
-    async function sendConsultMessage(userPrompt, fromVoice = false) {
-      const q = (userPrompt || '').trim();
-      if (!q) return;
+    async function sendConsultMessage(rawPrompt, fromVoice = false) {
+      const prompt = (rawPrompt || '').trim();
+      if (!prompt) return;
       const apiKey = (localStorage.getItem('sejipad_gemini_api_key') || '').trim();
       if (!apiKey) {
         switchCloudTab('gemini');
         cloudModal.classList.remove('hidden');
-        showToast('先に「⚙ キー設定」から Gemini API キーを設定してください');
+        showToast('先に Gemini API キーを設定してください');
         return;
       }
 
-      appendConsultBubble('user', q);
-      consultHistoryLog.push({ role: 'あなた', text: q });
-
-      let promptWithContext = q;
-      if (consultAttachDocChk && consultAttachDocChk.checked) {
-        const docTitle = docTitleInput.value || '無題のドキュメント';
-        const docBody = (editor.innerText || '').trim().slice(0, 6000);
-        promptWithContext = `【作成中の文書タイトル】${docTitle}\n【作成中の本文】\n${docBody || '(空)'}\n\n【相談内容】\n${q}`;
-      }
-
-      consultApiContents.push({ role: 'user', parts: [{ text: promptWithContext }] });
-      if (consultApiContents.length > 12) consultApiContents.splice(0, consultApiContents.length - 12);
+      appendConsultBubble('ユーザー', prompt);
+      const docContext = consultAttachDocChk?.checked
+        ? `\n\n【現在編集中の文書タイトル: ${docTitleInput.value}】\n${(editor.innerText || '').slice(0, 4000)}`
+        : '';
+      consultApiContents.push({ role: 'user', parts: [{ text: prompt + docContext }] });
+      if (consultApiContents.length > 10) consultApiContents.splice(0, consultApiContents.length - 10);
 
       const loadingEl = document.createElement('div');
-      loadingEl.className = 'text-indigo-600 text-[11px] font-bold animate-pulse px-2';
+      loadingEl.className = 'text-indigo-600 font-bold text-[11px] px-2 animate-pulse';
       loadingEl.textContent = '✨ Gemini が回答を作成中...';
       consultMessages.appendChild(loadingEl);
       consultMessages.scrollTop = consultMessages.scrollHeight;
@@ -3779,7 +3435,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: 'あなたはワープロソフト「SejiPad」の執筆・文書相談アシスタントです。ユーザーの文書作成・要約・推敲・構成案に対し、実践的で分かりやすく日本語で回答してください。' }]
+              parts: [{ text: 'あなたはワープロソフト「SejiPad」の優秀な執筆・編集アシスタントです。ユーザーの文書作成・推敲・要約・構成案作成を日本語でわかりやすく丁寧にサポートしてください。' }]
             },
             contents: consultApiContents
           })
@@ -3790,17 +3446,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const reply = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim() || '回答を取得できませんでした。';
         consultApiContents.push({ role: 'model', parts: [{ text: reply }] });
         lastConsultReply = reply;
-        consultHistoryLog.push({ role: 'Gemini', text: reply });
-        appendConsultBubble('ai', reply);
+        appendConsultBubble('AI', reply);
 
-        speakConsultTextImmediate(reply, () => {
+        speakConsultTextFast(reply, () => {
           if (fromVoice && isConsultListening && activeMicController) {
             activeMicController.setPaused(false);
           }
         });
       } catch (err) {
         loadingEl.remove();
-        appendConsultBubble('ai', `エラー: ${err.message}`);
+        appendConsultBubble('AI', `エラーが発生しました: ${err.message}`);
         if (fromVoice && isConsultListening && activeMicController) {
           activeMicController.setPaused(false);
         }
@@ -4515,6 +4170,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const docClone = document.documentElement.cloneNode(true);
       docClone.querySelectorAll('style').forEach(s => {
         if (s.textContent && s.textContent.includes('--tw-border-spacing-x')) s.remove();
+      });
+      // 保存時に開いているすべてのモーダル・パネル・ドロップダウンを確実に閉じる
+      [
+        'pwa-modal', 'save-options-modal', 'cloud-modal', 'preview-modal',
+        'help-modal', 'url-insert-modal', 'ai-voice-panel', 'gemini-consult-panel',
+        'open-dropdown', 'save-dropdown', 'fore-color-popover', 'back-color-popover',
+        'header-footer-popover', 'image-float-toolbar', 'link-float-toolbar',
+        'voice-live-bar', 'toast-box'
+      ].forEach(id => {
+        const el = docClone.querySelector('#' + id);
+        if (el) {
+          el.classList.add('hidden');
+          if (id === 'url-insert-modal') el.style.display = 'none';
+        }
       });
       const ed = docClone.querySelector('#editor-content');
       if (ed) ed.innerHTML = '<h1>見出し 1</h1><p><span id="initial-placeholder" class="text-slate-400">ここに本文を入力してください...</span></p>';
