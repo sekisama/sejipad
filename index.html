@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.951</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.952</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -626,8 +626,8 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none transition-opacity duration-200 z-50 opacity-0">改ページを挿入しました</div>
 
   <!-- ツールバーボタン ホバー説明ポップアップ -->
-  <div id="toolbar-hover-tooltip" style="z-index: 99999; left: 661.26px; top: 102.333px;" class="fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700 hidden">
-    <div id="toolbar-hover-tooltip-text">水平区切り線：Markdown対応の横線を挿入 (---)</div>
+  <div id="toolbar-hover-tooltip" style="z-index: 99999;" class="hidden fixed pointer-events-none bg-slate-900 text-white text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl max-w-xs leading-snug border border-slate-700">
+    <div id="toolbar-hover-tooltip-text"></div>
   </div>
 
   <!-- 非表示のファイル選択input -->
@@ -1304,7 +1304,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.951';
+    const APP_VERSION = 'v0.952';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -2260,22 +2260,20 @@
     }
 
     function openUrlInsertModal(existingAnchor = null) {
-      if (!urlInsertModal) return;
       hideImageActionBar();
       hideLinkActionBar();
       selectedEditorLink = existingAnchor;
-      if (urlPreviewContainer) urlPreviewContainer.classList.add('hidden');
-      if (urlPreviewIframe) urlPreviewIframe.src = 'about:blank';
-      if (urlModalAsCard) urlModalAsCard.checked = false;
+      urlPreviewContainer.classList.add('hidden');
+      urlPreviewIframe.src = 'about:blank';
+      urlModalAsCard.checked = false;
 
       if (existingAnchor) {
-        if (urlModalHref) urlModalHref.value = existingAnchor.getAttribute('href') || '';
-        if (urlModalText) urlModalText.value = existingAnchor.textContent || '';
-        if (urlModalNewtab) urlModalNewtab.checked = existingAnchor.getAttribute('target') === '_blank';
+        urlModalHref.value = existingAnchor.getAttribute('href') || '';
+        urlModalText.value = existingAnchor.textContent || '';
+        urlModalNewtab.checked = existingAnchor.getAttribute('target') === '_blank';
         savedUrlRange = null;
         urlInsertModal.classList.remove('hidden');
-        urlInsertModal.style.display = 'flex';
-        if (urlModalHref && urlModalHref.value) {
+        if (urlModalHref.value) {
           loadUrlPreview(urlModalHref.value);
         }
       } else {
@@ -2287,30 +2285,20 @@
         } else {
           savedUrlRange = null;
         }
-        if (urlModalHref) urlModalHref.value = /^https?:\/\//i.test(selectedText) ? selectedText : '';
-        if (urlModalText) urlModalText.value = selectedText;
-        if (urlModalNewtab) urlModalNewtab.checked = true;
+        urlModalHref.value = /^https?:\/\//i.test(selectedText) ? selectedText : '';
+        urlModalText.value = selectedText;
+        urlModalNewtab.checked = true;
         urlInsertModal.classList.remove('hidden');
-        urlInsertModal.style.display = 'flex';
-        setTimeout(() => { if (urlModalHref) urlModalHref.focus(); }, 50);
+        setTimeout(() => urlModalHref.focus(), 50);
       }
     }
 
-    function closeUrlInsertModal() {
-      if (!urlInsertModal) return;
-      urlInsertModal.classList.add('hidden');
-      urlInsertModal.style.display = '';
-    }
-
-    if (insertUrlBtn) {
-      insertUrlBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openUrlInsertModal(null);
-      });
-    }
-
+    if (insertUrlBtn) insertUrlBtn.addEventListener('click', (e) => { e.stopPropagation(); openUrlInsertModal(null); });
     document.addEventListener('click', (e) => {
+      const urlBtn = e.target && e.target.closest ? e.target.closest('#insert-url-btn') : null;
+      if (urlBtn && urlInsertModal && urlInsertModal.classList.contains('hidden')) {
+        openUrlInsertModal(null);
+      }
       const sizeBtn = e.target && e.target.closest ? e.target.closest('.img-size-btn') : null;
       if (sizeBtn && selectedEditorImg) {
         e.stopPropagation();
@@ -2336,9 +2324,9 @@
         showToast('画像を削除しました');
       });
     }
-    if (closeUrlModalBtn) closeUrlModalBtn.addEventListener('click', closeUrlInsertModal);
-    if (cancelUrlModalBtn) cancelUrlModalBtn.addEventListener('click', closeUrlInsertModal);
-    if (urlInsertModal) urlInsertModal.addEventListener('click', (e) => { if (e.target === urlInsertModal) closeUrlInsertModal(); });
+    if (closeUrlModalBtn) closeUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
+    if (cancelUrlModalBtn) cancelUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
+    if (urlInsertModal) urlInsertModal.addEventListener('click', (e) => { if (e.target === urlInsertModal) urlInsertModal.classList.add('hidden'); });
     if (urlModalPreviewBtn) urlModalPreviewBtn.addEventListener('click', () => loadUrlPreview(urlModalHref.value));
     if (urlPreviewModeCardBtn) urlPreviewModeCardBtn.addEventListener('click', () => setUrlPreviewTab('card'));
     if (urlPreviewModeIframeBtn) urlPreviewModeIframeBtn.addEventListener('click', () => setUrlPreviewTab('iframe'));
@@ -2353,21 +2341,99 @@
     }
 
     if (executeUrlInsertBtn) {
-      executeUrlInsertBtn.addEventListener('click', () => {
+      executeUrlInsertBtn.addEventListener('click', async () => {
         const href = normalizeUrlInput(urlModalHref.value);
         if (!href) {
           showToast('URLを入力してください');
           urlModalHref.focus();
           return;
         }
-        const label = urlModalText.value.trim() || href;
         const openInNewTab = urlModalNewtab.checked;
         const asCard = urlModalAsCard.checked;
+
+        if (asCard && latestUrlPreviewMeta.url !== href) {
+          executeUrlInsertBtn.disabled = true;
+          executeUrlInsertBtn.textContent = 'カード生成中...';
+          try {
+            await loadUrlPreview(href);
+          } catch (e) {}
+          executeUrlInsertBtn.disabled = false;
+          executeUrlInsertBtn.textContent = 'リンクを挿入する';
+        }
+
+        const label = urlModalText.value.trim() || ((latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : href);
 
         clearInitialPlaceholder(false);
         editor.focus();
 
-        if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+        if (asCard) {
+          let hostname = href;
+          try { hostname = new URL(href).hostname; } catch (e) {}
+          const cardTitle = urlModalText.value.trim() || ((latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label);
+          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
+          const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+
+          const cardBox = document.createElement('div');
+          cardBox.className = 'sejipad-url-card';
+          cardBox.contentEditable = 'false';
+          cardBox.style.margin = '0.75rem 0';
+
+          const a = document.createElement('a');
+          a.href = href;
+          if (openInNewTab) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.style.display = 'flex';
+          a.style.alignItems = 'flex-start';
+          a.style.gap = '12px';
+          a.style.padding = '12px 14px';
+          a.style.border = '1px solid #cbd5e1';
+          a.style.borderRadius = '12px';
+          a.style.backgroundColor = '#f8fafc';
+          a.style.textDecoration = 'none';
+          a.style.color = '#0f172a';
+          a.innerHTML = `<img src="${faviconUrl}" alt="" style="width:28px;height:28px;border-radius:6px;border:1px solid #e2e8f0;background:#ffffff;padding:2px;flex-shrink:0;margin:0;"><span style="min-width:0;flex:1;display:block;"><span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;line-height:1.4;">${cardTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span style="display:block;color:#475569;font-size:0.82em;line-height:1.5;margin-top:3px;">${cardDesc.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:4px;word-break:break-all;">${href.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></span>`;
+          cardBox.appendChild(a);
+
+          const trailingP = document.createElement('p');
+          trailingP.innerHTML = '<br>';
+
+          if (selectedEditorLink && editor.contains(selectedEditorLink)) {
+            const parentBlock = selectedEditorLink.closest('.sejipad-url-card, p, div, li');
+            if (parentBlock && parentBlock !== editor && parentBlock.parentNode === editor) {
+              parentBlock.replaceWith(cardBox);
+              cardBox.parentNode.insertBefore(trailingP, cardBox.nextSibling);
+            } else {
+              selectedEditorLink.replaceWith(cardBox);
+            }
+            selectedEditorLink = null;
+          } else if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
+            let blockNode = savedUrlRange.commonAncestorContainer;
+            while (blockNode && blockNode.parentNode !== editor) {
+              blockNode = blockNode.parentNode;
+            }
+            if (blockNode && blockNode.parentNode === editor) {
+              blockNode.parentNode.insertBefore(cardBox, blockNode.nextSibling);
+              cardBox.parentNode.insertBefore(trailingP, cardBox.nextSibling);
+            } else {
+              editor.appendChild(cardBox);
+              editor.appendChild(trailingP);
+            }
+          } else {
+            editor.appendChild(cardBox);
+            editor.appendChild(trailingP);
+          }
+
+          const sel = window.getSelection();
+          if (sel && trailingP.parentNode) {
+            const r = document.createRange();
+            r.setStart(trailingP, 0);
+            r.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+        } else if (selectedEditorLink && editor.contains(selectedEditorLink)) {
           selectedEditorLink.setAttribute('href', href);
           selectedEditorLink.textContent = label;
           if (openInNewTab) {
@@ -2378,42 +2444,6 @@
             selectedEditorLink.removeAttribute('rel');
           }
           selectedEditorLink = null;
-        } else if (asCard) {
-          let hostname = href;
-          try { hostname = new URL(href).hostname; } catch (e) {}
-          const cardTitle = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.title) ? latestUrlPreviewMeta.title : label;
-          const cardDesc = (latestUrlPreviewMeta.url === href && latestUrlPreviewMeta.desc) ? latestUrlPreviewMeta.desc : href;
-
-          const cardP = document.createElement('p');
-          const a = document.createElement('a');
-          a.href = href;
-          if (openInNewTab) {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          }
-          a.style.display = 'block';
-          a.style.padding = '10px 14px';
-          a.style.border = '1px solid #cbd5e1';
-          a.style.borderRadius = '10px';
-          a.style.backgroundColor = '#f8fafc';
-          a.style.textDecoration = 'none';
-          a.style.color = '#0f172a';
-          a.innerHTML = `<span style="display:block;font-weight:700;color:#0284c7;font-size:0.95em;">🔗 ${cardTitle.replace(/</g, '&lt;')}</span><span style="display:block;color:#475569;font-size:0.82em;margin-top:2px;">${cardDesc.replace(/</g, '&lt;')}</span><span style="display:block;color:#0f766e;font-size:0.75em;margin-top:3px;">${hostname.replace(/</g, '&lt;')}</span>`;
-          cardP.appendChild(a);
-
-          if (savedUrlRange && editor.contains(savedUrlRange.commonAncestorContainer)) {
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-            savedUrlRange.deleteContents();
-            savedUrlRange.insertNode(cardP);
-            savedUrlRange.setStartAfter(cardP);
-            savedUrlRange.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(savedUrlRange);
-          } else {
-            editor.appendChild(cardP);
-          }
         } else {
           const a = document.createElement('a');
           a.href = href;
@@ -2439,10 +2469,10 @@
           }
         }
 
-        closeUrlInsertModal();
+        urlInsertModal.classList.add('hidden');
         onEditorChange();
         scheduleHistoryCommit(true);
-        showToast('URLリンクを挿入しました');
+        showToast(asCard ? 'プレビューカードを本文に挿入しました' : 'URLリンクを挿入しました');
       });
     }
 
