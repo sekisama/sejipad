@@ -202,6 +202,9 @@
       align-items: center;
       font-size: 1rem;
       color: #64748b;
+      background-color: #ffffff;
+      line-height: 1.3;
+      z-index: 5;
       user-select: none;
     }
     .paper-footer-line {
@@ -213,8 +216,11 @@
       align-items: center;
       font-size: 1rem;
       color: #64748b;
-      border-top: 1px dashed #e2e8f0;
-      padding-top: 0.35rem;
+      background-color: #ffffff;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 0.25rem;
+      line-height: 1.3;
+      z-index: 5;
       user-select: none;
     }
 
@@ -311,7 +317,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.967</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.969</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1413,7 +1419,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.967';
+    const APP_VERSION = 'v0.969';
     let isDocTitleManuallyEdited = false;
     let spacingConfig = {
       lineHeight: 1.8,
@@ -1638,27 +1644,26 @@
       return { rawPages, pageBreaks };
     }
 
-    function findSafeGapY(targetY, blockRects, minY, maxY) {
-      // targetY に最も近い「ブロック要素とブロック要素の隙間（重ならないY座標）」を探索する
-      let bestY = null;
+    function findSafeGapBetweenBlocks(targetY, blockRects, minY, maxY) {
+      let bestPair = null;
       let bestDist = Infinity;
 
       for (let i = 0; i < blockRects.length - 1; i++) {
         const cur = blockRects[i];
         const nxt = blockRects[i + 1];
         const gap = nxt.top - cur.bottom;
-        if (gap >= 8) {
+        if (gap >= 6) {
           const midY = cur.bottom + gap / 2;
           if (midY >= minY && midY <= maxY) {
             const d = Math.abs(midY - targetY);
             if (d < bestDist) {
               bestDist = d;
-              bestY = midY;
+              bestPair = { prevBottom: cur.bottom, nextTop: nxt.top, midY };
             }
           }
         }
       }
-      return bestDist <= 140 ? bestY : null;
+      return bestDist <= 160 ? bestPair : null;
     }
 
     function renderHeaderAndFooterOverlay() {
@@ -1728,7 +1733,6 @@
           }
         }
       } else {
-        // 改ページ要素なしの場合：1〜Nページすべてのフッター・ヘッダーを表示し、中間境界は段落間の隙間に自動スナップ
         const blockRects = Array.from(editor.children)
           .filter(el => !el.classList.contains('folded-hidden'))
           .map(el => {
@@ -1742,35 +1746,26 @@
           const rawPageTop = (p - 1) * pageSliceHeight;
           const rawPageBottom = p * pageSliceHeight;
 
-          // 各ページ上端のヘッダー
-          if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
-            let headerY = rawPageTop + 10;
-            if (p > 1) {
-              const safeGap = findSafeGapY(rawPageTop, blockRects, rawPageTop - 140, rawPageTop + 140);
-              if (safeGap !== null) {
-                headerY = safeGap + 2;
-              } else {
-                headerY = null; // 隙間がない場合は本文と重ならないようスキップ
-              }
-            }
-            if (headerY !== null) {
-              const hDiv = document.createElement('div');
-              hDiv.className = 'paper-header-line';
-              hDiv.style.top = `${headerY}px`;
-              hDiv.textContent = dateStr;
-              paperHfOverlay.appendChild(hDiv);
-            }
+          if (p === 1 && headerConfig.enabled && dateStr && headerConfig.includeCover) {
+            const hDiv = document.createElement('div');
+            hDiv.className = 'paper-header-line';
+            hDiv.style.top = `${rawPageTop + 10}px`;
+            hDiv.textContent = dateStr;
+            paperHfOverlay.appendChild(hDiv);
           }
 
-          // 各ページ下端のフッター（1枚目を含む全ページに表示）
           if (footerConfig.enabled) {
             const label = formatPageLabel(p, rawPages);
             if (label) {
               let footerY = rawPageBottom - 36;
+              let nextHeaderY = null;
               if (p < rawPages) {
-                const safeGap = findSafeGapY(rawPageBottom, blockRects, rawPageBottom - 140, rawPageBottom + 140);
-                if (safeGap !== null) {
-                  footerY = safeGap - 14;
+                const pair = findSafeGapBetweenBlocks(rawPageBottom, blockRects, rawPageBottom - 160, rawPageBottom + 160);
+                if (pair) {
+                  footerY = pair.prevBottom + 1;
+                  if (headerConfig.enabled && dateStr && (pair.nextTop - (footerY + 24)) >= 20) {
+                    nextHeaderY = footerY + 25;
+                  }
                 } else {
                   footerY = Math.max(80, rawPageBottom - 26);
                 }
@@ -1780,6 +1775,23 @@
               fDiv.style.top = `${footerY}px`;
               fDiv.textContent = label;
               paperHfOverlay.appendChild(fDiv);
+
+              if (nextHeaderY !== null) {
+                const hDiv = document.createElement('div');
+                hDiv.className = 'paper-header-line';
+                hDiv.style.top = `${nextHeaderY}px`;
+                hDiv.textContent = dateStr;
+                paperHfOverlay.appendChild(hDiv);
+              }
+            }
+          } else if (p > 1 && headerConfig.enabled && dateStr) {
+            const pair = findSafeGapBetweenBlocks(rawPageTop, blockRects, rawPageTop - 160, rawPageTop + 160);
+            if (pair) {
+              const hDiv = document.createElement('div');
+              hDiv.className = 'paper-header-line';
+              hDiv.style.top = `${pair.prevBottom + 2}px`;
+              hDiv.textContent = dateStr;
+              paperHfOverlay.appendChild(hDiv);
             }
           }
         }
