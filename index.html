@@ -311,7 +311,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.966</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.967</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -1103,7 +1103,7 @@
   </div>
 
   <!-- 行間・段落間隔設定ポップオーバー -->
-  <div id="spacing-popover" style="z-index: 99999; top: 100.333px; left: 678px;" class="fixed w-64 bg-white rounded-xl shadow-2xl border border-slate-200 p-3.5 text-xs space-y-3 hidden">
+  <div id="spacing-popover" style="z-index: 99999;" class="hidden fixed w-64 bg-white rounded-xl shadow-2xl border border-slate-200 p-3.5 text-xs space-y-3">
     <div class="font-bold text-slate-700 border-b border-slate-100 pb-1.5 flex items-center justify-between">
       <span>↕ 行間・段落間の調節</span>
       <button id="spacing-reset-btn" type="button" class="text-[10px] text-indigo-600 hover:underline font-bold">標準に戻す</button>
@@ -1413,7 +1413,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.966';
+    const APP_VERSION = 'v0.967';
     let isDocTitleManuallyEdited = false;
     let spacingConfig = {
       lineHeight: 1.8,
@@ -1638,6 +1638,29 @@
       return { rawPages, pageBreaks };
     }
 
+    function findSafeGapY(targetY, blockRects, minY, maxY) {
+      // targetY に最も近い「ブロック要素とブロック要素の隙間（重ならないY座標）」を探索する
+      let bestY = null;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < blockRects.length - 1; i++) {
+        const cur = blockRects[i];
+        const nxt = blockRects[i + 1];
+        const gap = nxt.top - cur.bottom;
+        if (gap >= 8) {
+          const midY = cur.bottom + gap / 2;
+          if (midY >= minY && midY <= maxY) {
+            const d = Math.abs(midY - targetY);
+            if (d < bestDist) {
+              bestDist = d;
+              bestY = midY;
+            }
+          }
+        }
+      }
+      return bestDist <= 140 ? bestY : null;
+    }
+
     function renderHeaderAndFooterOverlay() {
       if (!paperHfOverlay || !paperSheet) return;
       paperHfOverlay.innerHTML = '';
@@ -1704,41 +1727,60 @@
             paperHfOverlay.appendChild(fDiv);
           }
         }
-      } else if (rawPages === 1) {
-        if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
-          const hDiv = document.createElement('div');
-          hDiv.className = 'paper-header-line';
-          hDiv.style.top = '10px';
-          hDiv.textContent = dateStr;
-          paperHfOverlay.appendChild(hDiv);
-        }
-        if (footerConfig.enabled) {
-          const label = formatPageLabel(1, 1);
-          if (label) {
-            const fDiv = document.createElement('div');
-            fDiv.className = 'paper-footer-line';
-            fDiv.style.top = `${sheetHeight - 36}px`;
-            fDiv.textContent = label;
-            paperHfOverlay.appendChild(fDiv);
-          }
-        }
       } else {
-        // 改ページ要素なしの長文で複数ページになった場合：1ページ目上端と最終ページ下端にのみ表示し、途中の本文行と重ならないようにする
-        if (headerConfig.enabled && dateStr && headerConfig.includeCover) {
-          const hDiv = document.createElement('div');
-          hDiv.className = 'paper-header-line';
-          hDiv.style.top = '10px';
-          hDiv.textContent = dateStr;
-          paperHfOverlay.appendChild(hDiv);
-        }
-        if (footerConfig.enabled) {
-          const label = formatPageLabel(rawPages, rawPages);
-          if (label) {
-            const fDiv = document.createElement('div');
-            fDiv.className = 'paper-footer-line';
-            fDiv.style.top = `${sheetHeight - 36}px`;
-            fDiv.textContent = label;
-            paperHfOverlay.appendChild(fDiv);
+        // 改ページ要素なしの場合：1〜Nページすべてのフッター・ヘッダーを表示し、中間境界は段落間の隙間に自動スナップ
+        const blockRects = Array.from(editor.children)
+          .filter(el => !el.classList.contains('folded-hidden'))
+          .map(el => {
+            const r = el.getBoundingClientRect();
+            return { top: r.top - paperRect.top, bottom: r.bottom - paperRect.top };
+          })
+          .filter(r => r.bottom > r.top);
+
+        const pageSliceHeight = sheetHeight / rawPages;
+        for (let p = 1; p <= rawPages; p++) {
+          const rawPageTop = (p - 1) * pageSliceHeight;
+          const rawPageBottom = p * pageSliceHeight;
+
+          // 各ページ上端のヘッダー
+          if (headerConfig.enabled && dateStr && (headerConfig.includeCover || p > 1)) {
+            let headerY = rawPageTop + 10;
+            if (p > 1) {
+              const safeGap = findSafeGapY(rawPageTop, blockRects, rawPageTop - 140, rawPageTop + 140);
+              if (safeGap !== null) {
+                headerY = safeGap + 2;
+              } else {
+                headerY = null; // 隙間がない場合は本文と重ならないようスキップ
+              }
+            }
+            if (headerY !== null) {
+              const hDiv = document.createElement('div');
+              hDiv.className = 'paper-header-line';
+              hDiv.style.top = `${headerY}px`;
+              hDiv.textContent = dateStr;
+              paperHfOverlay.appendChild(hDiv);
+            }
+          }
+
+          // 各ページ下端のフッター（1枚目を含む全ページに表示）
+          if (footerConfig.enabled) {
+            const label = formatPageLabel(p, rawPages);
+            if (label) {
+              let footerY = rawPageBottom - 36;
+              if (p < rawPages) {
+                const safeGap = findSafeGapY(rawPageBottom, blockRects, rawPageBottom - 140, rawPageBottom + 140);
+                if (safeGap !== null) {
+                  footerY = safeGap - 14;
+                } else {
+                  footerY = Math.max(80, rawPageBottom - 26);
+                }
+              }
+              const fDiv = document.createElement('div');
+              fDiv.className = 'paper-footer-line';
+              fDiv.style.top = `${footerY}px`;
+              fDiv.textContent = label;
+              paperHfOverlay.appendChild(fDiv);
+            }
           }
         }
       }
