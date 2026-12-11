@@ -322,7 +322,7 @@
       <div class="min-w-0 flex-1 max-w-md">
         <div class="flex items-center gap-2">
           <input id="doc-title" type="text" value="無題のドキュメント" class="font-bold text-sm sm:text-base text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none truncate w-full" placeholder="文書タイトルを入力">
-          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.941</span>
+          <span id="storage-target-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0 font-bold">ローカル v0.943</span>
         </div>
         <div id="save-status-text" class="text-[10px] text-slate-400 truncate">ブラウザ自動保存: 待機中</div>
       </div>
@@ -657,7 +657,7 @@
   </div>
 
   <!-- URL挿入・リンク先プレビューモーダル -->
-  <div id="url-insert-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+  <div id="url-insert-modal" style="z-index: 99999;" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <span class="font-bold text-sm text-slate-800">🔗 URLリンクの挿入・プレビュー</span>
@@ -1304,7 +1304,7 @@
     // ==========================================
     // 2. 状態管理・トースト通知・自動ヘッダー／フッター
     // ==========================================
-    const APP_VERSION = 'v0.941';
+    const APP_VERSION = 'v0.943';
     let activeFileContext = {
       source: 'local',
       fileId: null,
@@ -2264,37 +2264,62 @@
       urlModalAsCard.checked = false;
 
       if (existingAnchor) {
-        const href = existingAnchor.getAttribute('href') || '';
-        urlModalHref.value = href;
+        urlModalHref.value = existingAnchor.getAttribute('href') || '';
         urlModalText.value = existingAnchor.textContent || '';
         urlModalNewtab.checked = existingAnchor.getAttribute('target') === '_blank';
-        executeUrlInsertBtn.textContent = 'リンクを更新する';
-        if (href) loadUrlPreview(href);
+        savedUrlRange = null;
+        urlInsertModal.classList.remove('hidden');
+        if (urlModalHref.value) {
+          loadUrlPreview(urlModalHref.value);
+        }
       } else {
         const sel = window.getSelection();
-        savedUrlRange = null;
-        let selectedStr = '';
+        let selectedText = '';
         if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
           savedUrlRange = sel.getRangeAt(0).cloneRange();
-          selectedStr = sel.toString().trim();
-        }
-        if (/^https?:\/\//i.test(selectedStr)) {
-          urlModalHref.value = selectedStr;
-          urlModalText.value = '';
-          loadUrlPreview(selectedStr);
+          selectedText = sel.toString().trim();
         } else {
-          urlModalHref.value = '';
-          urlModalText.value = selectedStr;
+          savedUrlRange = null;
         }
+        urlModalHref.value = /^https?:\/\//i.test(selectedText) ? selectedText : '';
+        urlModalText.value = selectedText;
         urlModalNewtab.checked = true;
-        executeUrlInsertBtn.textContent = 'リンクを挿入する';
+        urlInsertModal.classList.remove('hidden');
+        setTimeout(() => urlModalHref.focus(), 50);
       }
-
-      urlInsertModal.classList.remove('hidden');
-      setTimeout(() => urlModalHref.focus(), 50);
     }
 
-    if (insertUrlBtn) insertUrlBtn.addEventListener('click', () => openUrlInsertModal(null));
+    if (insertUrlBtn) insertUrlBtn.addEventListener('click', (e) => { e.stopPropagation(); openUrlInsertModal(null); });
+    document.addEventListener('click', (e) => {
+      const urlBtn = e.target && e.target.closest ? e.target.closest('#insert-url-btn') : null;
+      if (urlBtn && urlInsertModal && urlInsertModal.classList.contains('hidden')) {
+        openUrlInsertModal(null);
+      }
+      const sizeBtn = e.target && e.target.closest ? e.target.closest('.img-size-btn') : null;
+      if (sizeBtn && selectedEditorImg) {
+        e.stopPropagation();
+        const w = sizeBtn.getAttribute('data-img-width');
+        if (w) {
+          selectedEditorImg.style.width = w;
+          selectedEditorImg.style.maxWidth = '100%';
+          selectedEditorImg.style.height = 'auto';
+          showImageActionBar(selectedEditorImg);
+          onEditorChange();
+          scheduleHistoryCommit(true);
+        }
+      }
+    });
+    if (imgDeleteBtn) {
+      imgDeleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!selectedEditorImg) return;
+        selectedEditorImg.remove();
+        hideImageActionBar();
+        onEditorChange();
+        scheduleHistoryCommit(true);
+        showToast('画像を削除しました');
+      });
+    }
     if (closeUrlModalBtn) closeUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
     if (cancelUrlModalBtn) cancelUrlModalBtn.addEventListener('click', () => urlInsertModal.classList.add('hidden'));
     if (urlInsertModal) urlInsertModal.addEventListener('click', (e) => { if (e.target === urlInsertModal) urlInsertModal.classList.add('hidden'); });
